@@ -66,3 +66,32 @@ El test se afinará de forma continua.
   tiene 5); resumen del nivel 4 según D8.
 - Contenido 0.2: «Va a empezar a llover» pasa de 0,7 a 0,5 (D10); redactar fichas de nivel 2
   (D6) y de Pensamiento crítico (D7); ítems del tutor hasta 5 por dimensión (D9).
+
+---
+
+# Decisiones de diseño y uso (30-11-2026)
+
+**D11 · Línea visual.** Pantallas del docente alineadas con el Portal del Personal Docente:
+Roboto, azul `#3D5AD6`, azul noche `#252B54`, paneles grises, tablas de cabecera azul, avisos con
+barra inferior y botones Cancelar · Anterior · Siguiente. Pantallas del alumnado en Atkinson
+Hyperlegible Next (lectura fácil), texto de 22–28 px.
+
+**D12 · Pantalla de referencia: 1024 × 768.** El test se diseña y prueba primero en tabletas y
+portátiles pequeños; si funciona ahí, funciona en el resto.
+
+**D13 · Una aplicación, dos modos por dispositivo.** La misma aplicación instalable pregunta la
+primera vez «¿Quién va a usar este dispositivo?»:
+- Modo docente: grupos, test, observación, perfiles y fichas; los datos del alumnado solo en ese equipo.
+- Modo alumnado: solo código de clase y test; no guarda nombres ni resultados, solo respuestas
+  pendientes de enviar. El docente puede preparar las tabletas del aula.
+
+**D14 · Tiempo y conducta de respuesta.** Se registran por ítem el tiempo, los usos de «Escuchar»,
+los cambios de respuesta y las pausas. Viajan cifrados al tutor (no van a estadísticas). El alumno
+nunca ve un cronómetro. En la primera versión es información de contexto en el perfil (comparada
+con su propio grupo), no puntúa. Tras el pilotaje se decide si entra en el cálculo de Lingüística.
+
+**D15 · Alta del alumnado solo copiando y pegando.** No se suben archivos. El docente copia filas
+del Excel del listado de clase (o solo la columna de nombres) y las pega. La aplicación localiza la
+columna «Apellidos y Nombre» y descarta en el momento el resto (expediente, DNI, fecha de
+nacimiento, tutores, domicilio, teléfonos), sin guardarlo. Normaliza mayúsculas, detecta repetidos
+y líneas sin coma, y numera por orden pegado o alfabético.

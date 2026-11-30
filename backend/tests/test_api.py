@@ -34,6 +34,7 @@ def test_usage_accumulates(client):
     row = {"day": today, "center_code": "13000001", "stage": "primaria",
            "version": "0.1", "event": "prompt_copied", "ref": "P-EST-PASOS", "count": 2}
     assert client.post("/usage", json={"counts": [row, row]}).status_code == 204
+    assert client.post("/usage", json={"counts": [row | {"ref": "PP-LIN-3"}]}).status_code == 204
 
 
 @pytest.mark.parametrize("change", [
@@ -49,18 +50,34 @@ def test_usage_rejects_bad_data(client, change):
     assert client.post("/usage", json={"counts": [row]}).status_code == 422
 
 
+KEY = {"kty": "EC", "crv": "P-256", "x": "abc", "y": "def"}
+
+
 def test_relay_forwards_and_acks(client):
-    with client.websocket_connect("/ws/PRZ5A7K0/teacher") as teacher, \
-         client.websocket_connect("/ws/PRZ5A7K0/student") as student:
-        student.send_json({"type": "result", "id": "m1", "payload": "cifrado..."})
-        got = teacher.receive_json()
-        assert got == {"type": "result", "id": "m1", "payload": "cifrado..."}
-        teacher.send_json({"type": "ack", "id": "m1"})
-        assert student.receive_json() == {"type": "ack", "id": "m1"}
+    with client.websocket_connect("/ws/PRZ5A7K0/teacher") as teacher:
+        teacher.send_json({"type": "hello", "pubkey": KEY, "version": "0.0", "stage": "primaria"})
+        with client.websocket_connect("/ws/PRZ5A7K0/student") as student:
+            room = student.receive_json()
+            assert room == {"type": "room", "pubkey": KEY, "version": "0.0", "stage": "primaria"}
+            student.send_json({"type": "progress", "num": 4, "done": 3, "total": 18})
+            assert teacher.receive_json() == {"type": "progress", "num": 4, "done": 3, "total": 18}
+            student.send_json({"type": "result", "id": "m1", "payload": "cifrado..."})
+            assert teacher.receive_json() == {"type": "result", "id": "m1", "payload": "cifrado..."}
+            teacher.send_json({"type": "ack", "id": "m1"})
+            assert student.receive_json() == {"type": "ack", "id": "m1"}
+
+
+def test_student_waits_for_teacher(client):
+    with client.websocket_connect("/ws/ESPERA00/student") as student:
+        assert student.receive_json()["type"] == "teacher_offline"
+        with client.websocket_connect("/ws/ESPERA00/teacher") as teacher:
+            teacher.send_json({"type": "hello", "pubkey": KEY, "version": "0.0", "stage": "fp"})
+            assert student.receive_json()["type"] == "room"
 
 
 def test_relay_teacher_offline(client):
     with client.websocket_connect("/ws/NADIE000/student") as student:
+        assert student.receive_json()["type"] == "teacher_offline"
         student.send_json({"type": "result", "id": "m2", "payload": "x"})
         assert student.receive_json()["type"] == "teacher_offline"
 

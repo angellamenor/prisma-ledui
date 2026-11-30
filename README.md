@@ -22,8 +22,13 @@ backend/
   migrations/     SQL numerado; se aplica en orden y una sola vez
   migrate.py      aplica las migraciones (Railway lo lanza antes de cada despliegue)
   tests/          pruebas contra PostgreSQL real
-  railway.json    configuración de despliegue
-frontend/         PWA (pendiente)
+  pytest.ini      configuración de las pruebas
+frontend/
+  src/engine/     motor de cálculo (niveles, revisión, plan de aula)
+  src/lib/        almacenamiento local, cifrado, lector de listas, relé, estadísticas
+  src/docente/    pantallas del docente
+  src/alumno/     pantallas del test del alumnado
+  e2e/            prueba de punta a punta con navegador (docente + alumno)
 docs/             arquitectura y decisiones
 ```
 
@@ -38,6 +43,49 @@ python migrate.py
 uvicorn app.main:app --reload
 pytest
 ```
+
+## Despliegue en Railway
+
+| | Rama | Dirección | Base de datos |
+|---|---|---|---|
+| staging | `develop` | https://prisma-ledui-staging.up.railway.app | PostgreSQL propio |
+| production | `main` | https://prisma-ledui-production.up.railway.app | PostgreSQL propio |
+
+Railway retiró la configuración en archivo (`railway.json`), así que se configura en la
+interfaz. Ajustes del servicio `prisma-ledui`, **iguales en los dos entornos** salvo la rama:
+
+| Sección | Ajuste | Valor |
+|---|---|---|
+| Source | Root Directory | `/backend` |
+| Source | Branch | `main` (production) · `develop` (staging) |
+| Source | Wait for CI | activado |
+| Scale | Region | EU West |
+| Deploy | Pre-deploy Command | `python migrate.py` |
+| Deploy | Pre-deploy Timeout | `120` |
+| Deploy | Custom Start Command | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
+| Deploy | Healthcheck Path | `/health` |
+| Deploy | Serverless | desactivado (el relé necesita conexiones abiertas) |
+| Variables | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` |
+
+Build: automático (Railpack detecta Python por `requirements.txt` y `.python-version`).
+
+Si un despliegue se queda en «waiting for CI» con GitHub en verde: Ctrl/Cmd + K →
+«Deploy Latest Commit» (no «Redeploy»).
+
+### Servicio `web` (la aplicación instalable)
+
+Segundo servicio del mismo proyecto de Railway, desde el mismo repositorio, en los dos entornos:
+
+| Sección | Ajuste | Valor |
+|---|---|---|
+| Source | Root Directory | `/frontend` |
+| Source | Branch / Wait for CI | igual que el servicio de la API |
+| Build | (automático) | Railpack ejecuta `npm ci` y `npm run build` |
+| Deploy | Custom Start Command | `npm start` |
+| Variables | `VITE_API_URL` | dirección pública de la API de ese entorno |
+| Variables | `VITE_CONTENT_LOCALE` | `es-pruebas` en staging · `es` en producción |
+
+Y en el servicio de la API, la variable `CORS_ORIGINS` con la dirección pública del servicio `web`.
 
 ## Flujo de trabajo
 

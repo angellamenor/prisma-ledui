@@ -13,7 +13,8 @@
    versión, evento y referencia de contenido. Sin hora, sin identificadores de
    alumno o grupo, sin texto libre. Informes por centro con mínimo de 5.
 6. **GitHub → Railway.** CI en GitHub Actions; staging desde `develop`, producción
-   desde `main`; migraciones automáticas antes de cada despliegue.
+   desde `main`; migraciones automáticas antes de cada despliegue. La configuración
+   de Railway se hace en la interfaz y está documentada en el README.
 
 ## Pendiente
 - Clonar una versión publicada en un nuevo borrador (endpoint de administración).

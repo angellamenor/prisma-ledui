@@ -69,7 +69,7 @@ async def content(version: str):
 
 
 # ------------------------------------------------------------- estadísticas
-REF_RE = re.compile(r"^(-|dim:[1-6]|[A-Z]-[A-Z0-9-]{2,40})$")
+REF_RE = re.compile(r"^(-|dim:[1-6]|[A-Z]{1,3}-[A-Z0-9-]{2,40})$")
 
 
 class UsageCount(BaseModel):

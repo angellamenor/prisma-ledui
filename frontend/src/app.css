@@ -1,0 +1,71 @@
+/* Prisma LEdui · estilos base (D11). Docente: estilo del Portal del Personal Docente.
+   Alumnado (.alumno): lectura fácil, letra grande, objetivos táctiles amplios. */
+:root {
+  --azul: #3D5AD6; --azul-osc: #2E3A7A; --noche: #252B54; --bruma: #EEF0FB; --bruma-borde: #B9C2EE;
+  --tinta: #1A1F33; --gris: #454B60; --gris-2: #5A6075; --linea: #E4E6EF; --panel: #F4F4F6;
+  --hoja: #2E8A4E; --hoja-osc: #1F6B3A; --hoja-fondo: #E8F4EC;
+  --ambar: #B85F00; --ambar-osc: #8A4700; --ambar-fondo: #FFF4E5;
+  --info: #E3EEFB;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: Roboto, system-ui, sans-serif; color: var(--tinta); background: #FFFFFF; font-size: 16px; line-height: 1.5; }
+a { color: var(--azul); } a:hover { color: var(--noche); }
+h1 { margin: 0; font-size: 32px; font-weight: 400; color: var(--azul); line-height: 1.2; }
+h2 { margin: 0; font-size: 24px; font-weight: 400; color: var(--azul); }
+h3 { margin: 0; font-size: 18px; font-weight: 500; }
+button, input, select, textarea { font: inherit; }
+:focus-visible { outline: 3px solid #9FB0EC; outline-offset: 2px; }
+
+.app-header { min-height: 64px; border-bottom: 1px solid var(--linea); display: flex; align-items: center; flex-wrap: wrap; gap: 14px; padding: 0 24px; background: #FFF; }
+.marca { font-size: 20px; font-weight: 700; color: var(--noche); text-decoration: none; }
+.marca span { color: var(--azul); }
+.app-main { width: 100%; max-width: 1240px; margin: 0 auto; padding: 24px 24px 56px; display: flex; flex-direction: column; gap: 20px; }
+
+.panel { background: var(--panel); padding: 22px 24px; display: flex; flex-direction: column; gap: 16px; }
+.aviso { display: flex; gap: 12px; align-items: flex-start; padding: 14px 18px; border-bottom: 4px solid var(--azul); background: var(--info); font-size: 14px; }
+.aviso.ok { background: var(--hoja-fondo); border-color: var(--hoja); color: var(--hoja-osc); }
+.aviso.revisar { background: var(--ambar-fondo); border-color: var(--ambar); color: var(--ambar-osc); }
+.aviso.error { background: #FDECEC; border-color: #C62828; color: #8E1B1B; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 24px; border-radius: 10px; border: 2px solid transparent; font-size: 16px; cursor: pointer; text-decoration: none; }
+.btn.primario { background: var(--azul); color: #FFF; }
+.btn.fuerte { background: var(--azul-osc); color: #FFF; }
+.btn.secundario { background: #FFF; color: var(--azul); border-color: var(--azul); }
+.btn.peq { min-height: 36px; padding: 0 14px; font-size: 14px; border-width: 1px; }
+.btn:disabled { background: #C9CCD6; border-color: #C9CCD6; color: #FFF; cursor: not-allowed; }
+.botonera { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+
+label.campo { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--gris); }
+.campo input, .campo select, .campo textarea { font-size: 16px; color: var(--tinta); background: #FFF; padding: 11px 13px; border: 1px solid #B9BDCC; border-radius: 4px; }
+
+.tabla { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tabla th { background: var(--azul); color: #FFF; font-size: 11px; font-weight: 400; letter-spacing: .04em; text-transform: uppercase; text-align: left; padding: 13px 12px; }
+.tabla td { padding: 10px 12px; vertical-align: middle; }
+.tabla tbody tr:nth-child(odd) td { background: #E8E8EC; }
+.tabla tbody tr:nth-child(even) td { background: #FAFAFB; }
+.scroll-x { overflow-x: auto; }
+
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 4px 10px; border-radius: 999px; background: #FFF; border: 1px solid var(--bruma-borde); color: #2A3FA8; white-space: nowrap; }
+.chip.ok { background: var(--hoja-fondo); border-color: #9BD3AE; color: var(--hoja-osc); }
+.chip.revisar { background: var(--ambar-fondo); border-color: #E5B87A; color: var(--ambar-osc); }
+.chip.gris { background: #F1F2F7; border-color: #DADCE6; color: var(--gris); }
+.nivel { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 9px; font-weight: 700; font-size: 15px; }
+.nivel.n1 { background: #F1F2F7; color: var(--gris); }
+.nivel.n2 { background: #DCE0F5; color: #2A3FA8; }
+.nivel.n3 { background: var(--azul); color: #FFF; }
+.nivel.n4 { background: var(--noche); color: #FFF; }
+.nivel.prov { background: #FFF; border: 2px dashed var(--ambar); color: var(--ambar); }
+.mono { font-family: 'Roboto Mono', monospace; }
+.muted { color: var(--gris-2); font-size: 14px; }
+
+/* ---------- Alumnado ---------- */
+.alumno { font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; background: #F4F6FC; min-height: 100vh; display: flex; flex-direction: column; }
+.alumno h1 { color: var(--tinta); font-weight: 700; font-size: clamp(24px, 3.2vw, 36px); line-height: 1.3; text-align: center; }
+.alumno .btn { font-size: 20px; min-height: 56px; border-radius: 14px; font-weight: 700; }
+.opcion { font: inherit; color: var(--tinta); text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; padding: 18px 20px; border-radius: 18px; background: #FFF; border: 4px solid var(--linea); min-height: 140px; }
+.opcion[aria-pressed="true"] { border-color: var(--azul); box-shadow: 0 10px 28px rgba(61,90,214,.18); }
+.opcion .elijo { align-self: stretch; text-align: center; font-size: 18px; font-weight: 700; padding: 10px 16px; border-radius: 999px; background: #EEF0F6; color: #2E3450; margin-top: auto; }
+.opcion[aria-pressed="true"] .elijo { background: var(--azul); color: #FFF; }
+.paso { display: flex; gap: 12px; align-items: center; }
+.paso b { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: var(--bruma); color: #2A3FA8; flex-shrink: 0; }

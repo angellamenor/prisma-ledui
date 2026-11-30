@@ -1,15 +1,19 @@
 """Relé del test: reenvía en directo las respuestas del alumnado al tutor.
 
-NO guarda nada: ni en disco ni en la base de datos. Las salas viven en memoria
-mientras el tutor tiene la clase abierta. Si el tutor no está conectado, el
-alumno recibe «teacher_offline» y su dispositivo reintenta más tarde.
+NO guarda nada en disco ni en la base de datos. Las salas viven en memoria mientras
+el tutor tiene la sesión abierta.
 
 Mensajes (JSON):
+  tutor → servidor   {"type":"hello","pubkey":<JWK>,"version":"0.1","stage":"primaria"}
+  servidor → alumno  {"type":"room","pubkey":<JWK>,"version":"0.1","stage":"primaria"}
+                     (al conectar, o en cuanto el tutor abre la sesión)
+  alumno → servidor  {"type":"progress","num":4,"done":11,"total":18}   (sin nombres)
   alumno → servidor  {"type":"result","id":"<uuid>","payload":"<cifrado>"}
-  servidor → tutor   {"type":"result","id":"<uuid>","payload":"<cifrado>"}
+  servidor → tutor   los dos anteriores, tal cual
   tutor → servidor   {"type":"ack","id":"<uuid>"}
   servidor → alumno  {"type":"ack","id":"<uuid>"}
-El servidor nunca interpreta «payload»: va cifrado con la clave del tutor.
+  servidor → alumno  {"type":"teacher_offline"}  si no hay tutor
+El servidor nunca interpreta «payload»: va cifrado con la clave pública del tutor.
 """
 import re
 
@@ -18,10 +22,36 @@ from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 router = APIRouter()
 
 ROOM_RE = re.compile(r"^[A-Z0-9]{8}$")
-MAX_PAYLOAD = 64_000  # un test cifrado ocupa unos pocos KB
+MAX_PAYLOAD = 64_000
+MAX_JWK = 2_000
 
-teachers: dict[str, WebSocket] = {}
+
+class Room:
+    def __init__(self) -> None:
+        self.teacher: WebSocket | None = None
+        self.meta: dict | None = None          # clave pública, versión y etapa (no son datos personales)
+        self.students: set[WebSocket] = set()
+
+
+rooms: dict[str, Room] = {}
 pending: dict[str, WebSocket] = {}  # id de mensaje → alumno que espera confirmación
+
+
+def _room(code: str) -> Room:
+    return rooms.setdefault(code, Room())
+
+
+def _cleanup(code: str) -> None:
+    r = rooms.get(code)
+    if r and not r.teacher and not r.students:
+        del rooms[code]
+
+
+async def _safe_send(ws: WebSocket, msg: dict) -> None:
+    try:
+        await ws.send_json(msg)
+    except Exception:
+        pass
 
 
 @router.websocket("/ws/{room}/{role}")
@@ -30,45 +60,73 @@ async def relay(ws: WebSocket, room: str, role: str):
         await ws.close(code=4400)
         return
     await ws.accept()
+    r = _room(room)
 
     if role == "teacher":
-        old = teachers.get(room)
-        if old:
-            await old.close(code=4409)  # la clase se ha abierto en otro equipo
-        teachers[room] = ws
+        if r.teacher:
+            await r.teacher.close(code=4409)  # la sesión se ha abierto en otro equipo
+        r.teacher = ws
         try:
             while True:
                 msg = await ws.receive_json()
-                if msg.get("type") == "ack":
+                t = msg.get("type")
+                if t == "hello":
+                    pub = msg.get("pubkey")
+                    if not isinstance(pub, dict) or len(str(pub)) > MAX_JWK:
+                        await ws.send_json({"type": "error", "reason": "invalid"})
+                        continue
+                    r.meta = {"pubkey": pub, "version": str(msg.get("version", ""))[:10],
+                              "stage": str(msg.get("stage", ""))[:12]}
+                    for s in list(r.students):
+                        await _safe_send(s, {"type": "room", **r.meta})
+                elif t == "ack":
                     student = pending.pop(str(msg.get("id")), None)
                     if student:
-                        await student.send_json({"type": "ack", "id": msg["id"]})
+                        await _safe_send(student, {"type": "ack", "id": msg["id"]})
         except WebSocketDisconnect:
             pass
         finally:
-            if teachers.get(room) is ws:
-                del teachers[room]
+            if r.teacher is ws:
+                r.teacher = None
+                r.meta = None
+            _cleanup(room)
         return
 
     # alumno
+    r.students.add(ws)
     my_ids: set[str] = set()
     try:
+        if r.teacher and r.meta:
+            await ws.send_json({"type": "room", **r.meta})
+        else:
+            await ws.send_json({"type": "teacher_offline"})
         while True:
             msg = await ws.receive_json()
-            if msg.get("type") != "result" or len(str(msg.get("payload", ""))) > MAX_PAYLOAD:
+            t = msg.get("type")
+            teacher = r.teacher
+            if t == "progress":
+                if teacher:
+                    try:
+                        num, done, total = int(msg["num"]), int(msg["done"]), int(msg["total"])
+                    except (KeyError, TypeError, ValueError):
+                        continue
+                    await _safe_send(teacher, {"type": "progress", "num": num, "done": done, "total": total})
+                continue
+            if t != "result" or len(str(msg.get("payload", ""))) > MAX_PAYLOAD:
                 await ws.send_json({"type": "error", "reason": "invalid"})
                 continue
-            teacher = teachers.get(room)
             if not teacher:
                 await ws.send_json({"type": "teacher_offline", "id": msg.get("id")})
                 continue
             mid = str(msg["id"])
             pending[mid] = ws
             my_ids.add(mid)
-            await teacher.send_json({"type": "result", "id": mid, "payload": msg["payload"]})
+            await _safe_send(teacher, {"type": "result", "id": mid, "payload": msg["payload"]})
     except WebSocketDisconnect:
         pass
     finally:
+        r.students.discard(ws)
         for mid in my_ids:
             if pending.get(mid) is ws:
                 del pending[mid]
+        _cleanup(room)
