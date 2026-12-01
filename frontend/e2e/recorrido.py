@@ -25,8 +25,7 @@ with sync_playwright() as p:
 
     # ---- Docente: modo, centro, grupo
     doc.goto(APP)
-    doc.get_by_role('button', name=re.compile('El docente')).click()
-    doc.get_by_role('button', name='Continuar').click()
+    doc.get_by_role('button', name='Docente').click()
     doc.get_by_label('Código de centro').fill('13000001')
     doc.get_by_role('button', name='Guardar').click()
     doc.get_by_role('link', name='Crear mi primer grupo').click()
@@ -98,7 +97,25 @@ with sync_playwright() as p:
     expect(doc.get_by_text(re.compile('usó «Escuchar»'))).to_be_visible()
     doc.get_by_role('button', name='Copiar').first.click()
     expect(doc.get_by_role('button', name='✓ Copiado')).to_be_visible()
+    expect(doc.get_by_text('Apoyo sistemático').first).to_be_visible()
     doc.screenshot(path=f'{SHOTS}/5-docente-perfil.png', full_page=True)
+
+    # ---- Plan para toda la clase
+    doc.get_by_role('link', name='5.º A · Prueba').first.click()
+    doc.get_by_role('link', name='Plan para toda la clase').click()
+    expect(doc.get_by_role('heading', name='Plan para toda la clase')).to_be_visible()
+    expect(doc.get_by_text('1 de 3 alumnos con datos')).to_be_visible()
+    expect(doc.get_by_role('button', name='✓ En el plan de aula')).to_have_count(2)   # Lingüística y Estructura, propuestas por defecto
+    doc.get_by_role('button', name='Añadir al plan de aula').first.click()
+    expect(doc.get_by_role('button', name='✓ En el plan de aula')).to_have_count(3)
+    expect(doc.get_by_role('complementary', name='Ayuda')).to_contain_text('Toda adaptación es útil')
+    doc.screenshot(path=f'{SHOTS}/6-docente-plan.png', full_page=True)
+
+    # ---- Borrar el grupo desde «Mis grupos»
+    doc.get_by_role('link', name='Prisma LEdui').first.click()
+    doc.once('dialog', lambda d: d.accept())
+    doc.get_by_role('button', name='Borrar el grupo 5.º A · Prueba').click()
+    expect(doc.get_by_text('Aún no tienes grupos')).to_be_visible()
 
     assert not errores, errores
     print('RECORRIDO COMPLETO OK')

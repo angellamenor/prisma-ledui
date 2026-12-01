@@ -57,6 +57,7 @@
       {#if withTest.length}
         <button type="button" class="btn primario" onclick={() => (sessionHere ? go('/sesion') : start())}>{sessionHere ? 'Ver la sesión del test' : 'Abrir la sesión del test'}</button>
       {/if}
+      <a class="btn secundario" href={`#/plan/${id}`}>Plan para toda la clase</a>
     </div>
   </section>
 

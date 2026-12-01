@@ -8,6 +8,7 @@
   import type { StageCode, StudentAnswers } from '../engine';
   import Pregunta from './Pregunta.svelte';
   import Prisma from '../lib/Prisma.svelte';
+  import Creditos from '../lib/Creditos.svelte';
 
   type Fase = 'entrar' | 'espera' | 'cargando' | 'test' | 'enviando' | 'fin' | 'error';
   let fase = $state<Fase>('entrar');
@@ -134,6 +135,7 @@
         <button type="button" class="btn secundario" onclick={() => (fase = 'entrar')}>Volver</button>
       {/if}
     </div>
+    {#if fase === 'entrar'}<Creditos />{/if}
   {/if}
 </div>
 

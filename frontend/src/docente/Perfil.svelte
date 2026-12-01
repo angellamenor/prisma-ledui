@@ -2,11 +2,9 @@
   import { db, type Adjustments, type Group, type Observation, type TestResult } from '../lib/db';
   import { packVersion, dimName, type FullPack } from '../lib/content';
   import { track } from '../lib/usage';
-  import {
-    activeCoexistence, adjustLevel, computeProfile, isProvisional, level4Dims, markReviewed, sheetsFor,
-    type DimNum, type Level, type Profile,
-  } from '../engine';
+  import { activeCoexistence, isProvisional, level4Dims, sheetsFor, type DimNum, type Level, type Profile } from '../engine';
   import Hexagono from './Hexagono.svelte';
+  import { buildProfile } from './profiles';
 
   let { id, num, pack: currentPack }: { id: string; num: number; pack: FullPack } = $props();
 
@@ -38,13 +36,7 @@
 
   const profile = $derived.by((): Profile | null => {
     if (!group || !student || !pack) return null;
-    let p = computeProfile(pack, group.stage, student.modality, result?.answers ?? {}, obs?.answers ?? {});
-    for (const d of DIMS) {
-      const l = adj.adjusted[d];
-      if (l && l !== p.adjusted[d]) p = adjustLevel(pack, p, d, l, { withOrientation: true });
-    }
-    for (const d of adj.reviewed) p = markReviewed(pack, p, d);
-    return p;
+    return buildProfile(pack, group, student, result, obs, adj);
   });
 
   async function persist() { await db.saveAdjustments(id, num, $state.snapshot(adj)); }
@@ -96,12 +88,12 @@
 
   <div class="dos">
     <section class="tarjeta">
-      <Hexagono measured={profile.dims.map(d => d.measured)} adjusted={DIMS.map(d => profile.adjusted[d])} labels={pack.dimensions.map(d => d.short_name)} />
-      <span class="muted">Línea discontinua: nivel medido · Relleno: nivel final · Punto ámbar: reto (pensamiento crítico)</span>
+      <Hexagono sectors={pack.dimensions.map(d => ({ label: d.short_name, kind: d.kind, level: profile.adjusted[d.num], provisional: isProvisional(profile, d.num) }))} />
     </section>
 
     <section class="tarjeta">
       <h3>Niveles por dimensión</h3>
+      <div class="scroll-x">
       <table class="tabla">
         <thead><tr><th>Dimensión</th><th>Alumno · tutor</th><th>Nivel</th><th></th></tr></thead>
         <tbody>
@@ -126,6 +118,7 @@
           {/each}
         </tbody>
       </table>
+      </div>
       {#if result}
         <div class="aviso" style="margin-top:4px">
           <span>Tiempo total {fmt(totalMs)}{median !== null ? ` (mediana del grupo: ${fmt(median)})` : ''} · usó «Escuchar» en {listens} de {nItems} preguntas. Información de contexto: no cuenta en el nivel.</span>
@@ -199,7 +192,7 @@
 
 <style>
   .dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; align-items: start; }
-  .tarjeta { border: 1px solid var(--linea); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .tarjeta { border: 1px solid var(--linea); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .fichas { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
   .bloque { background: #FFF; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
   .bloque ol, .bloque ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }

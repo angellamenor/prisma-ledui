@@ -65,6 +65,10 @@ export const db = {
   adjustments: async (g: string, n: number) => (await get<Adjustments>(`adj:${g}:${n}`)) ?? { adjusted: {}, reviewed: [] },
   saveAdjustments: (g: string, n: number, a: Adjustments) => set(`adj:${g}:${n}`, a),
 
+  /** Medidas elegidas para el plan de aula del grupo (dimensiones) */
+  plan: (g: string) => get<DimNum[]>(`plan:${g}`),
+  savePlan: (g: string, dims: DimNum[]) => set(`plan:${g}`, dims),
+
   session: () => get<Session>('session'),
   saveSession: (s: Session) => set('session', s),
   closeSession: () => del('session'),

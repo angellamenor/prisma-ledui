@@ -115,3 +115,35 @@ sistema pide menos movimiento. Iconos de docente (ante la pizarra) y alumno (con
 **D19 · Textos.** Código de centro de ejemplo `00000000`. Lista de ejemplo en minúsculas
 («Moya Gómez, Pedro», «Merino Gascón, Prado»). Alta de alumnado: «Escribe los nombres… o cópialos de
 algún listado (por ejemplo, el Excel de Delphos)». Pasos del grupo explicados en seis puntos.
+
+# Interfaz del docente (01-12-2026, segunda revisión)
+
+**D20 · Instalación obligatoria para el docente.** En modo docente, fuera de la aplicación instalada
+solo se muestra la pantalla «Instala Prisma LEdui en este equipo» (botón en Chrome/Edge;
+instrucciones en iPad/iPhone; aviso en navegadores sin instalación, como Firefox). Se desactiva solo
+para las pruebas automáticas (`VITE_REQUIRE_INSTALL=false`). Desaparece «Cambiar modo del dispositivo».
+
+**D21 · Elegir perfil en un toque.** Primera pantalla: «¿Quién eres?» con dos botones, Docente y
+Alumno o alumna, sin textos adicionales ni botón Continuar.
+
+**D22 · Plan para toda la clase.** Pantalla por grupo con: hexágono del grupo (% de la clase que
+necesita apoyo por dimensión), reparto por niveles, medidas de aula ordenadas por alumnos que las
+necesitan (prioridad, «En el aula», «Con IA», añadir al plan), alumnos atendidos y adaptaciones
+individuales ahorradas, casos para revisar con orientación e impresión del plan. Propuesta inicial:
+dimensiones de apoyo que necesita al menos el 20 % de la clase.
+
+**D23 · Hexágono por sectores.** Cada dimensión es un sector; cuanto más relleno e intenso, más
+apoyo. Sector vacío = nada específico. Pensamiento crítico en ámbar con la etiqueta «Reto».
+Provisional con borde discontinuo ámbar. Leyenda y frase explicativa siempre visibles.
+
+**D24 · Panel de ayuda lateral.** Botón «Ayuda» en la cabecera que despliega a la derecha la ayuda
+de la pantalla actual (recuerda si estaba abierto). Textos editables desde el contenido (`ui_text`,
+clave `ayuda.<pantalla>`), con textos por defecto en la aplicación.
+
+**D25 · Créditos.** Pie en todas las pantallas del docente, en la de elegir perfil y en la entrada
+del alumnado: «Prisma LEdui es un desarrollo del Servicio de Innovación Educativa de la Dirección
+General de Innovación Educativa y Centros · Consejería de Educación, Cultura y Deportes de
+Castilla-La Mancha».
+
+**D26 · Borrar grupos** desde «Mis grupos», con confirmación; si el grupo tenía la sesión del test
+abierta, se cierra.

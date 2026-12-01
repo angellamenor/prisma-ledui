@@ -19,7 +19,6 @@
   });
 
   async function choose(m: DeviceMode) { await db.setMode(m); mode = m; location.hash = '/'; }
-  function reset() { mode = null; }
   function splashDone() { sessionStorage.setItem('splash', '1'); splash = false; }
 </script>
 
@@ -30,7 +29,7 @@
 {:else if mode === null}
   <Modo onchoose={choose} />
 {:else if mode === 'docente'}
-  <Docente onchangemode={reset} />
+  <Docente />
 {:else}
   <Alumno />
 {/if}

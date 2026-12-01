@@ -11,7 +11,7 @@ export default defineConfig({
       manifest: {
         name: 'Prisma LEdui',
         short_name: 'Prisma LEdui',
-        description: 'Respuesta educativa inclusiva para el alumnado con TEA',
+        description: 'Respuesta educativa inclusiva. Servicio de Innovación Educativa · DG de Innovación Educativa y Centros · Consejería de Educación, Cultura y Deportes de Castilla-La Mancha',
         lang: 'es',
         theme_color: '#252B54',
         background_color: '#FFFFFF',

@@ -1,0 +1,161 @@
+<script lang="ts">
+  // Plan para toda la clase: parte de la idea de que toda adaptación es útil para todo el grupo.
+  import { db, type Group } from '../lib/db';
+  import { dimName, type FullPack } from '../lib/content';
+  import { track } from '../lib/usage';
+  import { groupSummary, planCoverage, rankMeasures, type DimNum } from '../engine';
+  import Hexagono from './Hexagono.svelte';
+  import { groupProfiles, type StudentProfile } from './profiles';
+
+  let { id, pack }: { id: string; pack: FullPack } = $props();
+
+  let group = $state<Group | null | undefined>(undefined);
+  let rows = $state<StudentProfile[]>([]);
+  let chosen = $state<DimNum[]>([]);
+  let copied = $state('');
+
+  async function load() {
+    group = (await db.groups()).find(g => g.id === id) ?? null;
+    if (!group) return;
+    rows = await groupProfiles(pack, group);
+    const saved = await db.plan(id);
+    // Propuesta inicial: las dimensiones de apoyo que necesita al menos el 20 % de la clase
+    chosen = saved ?? summary.filter(s => s.ratio >= 0.2 && pack.dimensions.find(d => d.num === s.dim)?.kind === 'support').map(s => s.dim);
+  }
+  load();
+
+  const profiles = $derived(rows.flatMap(r => (r.profile ? [r.profile] : [])));
+  const summary = $derived(groupSummary(pack, profiles));
+  const ranked = $derived(rankMeasures(summary));
+  const coverage = $derived(planCoverage(profiles, chosen));
+  const review = $derived(rows.filter(r => r.profile && r.profile.review.length));
+  const kind = (d: DimNum) => pack.dimensions.find(x => x.num === d)?.kind ?? 'support';
+  const measure = (d: DimNum) => pack.class_measures?.find(m => m.dimension === d);
+  const prompt = (k: string | null | undefined) => (k ? pack.prompts?.find(p => p.key === k) : undefined);
+
+  async function toggle(d: DimNum) {
+    const on = chosen.includes(d);
+    chosen = on ? chosen.filter(x => x !== d) : [...chosen, d];
+    await db.savePlan(id, $state.snapshot(chosen));
+    if (!on) void track('measure_added', { stage: group?.stage, version: pack.version, ref: measure(d)?.key ?? `dim:${d}` });
+  }
+  async function copy(key: string, text: string) {
+    await navigator.clipboard?.writeText(text).catch(() => {});
+    copied = key;
+    void track('prompt_copied', { stage: group?.stage, version: pack.version, ref: key });
+  }
+  const pct = (r: number) => `${Math.round(r * 100)} %`;
+</script>
+
+{#if group === undefined}
+  <p class="muted">Cargando…</p>
+{:else if group === null}
+  <div class="aviso error">No se encuentra el grupo en este equipo.</div>
+{:else}
+  <div>
+    <a href={`#/grupo/${id}`}>← {group.name}</a>
+    <div class="botonera" style="justify-content:space-between">
+      <h1>Plan para toda la clase</h1>
+      <button type="button" class="btn secundario peq no-print" onclick={() => print()}>Imprimir el plan</button>
+    </div>
+    <span class="muted">{group.name} · {profiles.length} de {group.students.length} alumnos con datos</span>
+  </div>
+
+  <div class="aviso">Toda adaptación es útil para toda la clase. Las medidas de este plan se aplican a todo el grupo: nadie queda señalado y se benefician también quienes no tienen ninguna necesidad reconocida.</div>
+
+  {#if profiles.length === 0}
+    <section class="panel"><h2>Aún no hay datos</h2><p style="margin:0">El plan aparecerá cuando haya tests recibidos u observaciones completadas.</p></section>
+  {:else}
+    <div class="dos">
+      <section class="tarjeta">
+        <h3>Necesidades del grupo</h3>
+        <Hexagono mode="grupo" sectors={summary.map(s => ({ label: pack.dimensions.find(d => d.num === s.dim)?.short_name ?? '', kind: kind(s.dim), ratio: s.ratio }))} />
+      </section>
+      <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+        <section class="cifras">
+          <div><span class="cifra">{chosen.length}</span><span>medidas en el plan de aula</span></div>
+          <div><span class="cifra">{coverage.covered} <small>de {profiles.length}</small></span><span>alumnos con alguna necesidad atendida</span></div>
+          <div><span class="cifra">{coverage.savedAdaptations}</span><span>adaptaciones individuales que no hace falta preparar por separado</span></div>
+        </section>
+        <section class="tarjeta">
+          <h3>Cómo se reparte la clase</h3>
+          {#each summary as s (s.dim)}
+            {@const n = profiles.length}
+            <div class="fila">
+              <span class="nombre">{dimName(pack, s.dim)}</span>
+              <span class="barra" role="img" aria-label={`${s.distribution[1]} sin apoyo, ${s.distribution[2]} apoyo puntual, ${s.distribution[3]} sistemático, ${s.distribution[4]} con orientación`}>
+                <span style:width={`${s.distribution[2] / n * 100}%`} style:background={kind(s.dim) === 'enhancer' ? '#F6C98B' : '#9FB0EC'}></span>
+                <span style:width={`${s.distribution[3] / n * 100}%`} style:background={kind(s.dim) === 'enhancer' ? '#E08600' : '#3D5AD6'}></span>
+                <span style:width={`${s.distribution[4] / n * 100}%`} style:background="#252B54"></span>
+              </span>
+              <span class="muted cuantos">{s.need} · {pct(s.ratio)}</span>
+            </div>
+          {/each}
+          <span class="muted" style="font-size:12px">Barra: alumnos con apoyo puntual (claro), sistemático (intenso) o con orientación (oscuro). En ámbar, alumnos que necesitan reto.</span>
+        </section>
+      </div>
+    </div>
+
+    <h2>Medidas para toda la clase</h2>
+    <span class="muted" style="margin-top:-12px">Ordenadas por número de alumnos que las necesitan. Añade al plan las que vayas a aplicar.</span>
+    <div class="medidas">
+      {#each ranked as s (s.dim)}
+        {@const m = measure(s.dim)}
+        {@const pr = prompt(m?.prompt)}
+        {@const on = chosen.includes(s.dim)}
+        <article class="medida" class:on>
+          <div class="botonera">
+            <strong>{dimName(pack, s.dim)}</strong>
+            <span class="chip" class:revisar={s.priority === 'Reto' || s.priority === 'Prioridad media'} class:gris={s.priority === 'Prioridad baja'}>{s.priority}</span>
+            <span class="muted" style="margin-left:auto">Beneficia a <strong>{s.need}</strong> · {pct(s.ratio)}</span>
+          </div>
+          {#if m}
+            <div class="bloque"><span class="etq ok">En el aula</span><span>{m.classroom}</span></div>
+            {#if pr}
+              <div class="bloque"><span class="etq">Con IA</span>
+                <span style="flex:1;min-width:0"><span class="mono" style="font-size:13px">{pr.text}</span>
+                  <button type="button" class="btn peq secundario no-print" style="margin-top:6px" onclick={() => copy(pr.key, pr.text)}>{copied === pr.key ? '✓ Copiado' : 'Copiar'}</button></span>
+              </div>
+            {/if}
+          {:else}
+            <span class="muted">Medida pendiente de redactar en esta versión del contenido.</span>
+          {/if}
+          <button type="button" class="btn peq no-print" class:primario={on} class:secundario={!on} onclick={() => toggle(s.dim)}>{on ? '✓ En el plan de aula' : 'Añadir al plan de aula'}</button>
+        </article>
+      {/each}
+    </div>
+
+    {#if review.length}
+      <section class="panel">
+        <h2>Además, casos para revisar con orientación</h2>
+        <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">
+          {#each review as r (r.student.num)}
+            <li><a href={`#/perfil/${id}/${r.student.num}`}>{r.student.nombre}</a> · {r.profile!.review.map(x => `${x.reason === 'level3' ? 'nivel 3' : x.reason === 'discrepancy' ? 'discrepancia' : 'posible nivel 4'} en ${dimName(pack, x.dim)}`).join(', ')}</li>
+          {/each}
+        </ul>
+      </section>
+    {/if}
+  {/if}
+{/if}
+
+<style>
+  .dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; align-items: start; }
+  .tarjeta { border: 1px solid var(--linea); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .cifras { background: var(--noche); color: #FFF; border-radius: 14px; padding: 18px 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; }
+  .cifras div { display: flex; flex-direction: column; gap: 4px; }
+  .cifras span:last-child { font-size: 13px; color: #C8D2EA; }
+  .cifra { font-size: 36px; font-weight: 700; line-height: 1; }
+  .cifra small { font-size: 18px; font-weight: 400; color: #C8D2EA; }
+  .fila { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .fila .nombre { width: 200px; flex-shrink: 0; }
+  .barra { flex: 1; display: flex; height: 12px; border-radius: 4px; overflow: hidden; background: #EEF0F6; }
+  .cuantos { width: 80px; text-align: right; font-size: 13px; }
+  .medidas { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
+  .medida { border: 2px solid var(--linea); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+  .medida .botonera { width: 100%; }
+  .medida.on { border-color: var(--azul); box-shadow: 0 4px 14px rgba(61,90,214,.12); }
+  .bloque { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+  .etq { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: var(--bruma); color: #2A3FA8; flex-shrink: 0; }
+  .etq.ok { background: var(--hoja-fondo); color: var(--hoja-osc); }
+  @media print { :global(.app-header), :global(.ayuda), .no-print { display: none !important; } .medida:not(.on) { display: none; } }
+</style>
