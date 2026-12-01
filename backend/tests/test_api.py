@@ -22,6 +22,7 @@ def test_content_pack(client):
     pack = client.get(f"/content/{v}").json()
     assert len(pack["dimensions"]) == 6
     assert len(pack["rules"]) == 10
+    assert [s["code"] for s in pack["stages"]] == ["infantil", "primaria", "secundaria", "bachillerato", "fp", "otros"]
     assert {i["key"] for i in pack["test_items"]} >= {"EST-01", "LIN-01"}
 
 

@@ -40,15 +40,18 @@
   <div>
     <a href="#/">← Mis grupos</a>
     <h1>{group.name}</h1>
-    <span class="muted">{group.stage.charAt(0).toUpperCase() + group.stage.slice(1)} · {group.students.length} alumnos · {withTest.length} con test</span>
+    <span class="muted">{pack.stages.find(s => s.code === group!.stage)?.name ?? group.stage} · {group.students.length} alumnos · {withTest.length} con test</span>
   </div>
 
   <section class="panel">
-    <h2>Pasos</h2>
-    <ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">
-      <li><strong>Test del alumnado</strong> (todo el grupo a la vez): abre la sesión y proyecta el código.</li>
-      <li><strong>Observación</strong>: completa el cuestionario de cada alumno (unos 5 minutos por alumno).</li>
-      <li><strong>Perfil</strong>: aparece en cuanto hay datos; revisa los casos marcados con orientación.</li>
+    <h2>Cómo se hace</h2>
+    <ol class="pasos">
+      <li><strong>Abre la sesión del test.</strong> Aparecerán un código QR y un código de clase.</li>
+      <li><strong>Proyéctalo en el aula.</strong> Cada alumno escanea el QR con su tableta u ordenador (o escribe el código) e indica su número de lista. No hace falta que escriba su nombre.</li>
+      <li><strong>Todo el grupo hace el test a la vez</strong> (unos 12–15 minutos). Así nadie queda señalado. Verás en directo quién va por dónde y quién ha terminado.</li>
+      <li><strong>Cierra la sesión</strong> cuando hayan terminado. Si alguien perdió la conexión, su dispositivo guarda las respuestas y las enviará la próxima vez que abras la sesión.</li>
+      <li><strong>Completa la observación</strong> de cada alumno (unos 5 minutos por alumno), cuando te venga bien. En «Solo docente», es la única fuente.</li>
+      <li><strong>Consulta el perfil.</strong> Aparece en cuanto hay datos, con sus fichas de actuación. Los casos marcados se revisan con orientación.</li>
     </ol>
     <div class="botonera">
       {#if withTest.length}
@@ -82,3 +85,8 @@
 
   <div class="botonera"><button type="button" class="btn secundario peq" onclick={remove}>Borrar grupo de este equipo</button></div>
 {/if}
+
+<style>
+  .pasos { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; line-height: 1.5; }
+  .pasos li::marker { color: var(--azul); font-weight: 700; }
+</style>

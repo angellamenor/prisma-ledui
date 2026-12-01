@@ -75,7 +75,7 @@ REF_RE = re.compile(r"^(-|dim:[1-6]|[A-Z]{1,3}-[A-Z0-9-]{2,40})$")
 class UsageCount(BaseModel):
     day: dt.date
     center_code: str = Field(pattern=r"^[0-9]{8}$")
-    stage: str = Field(default="-", pattern=r"^(-|infantil|primaria|secundaria|fp)$")
+    stage: str = Field(default="-", pattern=r"^(-|infantil|primaria|secundaria|bachillerato|fp|otros)$")
     version: str = Field(pattern=r"^[0-9]+\.[0-9]+$")
     event: str = Field(pattern=r"^[a-z_]{3,40}$")
     ref: str = "-"

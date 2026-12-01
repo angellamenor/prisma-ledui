@@ -31,7 +31,7 @@ with sync_playwright() as p:
     doc.get_by_role('button', name='Guardar').click()
     doc.get_by_role('link', name='Crear mi primer grupo').click()
     doc.get_by_label('Nombre del grupo').fill('5.º A · Prueba')
-    doc.get_by_label(re.compile('Pega aquí la lista')).fill(LISTA)
+    doc.get_by_label(re.compile('pega aquí la lista')).fill(LISTA)
     expect(doc.get_by_text('3 alumnos detectados')).to_be_visible()
     expect(doc.get_by_text(re.compile('Se han descartado 3 columnas'))).to_be_visible()
     doc.screenshot(path=f'{SHOTS}/1-docente-crear-grupo.png', full_page=True)
@@ -40,12 +40,12 @@ with sync_playwright() as p:
     code = doc.locator('.grande').inner_text().replace(' · ', '')
     assert re.fullmatch(r'[A-Z0-9]{8}', code), code
     expect(doc.get_by_text('Sesión abierta')).to_be_visible()
+    expect(doc.locator('.qr svg').first).to_be_visible()
 
     # ---- Alumno n.º 1 en tableta: necesidad en Lingüística y Estructura
-    alu.goto(APP)
-    alu.get_by_role('button', name=re.compile('El alumnado')).click()
-    alu.get_by_role('button', name='Continuar').click()
-    alu.get_by_label('Código de clase').fill(code.lower())
+    # Entra por el enlace del QR: el dispositivo pasa solo a modo alumnado y el código ya viene escrito
+    alu.goto(APP + '#/unirse/' + code)
+    expect(alu.get_by_label('Código de clase')).to_have_value(code[:4] + ' · ' + code[4:])
     alu.get_by_label('Tu número de lista').fill('1')
     alu.get_by_role('button', name='Empezar').click()
     expect(alu.locator('.cuenta')).to_have_text('1 de 18')

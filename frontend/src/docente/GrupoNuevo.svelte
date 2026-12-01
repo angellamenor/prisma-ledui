@@ -39,7 +39,7 @@
   <h1>Crear un grupo</h1>
 </div>
 
-<div class="aviso">Abre el Excel del listado de clase, selecciona las filas, cópialas y pégalas abajo. Solo se lee la columna «Apellidos y Nombre»: el resto se descarta al momento. Los nombres se quedan en este equipo y nunca se envían al servidor.</div>
+<div class="aviso">Escribe los nombres de tu alumnado con el formato «Apellidos, Nombre», uno por línea, o cópialos de algún listado (por ejemplo, el Excel de Delphos). Si pegas filas completas, solo se lee la columna de los nombres: el resto se descarta al momento. Los nombres se quedan en este equipo y nunca se envían al servidor.</div>
 
 <section class="panel">
   <h2>Datos del grupo</h2>
@@ -47,17 +47,17 @@
     <label class="campo" style="flex:2 1 260px">Nombre del grupo <input bind:value={name} placeholder="5.º A · Tutoría"></label>
     <label class="campo" style="flex:1 1 180px">Etapa
       <select bind:value={stage}>
-        {#each pack.stages as s (s.code)}<option value={s.code}>{s.code.charAt(0).toUpperCase() + s.code.slice(1)}</option>{/each}
+        {#each pack.stages as s (s.code)}<option value={s.code}>{s.name}</option>{/each}
       </select></label>
   </div>
   {#if noTest}<p class="muted" style="margin:0">En Infantil no hay test del alumno: todos van en modalidad «Solo docente».</p>{/if}
 </section>
 
 <section class="panel">
-  <div class="botonera"><h2>Alumnado</h2><span class="muted">Formato habitual: <span class="mono">APELLIDOS, NOMBRE</span>, uno por línea</span></div>
+  <div class="botonera"><h2>Alumnado</h2><span class="muted">Formato: <span class="mono">Apellidos, Nombre</span>, uno por línea</span></div>
   <div class="dos">
-    <label class="campo">Pega aquí la lista: filas completas del Excel o solo la columna de nombres
-      <textarea rows="14" class="mono" bind:value={text} placeholder="FERNÁNDEZ GIL, LUCÍA&#10;MARTÍN DÍAZ, HUGO&#10;…"></textarea>
+    <label class="campo">Escribe o pega aquí la lista
+      <textarea rows="14" class="mono" bind:value={text} placeholder="Moya Gómez, Pedro&#10;Merino Gascón, Prado&#10;…"></textarea>
     </label>
     <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
       <div class="botonera" style="font-size:14px">

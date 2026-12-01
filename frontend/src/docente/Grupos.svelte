@@ -4,7 +4,7 @@
   let { pack }: { pack: FullPack } = $props();
   let groups = $state<Group[]>([]);
   db.groups().then(g => (groups = g));
-  const etapa = (s: string) => pack.stages.find(x => x.code === s) ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+  const etapa = (s: string) => pack.stages.find(x => x.code === s)?.name ?? s;
 </script>
 
 <div class="botonera" style="justify-content:space-between">

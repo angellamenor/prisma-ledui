@@ -95,3 +95,23 @@ del Excel del listado de clase (o solo la columna de nombres) y las pega. La apl
 columna «Apellidos y Nombre» y descarta en el momento el resto (expediente, DNI, fecha de
 nacimiento, tutores, domicilio, teléfonos), sin guardarlo. Normaliza mayúsculas, detecta repetidos
 y líneas sin coma, y numera por orden pegado o alfabético.
+
+# Ajustes tras la primera prueba en staging (01-12-2026)
+
+**D16 · Etapas.** Se añaden **Bachillerato** y **Otros (EOI, adultos…)**, con la versión completa
+del test y el mismo peso alumno/tutor (50/50). Publicadas en las versiones de contenido 0.2 (es) y
+0.3 (es-pruebas). Para no modificar versiones publicadas se crea `clone_release()`, que copia una
+versión en un borrador nuevo.
+
+**D17 · Entrada del alumnado por QR.** Al abrir la sesión, el docente ve y puede proyectar un QR que
+lleva a la aplicación con el código ya escrito; si el dispositivo no tenía modo, pasa a modo alumnado.
+El código se muestra siempre como `ABCD · 2345`, también mientras el alumno lo escribe.
+
+**D18 · Identidad visual.** Logo de Prisma LEdui en vectorial en cabeceras, pantalla de modo,
+entrada del alumnado e iconos de la aplicación. Animación de bienvenida (la luz cruza la pantalla, el
+prisma se ilumina y se abre el arcoíris), una vez por sesión, se salta con un toque y se omite si el
+sistema pide menos movimiento. Iconos de docente (ante la pizarra) y alumno (con mochila).
+
+**D19 · Textos.** Código de centro de ejemplo `00000000`. Lista de ejemplo en minúsculas
+(«Moya Gómez, Pedro», «Merino Gascón, Prado»). Alta de alumnado: «Escribe los nombres… o cópialos de
+algún listado (por ejemplo, el Excel de Delphos)». Pasos del grupo explicados en seis puntos.

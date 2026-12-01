@@ -3,7 +3,7 @@
 
 export type DimNum = 1 | 2 | 3 | 4 | 5 | 6;
 export type Level = 1 | 2 | 3 | 4;
-export type StageCode = 'infantil' | 'primaria' | 'secundaria' | 'fp';
+export type StageCode = 'infantil' | 'primaria' | 'secundaria' | 'bachillerato' | 'fp' | 'otros';
 
 export interface ScoringConfig {
   threshold_level2: number;   // puntuación 0..1 a partir de la cual es nivel 2
@@ -19,6 +19,7 @@ export interface ScoringConfig {
 
 export interface Stage {
   code: StageCode;
+  name?: string;
   student_test: 'none' | 'visual' | 'full';
   weight_student: number; // peso del tutor = 1 − weight_student
 }

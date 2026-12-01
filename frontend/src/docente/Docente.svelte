@@ -4,6 +4,7 @@
   import { latestPack, type FullPack } from '../lib/content';
   import { track } from '../lib/usage';
   import { live, resumeSession } from './session.svelte';
+  import Prisma from '../lib/Prisma.svelte';
   import Grupos from './Grupos.svelte';
   import GrupoNuevo from './GrupoNuevo.svelte';
   import GrupoDetalle from './GrupoDetalle.svelte';
@@ -42,7 +43,7 @@
 </script>
 
 <header class="app-header">
-  <a class="marca" href="#/">Prisma <span>LEdui</span></a>
+  <a class="marca" href="#/" style="display:flex;align-items:center;gap:10px"><Prisma size={34} title="" />Prisma <span>LEdui</span></a>
   {#if center}<span class="muted" style="border-left:1px solid var(--linea);padding-left:14px">Centro {center}</span>{/if}
   {#if live.session}
     <a class="chip ok" href="#/sesion" style="margin-left:auto">● Test en directo</a>
@@ -59,7 +60,7 @@
       <h2>Código de tu centro</h2>
       <p class="muted" style="margin:0">Solo se usa para las estadísticas de uso (cuántos tests, qué fichas…). Nunca se envían datos del alumnado.</p>
       <label class="campo">Código de centro (8 cifras)
-        <input inputmode="numeric" maxlength="8" bind:value={centerInput} placeholder="13000000"></label>
+        <input inputmode="numeric" maxlength="8" bind:value={centerInput} placeholder="00000000"></label>
       <div class="botonera"><button class="btn fuerte" type="button" disabled={!/^\d{8}$/.test(centerInput.trim())} onclick={saveCenter}>Guardar</button></div>
     </section>
   {:else if !pack || center === undefined}

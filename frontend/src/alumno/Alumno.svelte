@@ -7,6 +7,7 @@
   import { packVersion, studentItems, type UITestItem } from '../lib/content';
   import type { StageCode, StudentAnswers } from '../engine';
   import Pregunta from './Pregunta.svelte';
+  import Prisma from '../lib/Prisma.svelte';
 
   type Fase = 'entrar' | 'espera' | 'cargando' | 'test' | 'enviando' | 'fin' | 'error';
   let fase = $state<Fase>('entrar');
@@ -25,7 +26,13 @@
   let answers = $state<StudentAnswers>({});
   const telemetry: Record<string, ItemTelemetry> = {};
 
-  const cleanCode = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const cleanCode = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+  // Mismo formato que ve el docente: ABCD · 2345
+  const formatCode = (s: string) => { const c = cleanCode(s); return c.length > 4 ? `${c.slice(0, 4)} · ${c.slice(4)}` : c; };
+  function onCode(e: Event) { const el = e.currentTarget as HTMLInputElement; codeInput = formatCode(el.value); el.value = codeInput; }
+
+  // Llegada desde el QR (#/unirse/CÓDIGO): el código ya viene escrito
+  if (location.hash.startsWith('#/unirse/')) { codeInput = formatCode(location.hash.slice(9)); history.replaceState(null, '', location.pathname); }
   const canStart = $derived(cleanCode(codeInput).length === 8 && /^\d{1,2}$/.test(numInput.trim()) && Number(numInput) > 0);
 
   // ¿Quedó un envío pendiente? Se reintenta solo.
@@ -93,12 +100,12 @@
     {/key}
   {:else}
     <div class="centro">
-      <span class="marca" style="font-family:Roboto,sans-serif">Prisma <span>LEdui</span></span>
+      <Prisma size={64} />
 
       {#if fase === 'entrar'}
         <h1>¡Hola! Vamos a empezar</h1>
         <label class="grande">Código de clase
-          <input class="mono" autocomplete="off" autocapitalize="characters" maxlength="11" bind:value={codeInput} placeholder="ABCD · 2345"></label>
+          <input class="mono" autocomplete="off" autocapitalize="characters" maxlength="11" value={codeInput} oninput={onCode} placeholder="ABCD · 2345"></label>
         <label class="grande">Tu número de lista
           <input inputmode="numeric" maxlength="2" bind:value={numInput} placeholder="7"></label>
         <button type="button" class="btn fuerte" disabled={!canStart} onclick={start}>Empezar</button>
