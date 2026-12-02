@@ -9,6 +9,7 @@ import sys
 from playwright.sync_api import sync_playwright, expect
 
 APP = 'http://localhost:4173/'
+LITERALES = ('se nos va a caer encima', 'antes de la hora', 'Lee el texto. Después')
 SHOTS = sys.argv[1] if len(sys.argv) > 1 else '/tmp'
 LISTA = ('Nº\tApellidos y Nombre\tExpediente\tDNI\n'
          '1.0\tPRUEBA UNO, ANA\t2025/00001\t00000001A\n'
@@ -63,6 +64,16 @@ with sync_playwright() as p:
         opciones = alu.locator('button.opcion')
         n = opciones.count()
         elegido = None
+        # Lingüística: contenido real (hoja contenido/linguistica.xlsx). Se eligen las respuestas literales.
+        for k in range(n):
+            if any(t in opciones.nth(k).inner_text() for t in LITERALES):
+                elegido = k
+        if elegido is not None:
+            if i == 0:
+                alu.screenshot(path=f'{SHOTS}/2b-alumno-linguistica.png')
+            opciones.nth(elegido).click()
+            alu.get_by_role('button', name=re.compile('Siguiente|Terminar')).click()
+            continue
         for k in range(n):
             t = opciones.nth(k).inner_text()
             if t.startswith('Tarea'):  # elegir versión: A sin pasos (necesidad) · B en pasos
@@ -74,7 +85,7 @@ with sync_playwright() as p:
             if not necesita and 'no indica necesidad' in t:
                 elegido = k; break
         opciones.nth(elegido).click()
-        if i == 1:
+        if i == 3:   # la pausa se prueba en la primera pregunta que no es de Lingüística
             alu.get_by_role('button', name='Pausa').click()
             expect(alu.get_by_role('dialog', name='En pausa')).to_be_visible()
             alu.get_by_role('button', name='Seguir').click()

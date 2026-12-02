@@ -70,6 +70,10 @@ label.campo { display: flex; flex-direction: column; gap: 6px; font-size: 13px; 
 .paso { display: flex; gap: 12px; align-items: center; }
 .paso b { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: var(--bruma); color: #2A3FA8; flex-shrink: 0; }
 
+/* Indicaciones «Con IA»: se respetan los saltos de línea (listas de la regla) */
+.texto-ia { font-size: 13px; white-space: pre-line; display: block; margin-top: 6px; }
+.ver-ia summary { cursor: pointer; color: var(--azul); font-size: 13px; }
+
 /* ---------- Impresión (perfil y plan) ---------- */
 .solo-print { display: none; }
 @media print {

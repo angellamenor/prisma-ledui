@@ -142,7 +142,7 @@
             <div class="bloque"><span class="etq ok">En el aula</span><span>{m.classroom}</span></div>
             {#if pr}
               <div class="bloque"><span class="etq">Con IA</span>
-                <span style="flex:1;min-width:0"><span class="mono" style="font-size:13px">{pr.text}</span>
+                <span style="flex:1;min-width:0"><strong style="display:block;font-weight:500">{pr.title}</strong><details class="ver-ia"><summary>Ver la indicación</summary><span class="mono texto-ia">{pr.text}</span></details>
                   <button type="button" class="btn peq secundario no-print" style="margin-top:6px" onclick={() => copy(pr.key, pr.text)}>{copied === pr.key ? '✓ Copiado' : 'Copiar'}</button></span>
               </div>
             {/if}

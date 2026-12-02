@@ -172,7 +172,7 @@
                   <div class="prompt">
                     <div class="botonera"><span style="flex:1;font-weight:500">{pr.title}</span>
                       <button type="button" class="btn peq" class:primario={copied !== k} class:secundario={copied === k} onclick={() => copy(k, pr.text)}>{copied === k ? '✓ Copiado' : 'Copiar'}</button></div>
-                    <span class="mono" style="font-size:13px">{pr.text}</span>
+                    <details class="ver-ia"><summary>Ver la indicación</summary><span class="mono texto-ia">{pr.text}</span></details>
                   </div>
                 {/if}
               {/each}
