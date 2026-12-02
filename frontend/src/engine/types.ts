@@ -15,6 +15,8 @@ export interface ScoringConfig {
   discrepancy_policy?: 'max' | 'teacher' | 'student';
   /** ¿Puede marcarse «posible nivel 4» solo con la lectura del tutor? */
   l4_teacher_only?: boolean;
+  /** Proporción mínima del grupo con perfil para abrir el plan para toda la clase (0,60 por defecto) */
+  plan_min_ratio?: number;
 }
 
 export interface Stage {

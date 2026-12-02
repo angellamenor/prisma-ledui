@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { db, type Adjustments, type Group, type Observation, type TestResult } from '../lib/db';
+  import { db, type Adjustments, type Group, type Observation, type Teacher, type TestResult } from '../lib/db';
+  import { alumnoArchivo, fechaArchivo, fechaCorta, nombreArchivo, nombreCorto } from '../lib/nombres';
+  import CabeceraImpresion from './CabeceraImpresion.svelte';
   import { packVersion, dimName, type FullPack } from '../lib/content';
   import { track } from '../lib/usage';
   import { activeCoexistence, isProvisional, level4Dims, sheetsFor, type DimNum, type Level, type Profile } from '../engine';
@@ -16,6 +18,8 @@
   let pack = $state<FullPack | null>(null);
   let groupTimes = $state<number[]>([]);
   let copied = $state('');
+  let teacher = $state<Teacher | null>(null);
+  db.teacher().then(t => (teacher = t ?? null));
 
   async function load() {
     group = (await db.groups()).find(g => g.id === id) ?? null;
@@ -33,6 +37,14 @@
   load();
 
   const student = $derived(group?.students.find(s => s.num === num));
+
+  // Identificación al imprimir: fechas de la prueba y nombre de archivo
+  const fechas = $derived([result ? `test ${fechaCorta(result.receivedAt)}` : '', obs ? `observación ${fechaCorta(obs.updatedAt)}` : '']
+    .filter(Boolean).join(' · ') || '—');
+  const ultima = $derived([result?.receivedAt, obs?.updatedAt].filter((x): x is string => !!x).sort().at(-1) ?? new Date().toISOString());
+  const archivo = $derived(student && group
+    ? [alumnoArchivo(student.nombre), nombreArchivo(group.name, teacher?.centro, fechaArchivo(ultima))].join('_')
+    : 'Perfil');
 
   const profile = $derived.by((): Profile | null => {
     if (!group || !student || !pack) return null;
@@ -79,12 +91,21 @@
   <p class="muted">Cargando…</p>
 {:else}
   <div>
-    <a href={`#/grupo/${id}`}>← {group.name}</a>
-    <div class="botonera"><h1>{student.nombre}</h1>
+    <div class="botonera no-print" style="justify-content:space-between">
+      <a href={`#/grupo/${id}`}>← {group.name}</a>
+      <button type="button" class="btn secundario peq" onclick={() => print()}>Imprimir el perfil</button>
+    </div>
+    <div class="botonera"><h1><span class="no-print">{student.nombre}</span><span class="solo-print">Perfil de {nombreCorto(student.nombre)}</span></h1>
       {#each profile.review as r (r.reason + r.dim)}<span class="chip revisar">Revisar con orientación · {reasonText[r.reason]} en {dimName(pack, r.dim)}</span>{/each}
     </div>
     <span class="muted">{student.modality === 'full' ? 'Modalidad completa' : 'Solo docente'} · {result ? 'test recibido' : 'sin test del alumno'} · {obs ? 'observación hecha' : 'observación pendiente'} · contenido {pack.version}</span>
   </div>
+
+  <CabeceraImpresion titulo="Perfil del alumno" {archivo} filas={[
+    ['Alumno', `${nombreCorto(student.nombre)} · n.º ${student.num}`],
+    ['Grupo', `${group.name} · ${pack.stages.find(s => s.code === group!.stage)?.name ?? group.stage}`],
+    ['Fecha de la prueba', fechas],
+  ]} />
 
   <div class="dos">
     <section class="tarjeta">

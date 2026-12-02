@@ -26,8 +26,16 @@ with sync_playwright() as p:
     # ---- Docente: modo, centro, grupo
     doc.goto(APP)
     doc.get_by_role('button', name='Docente').click()
+    # Datos del docente: la provincia se rellena sola con el código (13 = Ciudad Real)
+    expect(doc.get_by_role('button', name='Guardar')).to_be_disabled()
+    doc.get_by_label('Tu nombre y apellidos').fill('Docente de Prueba')
     doc.get_by_label('Código de centro').fill('13000001')
+    doc.get_by_label('Nombre del centro').fill('CIFP Centro de Prueba')
+    doc.get_by_label('Localidad').fill('Puertollano')
+    expect(doc.get_by_label('Provincia')).to_have_value('Ciudad Real')
+    doc.screenshot(path=f'{SHOTS}/0-docente-datos.png', full_page=True)
     doc.get_by_role('button', name='Guardar').click()
+    expect(doc.locator('.quien')).to_contain_text('CIFP Centro de Prueba')
     doc.get_by_role('link', name='Crear mi primer grupo').click()
     doc.get_by_label('Nombre del grupo').fill('5.º A · Prueba')
     doc.get_by_label(re.compile('pega aquí la lista')).fill(LISTA)
@@ -71,25 +79,37 @@ with sync_playwright() as p:
             expect(alu.get_by_role('dialog', name='En pausa')).to_be_visible()
             alu.get_by_role('button', name='Seguir').click()
         if i == 4:
-            expect(doc.get_by_text(re.compile(r'En curso · \d+/18'))).to_be_visible()
+            expect(doc.locator('.avatar.curso')).to_have_count(1)
+            expect(doc.locator('.avatar.curso')).to_have_attribute('aria-label', re.compile(r'Ana P\. U\., número 1: Respondiendo · \d+/18'))
+            doc.screenshot(path=f'{SHOTS}/3b-docente-sesion-en-curso.png')
         alu.get_by_role('button', name=re.compile('Siguiente|Terminar')).click()
     expect(alu.get_by_text('¡Terminado! Muchas gracias')).to_be_visible(timeout=10000)
     alu.screenshot(path=f'{SHOTS}/3-alumno-fin.png')
 
     # ---- Docente: llega cifrado y descifrado
-    expect(doc.locator('.cifra')).to_contain_text('1')
-    expect(doc.get_by_text('✓ Recibido')).to_be_visible()
+    expect(doc.locator('.contador')).to_contain_text('1/3 han terminado')
+    expect(doc.locator('.avatar.fin')).to_have_count(1)
+    expect(doc.locator('.avatar').first).to_contain_text('Ana P. U.')
+    assert 'Prueba Uno' not in doc.locator('.avatares').inner_text()   # en la sesión no hay nombres completos
     doc.screenshot(path=f'{SHOTS}/4-docente-sesion.png', full_page=True)
 
     # ---- Observación del alumno 1
     doc.once('dialog', lambda d: d.accept())
     doc.get_by_role('button', name='Cerrar la sesión').click()
+    # Historial: una sesión, cerrada, con 1 de 3 tests
+    expect(doc.locator('table.tabla').last).to_contain_text('1 de 3')
+    # Plan para toda la clase: bloqueado con 0 de 3 perfiles (hace falta el 60 % = 2)
+    expect(doc.get_by_role('button', name='Ver el plan de aula')).to_be_disabled()
+    expect(doc.get_by_text(re.compile('al menos 2 de 3 alumnos'))).to_be_visible()
+    doc.screenshot(path=f'{SHOTS}/4b-docente-grupo.png', full_page=True)
     doc.get_by_role('link', name='Completar').first.click()
+    expect(doc.locator('fieldset').first).to_be_visible()
     for fs in doc.locator('fieldset').all():
         texto = fs.inner_text()
         etiqueta = 'Con frecuencia' if ('Lingüística' in texto or 'Estructura' in texto) else 'Nunca'
         fs.get_by_role('button', name=etiqueta).click()
     doc.get_by_role('link', name='Ver perfil').click()
+    expect(doc.locator('table.tabla tbody tr')).to_have_count(6)
     niveles = doc.locator('table.tabla tbody tr td:nth-child(3) .nivel').all_inner_texts()
     print('Niveles del perfil:', niveles)
     assert niveles == ['3', '3', '1', '1', '1', '1'], niveles
@@ -98,13 +118,35 @@ with sync_playwright() as p:
     doc.get_by_role('button', name='Copiar').first.click()
     expect(doc.get_by_role('button', name='✓ Copiado')).to_be_visible()
     expect(doc.get_by_text('Apoyo sistemático').first).to_be_visible()
+    # Cabecera de impresión y nombre de archivo
+    cab = doc.locator('.cab-impresion')
+    for t in ('Ana P. U. · n.º 1', 'Docente de Prueba', 'CIFP Centro de Prueba (13000001)', 'Puertollano (Ciudad Real)', 'test '):
+        expect(cab).to_contain_text(t)
+    doc.evaluate("dispatchEvent(new Event('beforeprint'))")
+    titulo = doc.evaluate('document.title')
+    print('Archivo al imprimir:', titulo)
+    assert re.fullmatch(r'Ana_PU_5-A-Prueba_CIFP-Centro-de-Prueba_\d{4}-\d{2}-\d{2}', titulo), titulo
+    doc.evaluate("dispatchEvent(new Event('afterprint'))")
+    doc.emulate_media(media='print')
+    doc.screenshot(path=f'{SHOTS}/5b-docente-perfil-impresion.png', full_page=True)
+    doc.emulate_media(media='screen')
     doc.screenshot(path=f'{SHOTS}/5-docente-perfil.png', full_page=True)
 
     # ---- Plan para toda la clase
     doc.get_by_role('link', name='5.º A · Prueba').first.click()
-    doc.get_by_role('link', name='Plan para toda la clase').click()
-    expect(doc.get_by_role('heading', name='Plan para toda la clase')).to_be_visible()
-    expect(doc.get_by_text('1 de 3 alumnos con datos')).to_be_visible()
+    expect(doc.get_by_text(re.compile('Ahora: 1'))).to_be_visible()
+    expect(doc.get_by_role('button', name='Ver el plan de aula')).to_be_disabled()
+    # Observación del alumno 2: 2 de 3 perfiles → se abre el plan
+    doc.get_by_role('link', name='Completar').first.click()
+    expect(doc.locator('fieldset').first).to_be_visible()
+    for fs in doc.locator('fieldset').all():
+        fs.get_by_role('button', name='Nunca').click()
+    doc.get_by_role('link', name='← 5.º A · Prueba').click()
+    expect(doc.get_by_role('link', name='Ver el plan de aula')).to_be_visible()
+    doc.screenshot(path=f'{SHOTS}/5c-docente-grupo-plan-disponible.png')
+    doc.get_by_role('link', name='Ver el plan de aula').click()
+    expect(doc.get_by_role('heading', level=1, name='Plan para toda la clase')).to_be_visible()
+    expect(doc.get_by_text('basado en 2 de 3 alumnos')).to_be_visible()
     expect(doc.get_by_role('button', name='✓ En el plan de aula')).to_have_count(2)   # Lingüística y Estructura, propuestas por defecto
     doc.get_by_role('button', name='Añadir al plan de aula').first.click()
     expect(doc.get_by_role('button', name='✓ En el plan de aula')).to_have_count(3)

@@ -69,3 +69,15 @@ label.campo { display: flex; flex-direction: column; gap: 6px; font-size: 13px; 
 .opcion[aria-pressed="true"] .elijo { background: var(--azul); color: #FFF; }
 .paso { display: flex; gap: 12px; align-items: center; }
 .paso b { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: var(--bruma); color: #2A3FA8; flex-shrink: 0; }
+
+/* ---------- Impresión (perfil y plan) ---------- */
+.solo-print { display: none; }
+@media print {
+  @page { margin: 14mm; }
+  body { font-size: 12px; }
+  .solo-print { display: revert; }
+  .no-print, .app-header, .ayuda, .creditos { display: none !important; }
+  .app-main { padding: 0; max-width: none; }
+  .panel, section { break-inside: avoid; }
+  .btn { display: none !important; }
+}

@@ -1,5 +1,8 @@
 <script lang="ts">
-  import { db, type Group } from '../lib/db';
+  import { db, type Group, type SessionLog } from '../lib/db';
+  import { fechaCorta, hora } from '../lib/nombres';
+  import { planGate } from './profiles';
+  import { setHelp } from './ui.svelte';
   import { go } from '../lib/router.svelte';
   import type { FullPack } from '../lib/content';
   import { live, openSession } from './session.svelte';
@@ -8,17 +11,24 @@
 
   let group = $state<Group | null | undefined>(undefined);
   let status = $state<Record<number, { test: boolean; obs: boolean }>>({});
+  let history = $state<SessionLog[]>([]);
+  let showAll = $state(false);
 
   async function load() {
     group = (await db.groups()).find(g => g.id === id) ?? null;
     const s: Record<number, { test: boolean; obs: boolean }> = {};
     for (const st of group?.students ?? []) s[st.num] = { test: !!(await db.result(id, st.num)), obs: !!(await db.observation(id, st.num)) };
     status = s;
+    history = await db.history(id);
   }
   load();
 
   const withTest = $derived(group?.students.filter(s => s.modality === 'full') ?? []);
   const sessionHere = $derived(live.session?.groupId === id);
+  const withData = $derived(Object.values(status).filter(x => x.test || x.obs).length);
+  const gate = $derived(planGate(pack, group?.students.length ?? 0, withData));
+  const shown = $derived(showAll ? history : history.slice(0, 5));
+  const durMin = (e: SessionLog) => e.closedAt ? Math.max(1, Math.round((+new Date(e.closedAt) - +new Date(e.openedAt)) / 60000)) : null;
 
   async function start() {
     if (!group) return;
@@ -44,21 +54,39 @@
   </div>
 
   <section class="panel">
-    <h2>Cómo se hace</h2>
+    <div class="botonera" style="justify-content:space-between"><h2>Cómo se hace</h2>
+      <button type="button" class="enlace" onclick={() => setHelp(true)}>Más ayuda</button></div>
     <ol class="pasos">
-      <li><strong>Abre la sesión del test.</strong> Aparecerán un código QR y un código de clase.</li>
-      <li><strong>Proyéctalo en el aula.</strong> Cada alumno escanea el QR con su tableta u ordenador (o escribe el código) e indica su número de lista. No hace falta que escriba su nombre.</li>
-      <li><strong>Todo el grupo hace el test a la vez</strong> (unos 12–15 minutos). Así nadie queda señalado. Verás en directo quién va por dónde y quién ha terminado.</li>
-      <li><strong>Cierra la sesión</strong> cuando hayan terminado. Si alguien perdió la conexión, su dispositivo guarda las respuestas y las enviará la próxima vez que abras la sesión.</li>
-      <li><strong>Completa la observación</strong> de cada alumno (unos 5 minutos por alumno), cuando te venga bien. En «Solo docente», es la única fuente.</li>
-      <li><strong>Consulta el perfil.</strong> Aparece en cuanto hay datos, con sus fichas de actuación. Los casos marcados se revisan con orientación.</li>
+      <li><strong>Abre la sesión y proyecta el QR.</strong> Todo el grupo hace el test a la vez (12–15 min).</li>
+      <li><strong>Cada alumno entra con su número de lista.</strong> No escribe su nombre.</li>
+      <li><strong>Cierra la sesión y completa la observación</strong> de cada alumno cuando te venga bien.</li>
     </ol>
-    <div class="botonera">
-      {#if withTest.length}
+    {#if withTest.length}
+      <div class="botonera">
         <button type="button" class="btn primario" onclick={() => (sessionHere ? go('/sesion') : start())}>{sessionHere ? 'Ver la sesión del test' : 'Abrir la sesión del test'}</button>
+      </div>
+    {/if}
+  </section>
+
+  <section class="plan" class:abierto={gate.open}>
+    <svg class="icono" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 41.3 14v20L24 44 6.7 34V14Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M24 4v40M6.7 14 41.3 34M41.3 14 6.7 34" stroke="currentColor" stroke-width="1.5" opacity=".45"/></svg>
+    <div class="cuerpo">
+      <h2>Plan para toda la clase</h2>
+      <p>Medidas comunes para todo el grupo, a partir de los perfiles. Nadie queda señalado y se ahorran adaptaciones individuales.</p>
+      {#if !gate.open}
+        <div class="umbral" role="img" aria-label={`${gate.withData} de ${gate.needed} perfiles necesarios`}>
+          <span class="relleno" style:width={`${Math.min(100, (gate.withData / gate.needed) * 100)}%`}></span>
+        </div>
+        <span class="nota">Disponible cuando haya perfil de al menos {gate.needed} de {gate.total} alumnos ({Math.round(gate.ratio * 100)} %). Ahora: {gate.withData}.</span>
+      {:else}
+        <span class="nota">Con perfil de {gate.withData} de {gate.total} alumnos.</span>
       {/if}
-      <a class="btn secundario" href={`#/plan/${id}`}>Plan para toda la clase</a>
     </div>
+    {#if gate.open}
+      <a class="btn ir" href={`#/plan/${id}`}>Ver el plan de aula</a>
+    {:else}
+      <button type="button" class="btn ir" disabled>Ver el plan de aula</button>
+    {/if}
   </section>
 
   <div class="scroll-x">
@@ -84,10 +112,53 @@
     </table>
   </div>
 
+  <section class="panel">
+    <h2>Historial de sesiones</h2>
+    {#if history.length === 0}
+      <p class="muted" style="margin:0">Aún no se ha abierto ninguna sesión del test con este grupo.</p>
+    {:else}
+      <div class="scroll-x">
+        <table class="tabla">
+          <thead><tr><th>Fecha</th><th>Apertura</th><th>Cierre</th><th>Duración</th><th>Tests recibidos</th></tr></thead>
+          <tbody>
+            {#each shown as e (e.openedAt)}
+              <tr>
+                <td>{fechaCorta(e.openedAt)}</td>
+                <td class="mono">{hora(e.openedAt)}</td>
+                <td>{#if e.closedAt}<span class="mono">{hora(e.closedAt)}</span>{#if fechaCorta(e.closedAt) !== fechaCorta(e.openedAt)} <span class="muted">({fechaCorta(e.closedAt)})</span>{/if}
+                  {:else if live.session?.openedAt === e.openedAt}<span class="chip ok">● Abierta</span>{:else}<span class="muted">—</span>{/if}</td>
+                <td>{durMin(e) !== null ? `${durMin(e)} min` : '—'}</td>
+                <td>{e.nums.length} de {e.expected}</td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
+      {#if history.length > 5}
+        <div><button type="button" class="enlace" onclick={() => (showAll = !showAll)}>{showAll ? 'Ver solo las 5 últimas' : `Ver las ${history.length} sesiones`}</button></div>
+      {/if}
+    {/if}
+  </section>
+
   <div class="botonera"><button type="button" class="btn secundario peq" onclick={remove}>Borrar grupo de este equipo</button></div>
 {/if}
 
 <style>
-  .pasos { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; line-height: 1.5; }
+  .pasos { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; line-height: 1.5; }
+  .enlace { background: none; border: 0; padding: 0; color: var(--azul); text-decoration: underline; cursor: pointer; font-size: 14px; }
+  .plan { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; border-radius: 18px; padding: 22px 26px; background: #F6F7FB; border: 1px dashed #C5CAE0; color: var(--gris); }
+  .plan .icono { width: 52px; height: 52px; flex-shrink: 0; color: #A9B0CC; }
+  .plan .cuerpo { flex: 1 1 320px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .plan h2 { color: var(--gris); }
+  .plan p { margin: 0; font-size: 15px; }
+  .plan .nota { font-size: 13px; }
+  .umbral { height: 8px; border-radius: 4px; background: #E2E5EF; overflow: hidden; max-width: 420px; }
+  .umbral .relleno { display: block; height: 100%; background: #8C9BE6; }
+  .plan .ir { min-height: 52px; padding: 0 28px; font-size: 17px; }
+  .plan.abierto { background: linear-gradient(135deg, var(--azul) 0%, var(--azul-osc) 100%); border: 0; color: #FFF; box-shadow: 0 10px 28px rgba(46,58,122,.22); }
+  .plan.abierto .icono { color: #FFF; }
+  .plan.abierto h2 { color: #FFF; }
+  .plan.abierto .nota { color: #D5DCF5; }
+  .plan.abierto .ir { background: #FFF; color: var(--azul-osc); font-weight: 500; }
   .pasos li::marker { color: var(--azul); font-weight: 700; }
 </style>

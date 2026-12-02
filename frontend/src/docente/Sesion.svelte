@@ -5,6 +5,7 @@
   import type { FullPack } from '../lib/content';
   import { live, closeSession } from './session.svelte';
   import QRCode from 'qrcode';
+  import { nombreCorto } from '../lib/nombres';
 
   let { pack }: { pack: FullPack } = $props();
   let group = $state<Group | null>(null);
@@ -43,48 +44,61 @@
     <div class="botonera">
       <h1>Test en directo</h1>
       {#if live.online}<span class="chip ok">● Sesión abierta</span>{:else}<span class="chip revisar">Reconectando…</span>{/if}
+      <span class="contador" role="status" aria-label={`${nRecv} de ${students.length} han terminado`}>
+        <span class="mini-barra" aria-hidden="true"><span style:width={`${pct(nRecv)}%`}></span></span>
+        <span><strong>{nRecv}</strong>/{students.length} han terminado</span>
+      </span>
     </div>
   </div>
 
   {#if live.lastError}<div class="aviso revisar">{live.lastError}</div>{/if}
 
-  <div class="dos">
-    <section class="codigo">
-      <div class="qr-fila">
-        <div class="qr" aria-label="Código QR para unirse al test" role="img">{@html qr}</div>
-        <div style="display:flex;flex-direction:column;gap:10px">
-          <span>El alumnado escanea el QR (o escribe el código) e indica su número de lista</span>
-          <span class="mono grande">{showCode(live.session.room)}</span>
-        </div>
-      </div>
-      <div class="botonera">
-        <button type="button" class="btn" style="background:#FFF;color:var(--noche)" onclick={() => (projecting = true)}>Proyectar en el aula</button>
-        <button type="button" class="btn" style="background:transparent;color:#FFF;border-color:#6F86B8" onclick={() => navigator.clipboard?.writeText(live.session!.room)}>Copiar código</button>
-      </div>
-    </section>
-    <section class="progreso">
-      <span class="muted">Respuestas recibidas</span>
-      <span class="cifra">{nRecv} <small>de {students.length}</small></span>
-      <span class="barra" role="img" aria-label={`${nRecv} recibidas, ${nProg} en curso`}>
-        <span style:width={`${pct(nRecv)}%`} style:background="var(--hoja)"></span><span style:width={`${pct(nProg)}%`} style:background="#8C9BE6"></span>
-      </span>
-      <span class="muted">Recibidas {nRecv} · En curso {nProg} · Sin empezar {students.length - nRecv - nProg}</span>
-    </section>
-  </div>
+  <section class="codigo">
+    <div class="qr" aria-label="Código QR para unirse al test" role="img">{@html qr}</div>
+    <div class="texto">
+      <span class="indica">Escanead el QR o escribid el código, y después vuestro número de lista</span>
+      <span class="mono grande">{showCode(live.session.room)}</span>
+    </div>
+    <div class="acciones">
+      <button type="button" class="btn" style="background:#FFF;color:var(--noche)" onclick={() => (projecting = true)}>Proyectar en el aula</button>
+      <button type="button" class="btn" style="background:transparent;color:#FFF;border-color:#6F86B8" onclick={() => navigator.clipboard?.writeText(live.session!.room)}>Copiar código</button>
+    </div>
+  </section>
 
   <section class="panel">
-    <div class="botonera" style="justify-content:space-between"><h2>Alumnado</h2><span class="muted">Los nombres solo se ven en tu equipo</span></div>
-    <div class="lista">
-      {#each students as s (s.num)}
-        <div class="alu" class:recibido={live.received.includes(s.num)}>
-          <span class="mono muted">{String(s.num).padStart(2, '0')}</span>
-          <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{s.nombre}</span>
-          {#if live.received.includes(s.num)}<strong style="color:var(--hoja-osc);font-size:13px">✓ Recibido</strong>
-          {:else if live.progress[s.num]}<strong style="color:#2A3FA8;font-size:13px">En curso · {live.progress[s.num]!.done}/{live.progress[s.num]!.total}</strong>
-          {:else}<span class="muted" style="font-size:13px">Sin empezar</span>{/if}
-        </div>
-      {/each}
+    <div class="botonera" style="justify-content:space-between">
+      <h2>Alumnado</h2>
+      <div class="leyenda">
+        <span><i class="punto"></i>Sin empezar {students.length - nRecv - nProg}</span>
+        <span><i class="punto curso"></i>Respondiendo {nProg}</span>
+        <span><i class="punto fin"></i>Terminado {nRecv}</span>
+      </div>
     </div>
+    <ul class="avatares">
+      {#each students as s (s.num)}
+        {@const fin = live.received.includes(s.num)}
+        {@const prog = fin ? undefined : live.progress[s.num]}
+        {@const estado = fin ? 'Terminado' : prog ? `Respondiendo · ${prog.done}/${prog.total}` : 'Sin empezar'}
+        <li class="avatar" class:fin class:curso={!!prog} aria-label={`${nombreCorto(s.nombre)}, número ${s.num}: ${estado}`}>
+          <span class="figura">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              {#if prog}
+                <circle class="anillo-fondo" cx="32" cy="32" r="30" />
+                <circle class="anillo" cx="32" cy="32" r="30" pathLength="100" stroke-dasharray={`${(prog.done / Math.max(1, prog.total)) * 100} 100`} />
+              {/if}
+              <circle class="cara" cx="32" cy="32" r="26" />
+              <circle class="silueta" cx="32" cy="25" r="9" />
+              <path class="silueta" d="M15 50c2.5-9 9.5-13.5 17-13.5S46.5 41 49 50a26 26 0 0 1-34 0Z" />
+            </svg>
+            <span class="num mono">{s.num}</span>
+            {#if fin}<span class="check" aria-hidden="true">✓</span>{/if}
+          </span>
+          <span class="nombre">{nombreCorto(s.nombre)}</span>
+          <span class="estado">{fin ? 'Terminado' : prog ? `${prog.done}/${prog.total}` : 'Sin empezar'}</span>
+        </li>
+      {/each}
+    </ul>
+    <span class="muted" style="font-size:13px">Se muestran el nombre y las iniciales de los apellidos para que se pueda proyectar sin problema. Los nombres solo están en tu equipo.</span>
   </section>
 
   <div class="botonera" style="border-top:1px solid var(--linea);padding-top:20px">
@@ -103,21 +117,47 @@
 {/if}
 
 <style>
-  .dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
-  .codigo { background: var(--noche); color: #FFF; border-radius: 18px; padding: 26px 28px; display: flex; flex-direction: column; gap: 14px; }
-  .qr-fila { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
-  .qr-fila span:first-child { color: #C8D2EA; font-size: 15px; }
-  .qr { background: #FFF; padding: 8px; border-radius: 10px; width: 140px; height: 140px; flex-shrink: 0; }
+  .contador { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--gris-2); padding: 4px 10px; border-radius: 999px; background: #F6F7FB; border: 1px solid var(--linea); }
+  .contador strong { color: var(--tinta); }
+  .mini-barra { width: 56px; height: 6px; border-radius: 3px; background: #E2E5EF; overflow: hidden; display: inline-flex; }
+  .mini-barra span { background: var(--hoja); }
+
+  .codigo { background: var(--noche); color: #FFF; border-radius: 18px; padding: 18px 22px; display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
+  .qr { background: #FFF; padding: 7px; border-radius: 10px; width: 124px; height: 124px; flex-shrink: 0; }
   .qr :global(svg) { width: 100%; height: 100%; display: block; }
+  .texto { flex: 1 1 260px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .indica { color: #C8D2EA; font-size: 14px; }
+  .grande { font-size: clamp(30px, 4vw, 44px); letter-spacing: .06em; line-height: 1.1; white-space: nowrap; }
+  .acciones { display: flex; flex-direction: column; gap: 10px; }
+  .acciones .btn { min-height: 42px; }
   .grande-qr { width: min(52vh, 80vw); height: min(52vh, 80vw); padding: 14px; }
-  .grande { font-size: clamp(36px, 6vw, 56px); letter-spacing: .06em; line-height: 1; }
-  .progreso { border: 1px solid var(--linea); border-radius: 18px; padding: 26px 28px; display: flex; flex-direction: column; gap: 12px; justify-content: center; }
-  .cifra { font-size: 52px; font-weight: 700; color: var(--noche); line-height: 1; }
-  .cifra small { font-size: 22px; color: var(--gris-2); font-weight: 400; }
-  .barra { display: flex; height: 10px; border-radius: 5px; background: #EEF0F6; overflow: hidden; }
-  .lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
-  .alu { display: flex; gap: 10px; align-items: center; background: #FFF; border: 1px solid var(--linea); border-radius: 10px; padding: 10px 12px; font-size: 15px; }
-  .alu.recibido { border-color: #9BD3AE; }
-  .proyeccion { position: fixed; inset: 0; background: var(--noche); color: #FFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; font-size: clamp(22px, 3vw, 36px); z-index: 10; text-align: center; padding: 24px; }
-  .proyeccion { gap: 18px; }
+
+  .leyenda { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--gris-2); }
+  .leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+  .punto { width: 10px; height: 10px; border-radius: 50%; background: #C3C7D6; display: inline-block; }
+  .punto.curso { background: var(--azul); }
+  .punto.fin { background: var(--hoja); }
+
+  .avatares { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 12px; }
+  .avatar { background: #FFF; border: 1px solid var(--linea); border-radius: 14px; padding: 12px 8px 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; transition: border-color .3s, background .3s; }
+  .figura { position: relative; width: 60px; height: 60px; }
+  .figura svg { width: 100%; height: 100%; display: block; }
+  .cara { fill: #EEF0F5; transition: fill .3s; }
+  .silueta { fill: #B9BECF; transition: fill .3s; }
+  .anillo-fondo { fill: none; stroke: #DCE1F7; stroke-width: 4; }
+  .anillo { fill: none; stroke: var(--azul); stroke-width: 4; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 32px 32px; transition: stroke-dasharray .4s; }
+  .num { position: absolute; top: -4px; left: -6px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: #FFF; border: 1px solid var(--linea); font-size: 12px; display: inline-flex; align-items: center; justify-content: center; color: var(--gris-2); }
+  .check { position: absolute; bottom: -2px; right: -4px; width: 22px; height: 22px; border-radius: 50%; background: var(--hoja); color: #FFF; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; border: 2px solid #FFF; }
+  .nombre { font-size: 14px; font-weight: 500; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .estado { font-size: 12px; color: var(--gris-2); }
+  .avatar.curso .cara { fill: var(--bruma); }
+  .avatar.curso .silueta { fill: var(--azul); }
+  .avatar.curso .estado { color: #2A3FA8; font-weight: 500; }
+  .avatar.fin { background: var(--hoja-fondo); border-color: #9BD3AE; }
+  .avatar.fin .cara { fill: #CBE8D4; }
+  .avatar.fin .silueta { fill: var(--hoja); }
+  .avatar.fin .estado { color: var(--hoja-osc); font-weight: 500; }
+  @media (prefers-reduced-motion: reduce) { .avatar, .cara, .silueta, .anillo { transition: none; } }
+
+  .proyeccion { position: fixed; inset: 0; background: var(--noche); color: #FFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; font-size: clamp(22px, 3vw, 36px); z-index: 10; text-align: center; padding: 24px; }
 </style>

@@ -13,10 +13,13 @@ export const HELP_TITLES: Record<HelpKey, string> = {
 export const HELP_DEFAULT: Record<HelpKey, string> = {
   centro: `Prisma LEdui ayuda a identificar qué apoyos necesita cada alumno en el aula y a convertirlos en medidas concretas, siguiendo el estándar LEdui y el Diseño Universal para el Aprendizaje (DUA).
 
-## El código de centro
-Solo se usa para las estadísticas de uso (cuántos tests se hacen, qué fichas se consultan…). Nunca se envían datos del alumnado.
+## Tus datos y los del centro
+Tu nombre, el centro, la localidad y la provincia aparecen en los perfiles y planes que imprimas, para que siempre se sepa de quién son y quién los hizo. Se guardan solo en este equipo. Puedes cambiarlos pulsando tu nombre, arriba.
 
-## Tus datos
+## El código de centro
+Es lo único que llega a las estadísticas de uso (cuántos tests se hacen, qué fichas se consultan…). Nunca se envían datos del alumnado ni tu nombre.
+
+## Los datos del alumnado
 Nombres, respuestas, perfiles y fichas se guardan únicamente en este equipo.`,
 
   grupos: `Aquí están los grupos guardados en este equipo.
@@ -43,22 +46,34 @@ El alumnado se identifica en el test solo con su número de lista. Puedes numera
 - Solo docente: responde solo el tutor. Útil cuando el test no es adecuado para el alumno o ya hay información suficiente.
 En Infantil todo es «Solo docente».`,
 
-  grupo: `## El proceso
-1. Abre la sesión del test y proyecta el QR.
-2. Todo el grupo hace el test a la vez, así nadie queda señalado.
-3. Completa la observación de cada alumno.
-4. Consulta los perfiles y el plan para toda la clase.
+  grupo: `## Paso a paso
+1. Abre la sesión del test. Aparecen un código QR y un código de clase.
+2. Proyéctalo en el aula. Cada alumno escanea el QR con su tableta u ordenador (o escribe el código) e indica su número de lista. No escribe su nombre.
+3. Todo el grupo hace el test a la vez (unos 12–15 minutos). Así nadie queda señalado. Verás en directo quién está respondiendo y quién ha terminado.
+4. Cierra la sesión cuando hayan terminado. Si alguien perdió la conexión, su dispositivo guarda las respuestas y las envía la próxima vez que abras la sesión.
+5. Completa la observación de cada alumno (unos 5 minutos por alumno) cuando te venga bien. En «Solo docente» es la única fuente.
+6. Consulta el perfil. Aparece en cuanto hay datos, con sus fichas de actuación. Los casos marcados se revisan con orientación.
 
 ## Estado de cada alumno
 - Test: «Recibido» cuando sus respuestas han llegado a este equipo.
-- Observación: tu cuestionario sobre el alumno (unos 5 minutos).
-- Perfil: disponible en cuanto hay test u observación.`,
+- Observación: tu cuestionario sobre el alumno.
+- Perfil: disponible en cuanto hay test u observación.
+
+## Plan para toda la clase
+Se activa cuando hay perfil de una parte suficiente del grupo (el 60 %, salvo que el contenido diga otra cosa). Con pocos perfiles, el plan describiría a unos pocos alumnos y no al grupo.
+
+## Historial de sesiones
+Cada vez que abres la sesión del test queda anotada: fecha, hora de apertura y cierre, y cuántos tests llegaron.`,
 
   sesion: `Mientras esta pantalla esté abierta, las respuestas del alumnado llegan directamente a este equipo.
 
 ## Cómo se conectan
 - Escanean el QR con la tableta o el ordenador, o escriben el código de clase.
 - Indican su número de lista. No escriben su nombre.
+
+## Lo que ves
+- Cada alumno aparece como un muñeco con su nombre y las iniciales de sus apellidos, para poder proyectar la pantalla sin mostrar nombres completos.
+- Gris: sin empezar. Azul, con un anillo que se va llenando: respondiendo. Verde: terminado.
 
 ## Privacidad
 Las respuestas viajan cifradas: solo este equipo puede abrirlas. El servidor las reenvía en el momento y no guarda nada.
@@ -99,7 +114,10 @@ Pulsa «Revisado» cuando lo hayáis hablado.
 Es información de contexto: no cuenta en el nivel.
 
 ## Fichas
-Solo aparecen para los niveles 2 y 3. Cada ficha tiene orientaciones «En el aula» y, opcionalmente, indicaciones para IA que no incluyen datos del alumno.`,
+Solo aparecen para los niveles 2 y 3. Cada ficha tiene orientaciones «En el aula» y, opcionalmente, indicaciones para IA que no incluyen datos del alumno.
+
+## Imprimir
+Con «Imprimir el perfil». La hoja lleva el nombre del alumno con las iniciales de sus apellidos, el grupo, tus datos, el centro y las fechas del test y de la observación. Al guardar como PDF, el nombre de archivo ya viene puesto (por ejemplo, Iker_CG_SMR1_CIFP-Virgen-de-Gracia_2026-12-02).`,
 
   plan: `Toda adaptación es útil para toda la clase. Este plan reúne las medidas que más alumnos necesitan, para aplicarlas a todo el grupo.
 
@@ -108,8 +126,11 @@ Solo aparecen para los niveles 2 y 3. Cada ficha tiene orientaciones «En el aul
 - Prioridad alta: lo necesita el 40 % o más de la clase; media: entre el 20 % y el 39 %.
 - «Adaptaciones que no hace falta preparar por separado»: cuántas adaptaciones individuales quedan cubiertas por las medidas elegidas.
 
+## Cuándo está disponible
+Cuando hay perfil de al menos el 60 % del grupo. Arriba se indica con cuántos alumnos se ha calculado.
+
 ## Las medidas
-Cada medida tiene una orientación «En el aula» y una indicación «Con IA» para adaptar tus materiales. Añade al plan las que vayas a aplicar; puedes imprimirlo.
+Cada medida tiene una orientación «En el aula» y una indicación «Con IA» para adaptar tus materiales. Añade al plan las que vayas a aplicar; puedes imprimirlo. Al imprimir se incluyen el grupo, tus datos y los del centro, y el nombre de archivo propuesto ya los lleva.
 
 ## Casos individuales
 Al final aparecen los alumnos que conviene revisar con orientación, además de este plan.`,

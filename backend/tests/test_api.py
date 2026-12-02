@@ -24,6 +24,8 @@ def test_content_pack(client):
     assert len(pack["rules"]) == 10
     assert [s["code"] for s in pack["stages"]] == ["infantil", "primaria", "secundaria", "bachillerato", "fp", "otros"]
     assert {i["key"] for i in pack["test_items"]} >= {"EST-01", "LIN-01"}
+    # Umbral del plan para toda la clase (anexo B): configurable, 60 % por defecto
+    assert pack["scoring"]["plan_min_ratio"] == 0.6
 
 
 def test_unknown_version(client):
@@ -93,3 +95,28 @@ def test_relay_stores_nothing(client):
         return {r["tablename"] for r in rows}
     names = asyncio.run(tables())
     assert not any(n in names for n in ("result", "results", "responses", "students", "alumnos"))
+
+
+def test_clone_copies_plan_threshold():
+    """clone_release copia el umbral del plan; se prueba en una transacción que se deshace."""
+    import asyncio
+    import os
+
+    import asyncpg
+
+    async def run():
+        c = await asyncpg.connect(os.environ["DATABASE_URL"])
+        try:
+            tr = c.transaction()
+            await tr.start()
+            src = await c.fetchval("SELECT id FROM release WHERE status='published' AND locale='es'")
+            dst = await c.fetchval("SELECT clone_release($1, '9.8')", src)
+            await c.execute("UPDATE scoring_config SET plan_min_ratio = 0.5 WHERE release_id = $1", dst)
+            await c.execute("UPDATE release SET status = 'retired' WHERE id = $1", dst)  # solo cabe un borrador
+            dst2 = await c.fetchval("SELECT clone_release($1, '9.7')", dst)
+            assert await c.fetchval("SELECT plan_min_ratio FROM scoring_config WHERE release_id = $1", dst2) == 0.5
+            await tr.rollback()
+        finally:
+            await c.close()
+
+    asyncio.run(run())

@@ -30,3 +30,11 @@ export async function groupProfiles(pack: FullPack, group: Group): Promise<Stude
   }
   return out;
 }
+
+/** ¿Hay datos de bastante alumnado para que el plan para toda la clase represente al grupo? */
+export interface PlanGate { withData: number; total: number; needed: number; ratio: number; open: boolean }
+export function planGate(pack: FullPack, total: number, withData: number): PlanGate {
+  const ratio = Number(pack.scoring?.plan_min_ratio ?? 0.6);
+  const needed = Math.max(1, Math.ceil(total * ratio - 1e-9));
+  return { withData, total, needed, ratio, open: total > 0 && withData >= needed };
+}

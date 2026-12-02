@@ -36,6 +36,28 @@ export interface Session {
   openedAt: string;
 }
 
+/** Datos del docente y de su centro. Solo en este equipo: se usan en las cabeceras de impresión. */
+export interface Teacher {
+  nombre: string;
+  centro: string;      // nombre del centro
+  localidad: string;
+  provincia: Provincia;
+}
+export const PROVINCIAS = ['Albacete', 'Ciudad Real', 'Cuenca', 'Guadalajara', 'Toledo'] as const;
+export type Provincia = typeof PROVINCIAS[number];
+/** Los códigos de centro de CLM empiezan por el código INE de la provincia */
+export const PROVINCIA_POR_CODIGO: Record<string, Provincia> = { '02': 'Albacete', '13': 'Ciudad Real', '16': 'Cuenca', '19': 'Guadalajara', '45': 'Toledo' };
+
+/** Una apertura de la sesión del test (historial del grupo) */
+export interface SessionLog {
+  openedAt: string;
+  closedAt?: string;
+  /** Números de lista de los tests recibidos durante esta sesión */
+  nums: number[];
+  /** Alumnos con test en el grupo cuando se abrió */
+  expected: number;
+}
+
 /** Envío del alumno pendiente de confirmar por el tutor. */
 export interface Outbox { room: string; id: string; num: number; payload: string; done: number; total: number }
 
@@ -44,6 +66,8 @@ export const db = {
   setMode: (m: DeviceMode | null) => (m ? set('mode', m) : del('mode')),
   centerCode: () => get<string>('centerCode'),
   setCenterCode: (c: string) => set('centerCode', c),
+  teacher: () => get<Teacher>('teacher'),
+  setTeacher: (t: Teacher) => set('teacher', t),
 
   groups: async () => (await get<Group[]>('groups')) ?? [],
   saveGroup: async (g: Group) => {
@@ -55,7 +79,7 @@ export const db = {
   deleteGroup: async (id: string) => {
     const all = ((await get<Group[]>('groups')) ?? []).filter(g => g.id !== id);
     await set('groups', all);
-    for (const k of await keys()) if (typeof k === 'string' && k.includes(`:${id}:`)) await del(k);
+    for (const k of await keys()) if (typeof k === 'string' && (k.includes(`:${id}:`) || k === `plan:${id}` || k === `hist:${id}`)) await del(k);
   },
 
   result: (g: string, n: number) => get<TestResult>(`res:${g}:${n}`),
@@ -68,6 +92,10 @@ export const db = {
   /** Medidas elegidas para el plan de aula del grupo (dimensiones) */
   plan: (g: string) => get<DimNum[]>(`plan:${g}`),
   savePlan: (g: string, dims: DimNum[]) => set(`plan:${g}`, dims),
+
+  /** Historial de sesiones del test del grupo, de la más reciente a la más antigua */
+  history: async (g: string) => (await get<SessionLog[]>(`hist:${g}`)) ?? [],
+  saveHistory: (g: string, h: SessionLog[]) => set(`hist:${g}`, h),
 
   session: () => get<Session>('session'),
   saveSession: (s: Session) => set('session', s),

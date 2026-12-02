@@ -1,23 +1,29 @@
 <script lang="ts">
   // Plan para toda la clase: parte de la idea de que toda adaptación es útil para todo el grupo.
-  import { db, type Group } from '../lib/db';
+  import { db, type Group, type Teacher } from '../lib/db';
   import { dimName, type FullPack } from '../lib/content';
   import { track } from '../lib/usage';
   import { groupSummary, planCoverage, rankMeasures, type DimNum } from '../engine';
   import Hexagono from './Hexagono.svelte';
-  import { groupProfiles, type StudentProfile } from './profiles';
+  import { groupProfiles, planGate, type StudentProfile } from './profiles';
+  import { fechaArchivo, fechaCorta, nombreArchivo, nombreCorto } from '../lib/nombres';
+  import CabeceraImpresion from './CabeceraImpresion.svelte';
 
   let { id, pack }: { id: string; pack: FullPack } = $props();
 
   let group = $state<Group | null | undefined>(undefined);
   let rows = $state<StudentProfile[]>([]);
   let chosen = $state<DimNum[]>([]);
+  let loaded = $state(false);
   let copied = $state('');
+  let teacher = $state<Teacher | null>(null);
+  db.teacher().then(t => (teacher = t ?? null));
 
   async function load() {
     group = (await db.groups()).find(g => g.id === id) ?? null;
     if (!group) return;
     rows = await groupProfiles(pack, group);
+    loaded = true;
     const saved = await db.plan(id);
     // Propuesta inicial: las dimensiones de apoyo que necesita al menos el 20 % de la clase
     chosen = saved ?? summary.filter(s => s.ratio >= 0.2 && pack.dimensions.find(d => d.num === s.dim)?.kind === 'support').map(s => s.dim);
@@ -29,6 +35,22 @@
   const ranked = $derived(rankMeasures(summary));
   const coverage = $derived(planCoverage(profiles, chosen));
   const review = $derived(rows.filter(r => r.profile && r.profile.review.length));
+  const gate = $derived(planGate(pack, group?.students.length ?? 0, profiles.length));
+  // Fecha de los datos: la más reciente de los tests y observaciones del grupo
+  let lastData = $state<string | null>(null);
+  $effect(() => {
+    const g = group;
+    if (!g) return;
+    (async () => {
+      const ds: string[] = [];
+      for (const s of g.students) {
+        const r = await db.result(g.id, s.num); if (r) ds.push(r.receivedAt);
+        const o = await db.observation(g.id, s.num); if (o) ds.push(o.updatedAt);
+      }
+      lastData = ds.sort().at(-1) ?? null;
+    })();
+  });
+  const archivo = $derived(nombreArchivo('Plan', group?.name, teacher?.centro, fechaArchivo(lastData ?? new Date())));
   const kind = (d: DimNum) => pack.dimensions.find(x => x.num === d)?.kind ?? 'support';
   const measure = (d: DimNum) => pack.class_measures?.find(m => m.dimension === d);
   const prompt = (k: string | null | undefined) => (k ? pack.prompts?.find(p => p.key === k) : undefined);
@@ -47,25 +69,32 @@
   const pct = (r: number) => `${Math.round(r * 100)} %`;
 </script>
 
-{#if group === undefined}
+{#if group === undefined || (group && !loaded)}
   <p class="muted">Cargando…</p>
 {:else if group === null}
   <div class="aviso error">No se encuentra el grupo en este equipo.</div>
 {:else}
   <div>
-    <a href={`#/grupo/${id}`}>← {group.name}</a>
+    <a class="no-print" href={`#/grupo/${id}`}>← {group.name}</a>
     <div class="botonera" style="justify-content:space-between">
       <h1>Plan para toda la clase</h1>
-      <button type="button" class="btn secundario peq no-print" onclick={() => print()}>Imprimir el plan</button>
+      {#if gate.open}<button type="button" class="btn secundario peq no-print" onclick={() => print()}>Imprimir el plan</button>{/if}
     </div>
-    <span class="muted">{group.name} · {profiles.length} de {group.students.length} alumnos con datos</span>
+    <span class="muted">{group.name} · basado en {profiles.length} de {group.students.length} alumnos</span>
   </div>
 
   <div class="aviso">Toda adaptación es útil para toda la clase. Las medidas de este plan se aplican a todo el grupo: nadie queda señalado y se benefician también quienes no tienen ninguna necesidad reconocida.</div>
 
-  {#if profiles.length === 0}
-    <section class="panel"><h2>Aún no hay datos</h2><p style="margin:0">El plan aparecerá cuando haya tests recibidos u observaciones completadas.</p></section>
+  {#if !gate.open}
+    <section class="panel"><h2>Aún no hay datos suficientes</h2>
+      <p style="margin:0">El plan para toda la clase necesita el perfil de al menos {gate.needed} de {gate.total} alumnos ({Math.round(gate.ratio * 100)} %) para representar al grupo. Ahora hay {gate.withData}.</p>
+      <div><a class="btn primario" href={`#/grupo/${id}`}>Volver al grupo</a></div></section>
   {:else}
+    <CabeceraImpresion titulo="Plan para toda la clase" {archivo} filas={[
+      ['Grupo', `${group.name} · ${pack.stages.find(s => s.code === group!.stage)?.name ?? group.stage}`],
+      ['Basado en', `${profiles.length} de ${group.students.length} alumnos`],
+      ['Datos hasta el', lastData ? fechaCorta(lastData) : '—'],
+    ]} />
     <div class="dos">
       <section class="tarjeta">
         <h3>Necesidades del grupo</h3>
@@ -130,7 +159,7 @@
         <h2>Además, casos para revisar con orientación</h2>
         <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">
           {#each review as r (r.student.num)}
-            <li><a href={`#/perfil/${id}/${r.student.num}`}>{r.student.nombre}</a> · {r.profile!.review.map(x => `${x.reason === 'level3' ? 'nivel 3' : x.reason === 'discrepancy' ? 'discrepancia' : 'posible nivel 4'} en ${dimName(pack, x.dim)}`).join(', ')}</li>
+            <li><a href={`#/perfil/${id}/${r.student.num}`}><span class="no-print">{r.student.nombre}</span><span class="solo-print">{nombreCorto(r.student.nombre)}</span></a> · {r.profile!.review.map(x => `${x.reason === 'level3' ? 'nivel 3' : x.reason === 'discrepancy' ? 'discrepancia' : 'posible nivel 4'} en ${dimName(pack, x.dim)}`).join(', ')}</li>
           {/each}
         </ul>
       </section>
@@ -157,5 +186,5 @@
   .bloque { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
   .etq { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: var(--bruma); color: #2A3FA8; flex-shrink: 0; }
   .etq.ok { background: var(--hoja-fondo); color: var(--hoja-osc); }
-  @media print { :global(.app-header), :global(.ayuda), .no-print { display: none !important; } .medida:not(.on) { display: none; } }
+  @media print { .medida:not(.on) { display: none; } }
 </style>
