@@ -1,6 +1,6 @@
 // Nombres abreviados del alumnado y nombres de archivo para imprimir.
 // La lista de clase guarda «Apellidos, Nombre». Fuera de la tabla del grupo se muestra
-// solo el nombre con las iniciales de los apellidos: «Calvo González, Iker» → «Iker C. G.»
+// solo el nombre con las iniciales de los apellidos: «Ejemplo Uno, Ana» → «Ana E. U.»
 
 const PARTICULAS = new Set(['de', 'del', 'la', 'las', 'los', 'y', 'e']);
 
@@ -26,7 +26,7 @@ export function inicialesApellidos(nombre: string): string[] {
     .map(a => a.charAt(0).toLocaleUpperCase('es'));
 }
 
-/** «Calvo González, Iker» → «Iker C. G.» */
+/** «Ejemplo Uno, Ana» → «Ana E. U.» */
 export function nombreCorto(nombre: string): string {
   const { pila } = partes(nombre);
   const ini = inicialesApellidos(nombre);
@@ -53,7 +53,7 @@ export function nombreArchivo(...trozos: (string | undefined | null)[]): string 
   return trozos.map(t => trozoArchivo(t ?? '')).filter(Boolean).join('_');
 }
 
-/** «Calvo González, Iker» → «Iker_CG» */
+/** «Ejemplo Uno, Ana» → «Ana_EU» */
 export function alumnoArchivo(nombre: string): string {
   const { pila } = partes(nombre);
   return nombreArchivo(pila) + (inicialesApellidos(nombre).length ? '_' + inicialesApellidos(nombre).join('') : '');

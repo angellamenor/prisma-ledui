@@ -3,7 +3,7 @@ import { alumnoArchivo, iniciales, nombreArchivo, nombreCorto } from '../src/lib
 
 describe('nombres abreviados', () => {
   it('nombre e iniciales de los apellidos', () => {
-    expect(nombreCorto('Calvo González, Iker')).toBe('Iker C. G.');
+    expect(nombreCorto('Ejemplo Uno, Ana')).toBe('Ana E. U.');
     expect(nombreCorto('  Andújar   Gil,  Jorge ')).toBe('Jorge A. G.');
     expect(nombreCorto('Ruiz, Ana María')).toBe('Ana María R.');
   });
@@ -17,14 +17,14 @@ describe('nombres abreviados', () => {
     expect(nombreCorto('Lucía')).toBe('Lucía');
   });
   it('iniciales para el avatar', () => {
-    expect(iniciales('Calvo González, Iker')).toBe('IC');
+    expect(iniciales('Ejemplo Uno, Ana')).toBe('AE');
     expect(iniciales('Ávila, Óscar')).toBe('ÓÁ');
   });
 });
 
 describe('nombres de archivo', () => {
   it('sin tildes ni símbolos', () => {
-    expect(alumnoArchivo('Calvo González, Iker')).toBe('Iker_CG');
+    expect(alumnoArchivo('Ejemplo Uno, Ana')).toBe('Ana_EU');
     expect(alumnoArchivo('Núñez, Íñigo')).toBe('Inigo_N');
     expect(nombreArchivo('SMR1 · FP', 'CIFP Virgen de Gracia', '2026-12-02')).toBe('SMR1-FP_CIFP-Virgen-de-Gracia_2026-12-02');
     expect(nombreArchivo('5.º A', undefined, '')).toBe('5-A');
