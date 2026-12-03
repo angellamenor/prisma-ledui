@@ -37,6 +37,15 @@ una migración que crea una **versión nueva** del contenido y la publica. El c�
 | 0.3 | es-pruebas | Textos de prueba en las seis dimensiones |
 | 0.4 | es-pruebas | Lingüística real (borrador 1, `contenido/linguistica.xlsx`); el resto, de prueba |
 | 0.5 | es-pruebas | Fichas, indicaciones «Con IA» y medidas de aula reales de las seis dimensiones (borrador 1). Test y observación reales solo en Lingüística |
+| 0.6 | es-pruebas | Test y observación reales de las seis dimensiones (borrador 1). Ya no queda texto de prueba |
+
+## Criterios de redacción de los ítems
+
+- Conductas observables en situaciones concretas del aula, no juicios generales.
+- El alumno no se autoevalúa: elige qué hace o qué le funciona en una situación.
+- Sin lenguaje clínico en ningún ítem ni en ninguna salida (lo comprueba una prueba automática).
+- Sin copiar ni parafrasear ítems de instrumentos de cribado o diagnóstico (M-CHAT, CAST, EDUTEA, ADOS…).
+- Prisma LEdui no detecta ni descarta ninguna condición: identifica barreras y deriva a orientación.
 
 ## Hojas actuales (`contenido/`)
 

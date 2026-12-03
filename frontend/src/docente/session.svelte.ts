@@ -1,5 +1,7 @@
 // Sesión del test en directo (modo docente). Vive fuera de las pantallas para seguir
 // recibiendo respuestas aunque el docente navegue por la aplicación.
+import { packVersion } from '../lib/content';
+import { registrarMomentoAlumno } from './profiles';
 import { db, type Group, type Session, type SessionLog, type TestResult } from '../lib/db';
 import { decrypt, roomCode, teacherKeyPair } from '../lib/crypto';
 import { teacherLink } from '../lib/relay';
@@ -36,6 +38,10 @@ function connect(s: Session) {
           const groups = await db.groups();
           const g = groups.find(x => x.id === s.groupId);
           if (!g?.students.some(st => st.num === r.num)) { live.lastError = `Llegó un test con el número ${r.num}, que no está en el grupo.`; return; }
+          // Antes de sobrescribir un test anterior, sus niveles quedan guardados en su momento del curso
+          if (await db.result(s.groupId, r.num)) {
+            await packVersion(s.version).then(p => registrarMomentoAlumno(p, g, r.num)).catch(() => {});
+          }
           await db.saveResult(s.groupId, { ...r, receivedAt: new Date().toISOString() });
           if (!live.received.includes(r.num)) live.received.push(r.num);
           await updateLog(s, e => { if (!e.nums.includes(r.num)) e.nums.push(r.num); });

@@ -26,6 +26,8 @@ def test_content_pack(client):
     assert {i["key"] for i in pack["test_items"]} >= {"EST-01", "LIN-01"}
     # Umbral del plan para toda la clase (anexo B): configurable, 60 % por defecto
     assert pack["scoring"]["plan_min_ratio"] == 0.6
+    # Regla «valorar con orientación»: nivel 3 en 2 dimensiones, en los dos momentos del curso
+    assert pack["scoring"]["orient_min_level"] == 3 and pack["scoring"]["orient_min_dims"] == 2
 
 
 def test_unknown_version(client):
@@ -111,10 +113,11 @@ def test_clone_copies_plan_threshold():
             await tr.start()
             src = await c.fetchval("SELECT id FROM release WHERE status='published' AND locale='es'")
             dst = await c.fetchval("SELECT clone_release($1, '9.8')", src)
-            await c.execute("UPDATE scoring_config SET plan_min_ratio = 0.5 WHERE release_id = $1", dst)
+            await c.execute("UPDATE scoring_config SET plan_min_ratio = 0.5, orient_min_dims = 3 WHERE release_id = $1", dst)
             await c.execute("UPDATE release SET status = 'retired' WHERE id = $1", dst)  # solo cabe un borrador
             dst2 = await c.fetchval("SELECT clone_release($1, '9.7')", dst)
             assert await c.fetchval("SELECT plan_min_ratio FROM scoring_config WHERE release_id = $1", dst2) == 0.5
+            assert await c.fetchval("SELECT orient_min_dims FROM scoring_config WHERE release_id = $1", dst2) == 3
             await tr.rollback()
         finally:
             await c.close()

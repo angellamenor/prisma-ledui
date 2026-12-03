@@ -1,7 +1,7 @@
 <script lang="ts">
   import { db, type Group, type SessionLog } from '../lib/db';
   import { fechaCorta, hora } from '../lib/nombres';
-  import { planGate } from './profiles';
+  import { groupProfiles, planGate } from './profiles';
   import { setHelp } from './ui.svelte';
   import { go } from '../lib/router.svelte';
   import type { FullPack } from '../lib/content';
@@ -12,6 +12,7 @@
   let group = $state<Group | null | undefined>(undefined);
   let status = $state<Record<number, { test: boolean; obs: boolean }>>({});
   let history = $state<SessionLog[]>([]);
+  let orientar = $state(new Set<number>());
   let showAll = $state(false);
 
   async function load() {
@@ -20,6 +21,8 @@
     for (const st of group?.students ?? []) s[st.num] = { test: !!(await db.result(id, st.num)), obs: !!(await db.observation(id, st.num)) };
     status = s;
     history = await db.history(id);
+    // Registra los niveles del momento actual y evalúa la regla «valorar con orientación»
+    if (group) orientar = new Set((await groupProfiles(pack, group)).filter(r => r.orientacion.activa).map(r => r.student.num));
   }
   load();
 
@@ -105,6 +108,7 @@
             <td><a class="btn peq" class:secundario={status[s.num]?.obs} class:primario={!status[s.num]?.obs} href={`#/observacion/${id}/${s.num}`}>{status[s.num]?.obs ? 'Revisar' : 'Completar'}</a></td>
             <td>
               {#if status[s.num]?.obs || status[s.num]?.test}<a href={`#/perfil/${id}/${s.num}`}>Ver perfil</a>{:else}<span class="muted">—</span>{/if}
+              {#if orientar.has(s.num)}<span class="chip revisar" title="Barreras persistentes en varias áreas en los dos momentos del curso">Valorar con orientación</span>{/if}
             </td>
           </tr>
         {/each}

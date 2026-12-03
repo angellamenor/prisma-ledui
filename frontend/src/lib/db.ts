@@ -1,5 +1,6 @@
 // Almacenamiento local (IndexedDB) del dispositivo. Nada de esto sale del equipo,
 // salvo los contadores de uso (usage.ts), que no contienen datos personales.
+import type { Seguimiento } from '../engine/seguimiento';
 import { get, set, del, keys } from 'idb-keyval';
 import type { DimNum, Level, Modality, StageCode, StudentAnswers, TeacherAnswers } from '../engine';
 
@@ -92,6 +93,10 @@ export const db = {
   /** Medidas elegidas para el plan de aula del grupo (dimensiones) */
   plan: (g: string) => get<DimNum[]>(`plan:${g}`),
   savePlan: (g: string, dims: DimNum[]) => set(`plan:${g}`, dims),
+
+  /** Niveles de cada alumno en cada momento del curso (regla «valorar con orientación»). Solo niveles. */
+  seguimiento: async (g: string, n: number) => (await get<Seguimiento>(`seg:${g}:${n}`)) ?? {},
+  saveSeguimiento: (g: string, n: number, s: Seguimiento) => set(`seg:${g}:${n}`, s),
 
   /** Historial de sesiones del test del grupo, de la más reciente a la más antigua */
   history: async (g: string) => (await get<SessionLog[]>(`hist:${g}`)) ?? [],

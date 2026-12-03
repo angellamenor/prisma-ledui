@@ -34,7 +34,7 @@
   const summary = $derived(groupSummary(pack, profiles));
   const ranked = $derived(rankMeasures(summary));
   const coverage = $derived(planCoverage(profiles, chosen));
-  const review = $derived(rows.filter(r => r.profile && r.profile.review.length));
+  const review = $derived(rows.filter(r => r.profile && (r.profile.review.length || r.orientacion.activa)));
   const gate = $derived(planGate(pack, group?.students.length ?? 0, profiles.length));
   // Fecha de los datos: la más reciente de los tests y observaciones del grupo
   let lastData = $state<string | null>(null);
@@ -159,7 +159,8 @@
         <h2>Además, casos para revisar con orientación</h2>
         <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">
           {#each review as r (r.student.num)}
-            <li><a href={`#/perfil/${id}/${r.student.num}`}><span class="no-print">{r.student.nombre}</span><span class="solo-print">{nombreCorto(r.student.nombre)}</span></a> · {r.profile!.review.map(x => `${x.reason === 'level3' ? 'nivel 3' : x.reason === 'discrepancy' ? 'discrepancia' : 'posible nivel 4'} en ${dimName(pack, x.dim)}`).join(', ')}</li>
+            <li><a href={`#/perfil/${id}/${r.student.num}`}><span class="no-print">{r.student.nombre}</span><span class="solo-print">{nombreCorto(r.student.nombre)}</span></a> · {[...(r.orientacion.activa ? ['barreras persistentes en varias áreas en las dos aplicaciones del curso'] : []),
+                ...r.profile!.review.map(x => `${x.reason === 'level3' ? 'nivel 3' : x.reason === 'discrepancy' ? 'discrepancia' : 'posible nivel 4'} en ${dimName(pack, x.dim)}`)].join(', ')}</li>
           {/each}
         </ul>
       </section>

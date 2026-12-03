@@ -3,6 +3,7 @@
   import { observationItems, dimName, type FullPack } from '../lib/content';
   import { go } from '../lib/router.svelte';
   import { track } from '../lib/usage';
+  import { registrarMomentoAlumno } from './profiles';
   import type { DimNum, TeacherAnswers } from '../engine';
 
   let { id, num, pack }: { id: string; num: number; pack: FullPack } = $props();
@@ -10,6 +11,8 @@
   let group = $state<Group | null>(null);
   let answers = $state<TeacherAnswers>({});
   let wasComplete = false;
+  // Antes del primer cambio, los niveles con la observación anterior quedan guardados en su momento del curso
+  let previoRegistrado = false;
 
   // El componente se recrea al cambiar de ruta ({#key} en Docente.svelte)
   // svelte-ignore state_referenced_locally
@@ -24,6 +27,7 @@
 
   async function pick(key: string, v: 0 | 1 | 2 | 3) {
     answers[key] = v;
+    if (!previoRegistrado && group) { previoRegistrado = true; await registrarMomentoAlumno(pack, group, num); }
     await db.saveObservation(id, num, { answers: $state.snapshot(answers), updatedAt: new Date().toISOString() });
     if (!wasComplete && items.every(i => answers[i.key] !== undefined)) {
       wasComplete = true;

@@ -83,7 +83,15 @@ def test_hojas_de_fichas_de_cada_dimension():
     c = leer_varias([str(HOJA.parent / f'{d}.xlsx') for d in DIMENSIONES])
     assert set(c.fichas) == {(d, n) for d in range(2, 7) for n in (2, 3)}
     assert sorted(m['dim'] for m in c.medidas) == [2, 3, 4, 5, 6]
-    assert not c.preguntas and not c.observacion      # el test y la observación no se tocan
+    # Test del alumno: 3 ítems para Primaria y 4 para Secundaria/FP por dimensión; observación: 5 por dimensión
+    for d in range(2, 7):
+        assert sum('primaria' in p['stages'] for p in c.preguntas if p['dim'] == d) == 3
+        assert sum('secundaria' in p['stages'] for p in c.preguntas if p['dim'] == d) == 4
+        assert sum(1 for o in c.observacion if o['dim'] == d and 'infantil' in o['stages']) == 5
+    # Sin lenguaje clínico en ningún texto de la hoja
+    import re
+    textos = [p['prompt'] for p in c.preguntas] + [o['text'] for p in c.preguntas for o in p['options']] + [o['text'] for o in c.observacion]
+    assert not [t for t in textos if re.search(r'autis|\bTEA\b|diagn|trastorno|síntoma|riesgo|patolog|clínic|déficit', t, re.I)]
     assert all('[Pega aquí' in p['text'] or '[Por ejemplo' in p['text'] or '[Describe' in p['text']
                for p in c.indicaciones.values())
     # Cada orientación lleva su base normativa en la hoja

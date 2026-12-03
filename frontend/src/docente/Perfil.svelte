@@ -6,7 +6,8 @@
   import { track } from '../lib/usage';
   import { activeCoexistence, isProvisional, level4Dims, sheetsFor, type DimNum, type Level, type Profile } from '../engine';
   import Hexagono from './Hexagono.svelte';
-  import { buildProfile } from './profiles';
+  import { buildProfile, registrarMomento } from './profiles';
+  import { claveMomento, momentoDe, valorarConOrientacion, type Seguimiento } from '../engine';
 
   let { id, num, pack: currentPack }: { id: string; num: number; pack: FullPack } = $props();
 
@@ -50,6 +51,17 @@
     if (!group || !student || !pack) return null;
     return buildProfile(pack, group, student, result, obs, adj);
   });
+
+  // Seguimiento del curso: niveles por momento y regla «valorar con orientación»
+  let seg = $state<Seguimiento>({});
+  $effect(() => {
+    const p = profile, g = group, st = student, pk = pack;
+    if (!p || !g || !st || !pk) return;
+    registrarMomento(pk, g, st, result, obs, $state.snapshot(adj), p).then(x => (seg = x));
+  });
+  const orientacion = $derived(pack ? valorarConOrientacion(pack, seg) : null);
+  const momentoActual = $derived(momentoDe(new Date()));
+  const sinBarreras = $derived(!!profile && !!pack && pack.dimensions.filter(d => d.kind === 'support').every(d => profile!.adjusted[d.num] === 1));
 
   async function persist() { await db.saveAdjustments(id, num, $state.snapshot(adj)); }
 
@@ -101,6 +113,13 @@
     <span class="muted">{student.modality === 'full' ? 'Modalidad completa' : 'Solo docente'} · {result ? 'test recibido' : 'sin test del alumno'} · {obs ? 'observación hecha' : 'observación pendiente'} · contenido {pack.version}</span>
   </div>
 
+  {#if orientacion?.activa}
+    <div class="aviso revisar" role="status">
+      <strong>Este perfil muestra barreras persistentes en varias áreas. Se recomienda comentarlo con el equipo de orientación (Decreto 85/2018, art. 19).</strong>
+      <span>Áreas: {orientacion.dims.map(d => dimName(pack!, d)).join(', ')}, en las dos aplicaciones del curso {orientacion.curso}.</span>
+    </div>
+  {/if}
+
   <CabeceraImpresion titulo="Perfil del alumno" {archivo} filas={[
     ['Alumno', `${nombreCorto(student.nombre)} · n.º ${student.num}`],
     ['Grupo', `${group.name} · ${pack.stages.find(s => s.code === group!.stage)?.name ?? group.stage}`],
@@ -147,6 +166,15 @@
       {/if}
     </section>
   </div>
+
+  <div class="seguimiento muted">
+    <span>Seguimiento del curso {momentoActual.curso}:</span>
+    <span>1.ª aplicación (septiembre a diciembre) {seg[claveMomento({ curso: momentoActual.curso, m: 1 })] ? '· registrada' : '· pendiente'}</span>
+    <span>2.ª aplicación (enero a junio) {seg[claveMomento({ curso: momentoActual.curso, m: 2 })] ? '· registrada' : '· pendiente'}</span>
+  </div>
+  {#if sinBarreras}
+    <div class="aviso">Ahora mismo este perfil no muestra barreras en el aula. Eso no descarta dificultades: el seguimiento continúa en el día a día y en la siguiente aplicación del curso.</div>
+  {/if}
 
   {#if coex.length}
     <div class="aviso revisar">{#each coex as c (c.key)}<span>{c.effect}</span>{/each}</div>
@@ -212,6 +240,7 @@
 {/if}
 
 <style>
+  .seguimiento { display: flex; gap: 6px 14px; flex-wrap: wrap; font-size: 13px; }
   .dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; align-items: start; }
   .tarjeta { border: 1px solid var(--linea); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .fichas { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }

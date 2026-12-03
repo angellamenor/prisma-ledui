@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright, expect
 
 APP = 'http://localhost:4173/'
 LITERALES = ('se nos va a caer encima', 'antes de la hora', 'Lee el texto. Después')
+ESTRUCTURA = ('Tarea B', 'Necesito que alguien me explique', 'Espero sin saber qué hacer')
 SHOTS = sys.argv[1] if len(sys.argv) > 1 else '/tmp'
 LISTA = ('Nº\tApellidos y Nombre\tExpediente\tDNI\n'
          '1.0\tPRUEBA UNO, ANA\t2025/00001\t00000001A\n'
@@ -59,31 +60,16 @@ with sync_playwright() as p:
     expect(alu.locator('.cuenta')).to_have_text('1 de 18')
     alu.screenshot(path=f'{SHOTS}/2-alumno-pregunta-tableta.png')
     for i in range(18):
-        titulo = alu.locator('h1').inner_text()
-        necesita = 'Lingüística' in titulo or 'Estructura' in titulo
         opciones = alu.locator('button.opcion')
         n = opciones.count()
-        elegido = None
-        # Lingüística: contenido real (hoja contenido/linguistica.xlsx). Se eligen las respuestas literales.
+        # Contenido real (contenido/*.xlsx): en Lingüística y Estructura se elige la respuesta que muestra
+        # la barrera; en el resto, la primera opción, que es siempre la respuesta esperada (puntúa 0).
+        elegido = 0
         for k in range(n):
-            if any(t in opciones.nth(k).inner_text() for t in LITERALES):
+            if any(t in opciones.nth(k).inner_text() for t in LITERALES + ESTRUCTURA):
                 elegido = k
-        if elegido is not None:
-            if i == 0:
-                alu.screenshot(path=f'{SHOTS}/2b-alumno-linguistica.png')
-            opciones.nth(elegido).click()
-            alu.get_by_role('button', name=re.compile('Siguiente|Terminar')).click()
-            continue
-        for k in range(n):
-            t = opciones.nth(k).inner_text()
-            if t.startswith('Tarea'):  # elegir versión: A sin pasos (necesidad) · B en pasos
-                if (necesita and t.startswith('Tarea A')) or (not necesita and t.startswith('Tarea B')):
-                    elegido = k; break
-                continue
-            if necesita and re.search(r'(?<!no )indica necesidad', t) and 'intermedia' not in t:
-                elegido = k; break
-            if not necesita and 'no indica necesidad' in t:
-                elegido = k; break
+        if i == 0:
+            alu.screenshot(path=f'{SHOTS}/2b-alumno-linguistica.png')
         opciones.nth(elegido).click()
         if i == 3:   # la pausa se prueba en la primera pregunta que no es de Lingüística
             alu.get_by_role('button', name='Pausa').click()

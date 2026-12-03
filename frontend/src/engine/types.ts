@@ -17,6 +17,9 @@ export interface ScoringConfig {
   l4_teacher_only?: boolean;
   /** Proporción mínima del grupo con perfil para abrir el plan para toda la clase (0,60 por defecto) */
   plan_min_ratio?: number;
+  /** Regla «valorar con orientación»: nivel mínimo (3) en al menos N dimensiones de apoyo (2), en los dos momentos del curso */
+  orient_min_level?: number;
+  orient_min_dims?: number;
 }
 
 export interface Stage {

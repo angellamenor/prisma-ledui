@@ -1,7 +1,8 @@
 // Cálculo de perfiles a partir de lo guardado en el equipo del docente (compartido por Perfil y Plan).
 import { db, type Adjustments, type Group, type Observation, type Student, type TestResult } from '../lib/db';
 import type { FullPack } from '../lib/content';
-import { adjustLevel, computeProfile, markReviewed, type DimNum, type Profile } from '../engine';
+import { adjustLevel, claveMomento, computeProfile, markReviewed, momentoDe, valorarConOrientacion,
+  type DimNum, type Profile, type Seguimiento, type ValorarOrientacion } from '../engine';
 
 const DIMS: DimNum[] = [1, 2, 3, 4, 5, 6];
 
@@ -16,7 +17,40 @@ export function buildProfile(pack: FullPack, group: Group, student: Student,
   return p;
 }
 
-export interface StudentProfile { student: Student; profile: Profile | null; hasTest: boolean; hasObs: boolean }
+export interface StudentProfile {
+  student: Student; profile: Profile | null; hasTest: boolean; hasObs: boolean;
+  /** Regla «valorar con orientación» (dos momentos del curso) */
+  orientacion: ValorarOrientacion;
+}
+
+/**
+ * Guarda los niveles del alumno en el momento del curso al que pertenecen sus datos (la fecha más
+ * reciente de su test o su observación). Se llama al ver perfiles y ANTES de sobrescribir un test o una
+ * observación, para que la instantánea de septiembre no se pierda cuando lleguen los datos de enero.
+ */
+export async function registrarMomento(pack: FullPack, group: Group, student: Student,
+  result: TestResult | null, obs: Observation | null, adj: Adjustments, profile?: Profile): Promise<Seguimiento> {
+  const seg = await db.seguimiento(group.id, student.num);
+  if (!result && !obs) return seg;
+  const p = profile ?? buildProfile(pack, group, student, result, obs, adj);
+  const fecha = [result?.receivedAt, obs?.updatedAt].filter((x): x is string => !!x).sort().at(-1)!;
+  const k = claveMomento(momentoDe(fecha));
+  const niveles = { ...p.adjusted };
+  if (JSON.stringify(seg[k]?.niveles) !== JSON.stringify(niveles) || seg[k]?.fecha !== fecha) {
+    seg[k] = { niveles, fecha };
+    await db.saveSeguimiento(group.id, student.num, seg);
+  }
+  return seg;
+}
+
+/** Igual que registrarMomento, leyendo los datos guardados del alumno. */
+export async function registrarMomentoAlumno(pack: FullPack, group: Group, num: number) {
+  const student = group.students.find(s => s.num === num);
+  if (!student) return;
+  const result = (await db.result(group.id, num)) ?? null;
+  const obs = (await db.observation(group.id, num)) ?? null;
+  await registrarMomento(pack, group, student, result, obs, await db.adjustments(group.id, num));
+}
 
 /** Perfiles de todo el grupo. Solo cuentan los alumnos con algún dato (test u observación). */
 export async function groupProfiles(pack: FullPack, group: Group): Promise<StudentProfile[]> {
@@ -25,8 +59,9 @@ export async function groupProfiles(pack: FullPack, group: Group): Promise<Stude
     const result = (await db.result(group.id, s.num)) ?? null;
     const obs = (await db.observation(group.id, s.num)) ?? null;
     const adj = await db.adjustments(group.id, s.num);
-    out.push({ student: s, hasTest: !!result, hasObs: !!obs,
-      profile: result || obs ? buildProfile(pack, group, s, result, obs, adj) : null });
+    const profile = result || obs ? buildProfile(pack, group, s, result, obs, adj) : null;
+    const seg = await registrarMomento(pack, group, s, result, obs, adj, profile ?? undefined);
+    out.push({ student: s, hasTest: !!result, hasObs: !!obs, profile, orientacion: valorarConOrientacion(pack, seg) });
   }
   return out;
 }

@@ -110,6 +110,12 @@ Puedes subir o bajar cualquier nivel con − y +. Se conservan el nivel medido y
 - Posible nivel 4: ambos coinciden en valores extremos.
 Pulsa «Revisado» cuando lo hayáis hablado.
 
+## Seguimiento del curso
+La herramienta se aplica dos veces por curso: de septiembre a diciembre y de enero a junio. De cada aplicación se guardan solo los niveles.
+- Si en las dos aplicaciones aparece nivel 3 o más en las mismas áreas (al menos dos), el perfil recomienda comentarlo con el equipo de orientación, como prevé el Decreto 85/2018 (art. 19).
+- Es una recomendación para hablarlo, no una conclusión sobre el alumno.
+- Un perfil sin barreras no descarta dificultades: el seguimiento continúa en el día a día y en la siguiente aplicación.
+
 ## Tiempo de respuesta
 Es información de contexto: no cuenta en el nivel.
 
