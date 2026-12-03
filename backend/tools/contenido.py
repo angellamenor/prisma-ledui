@@ -6,8 +6,8 @@ migración SQL que crea una versión nueva del contenido y la publica. El códig
   Exportar una versión publicada a una hoja (necesita DATABASE_URL):
     python tools/contenido.py exportar 0.3 contenido.xlsx [--dimensiones 1,2]
 
-  Crear la migración de una versión nueva a partir de una hoja:
-    python tools/contenido.py migracion contenido.xlsx --base 0.3 --version 0.4 \\
+  Crear la migración de una versión nueva a partir de una o varias hojas:
+    python tools/contenido.py migracion contenido.xlsx [otra.xlsx …] --base 0.3 --version 0.4 \\
         > migrations/0008_contenido_0_4.sql
 
 Qué hace la migración:
@@ -44,12 +44,14 @@ HOJAS = {
                          'texto para la voz', 'orden', '«No lo sé»'],
     'Test · opciones': ['clave pregunta', 'orden', 'etiqueta', 'texto', 'pasos (uno por línea)', 'puntuación'],
     'Observación': ['clave', 'dimensión', 'etapas', 'conducta observable', 'invertido', 'orden'],
-    'Fichas · en el aula': ['dimensión', 'nivel', 'reglas LEdui', 'orden', 'orientación'],
+    'Fichas · en el aula': ['dimensión', 'nivel', 'reglas LEdui', 'orden', 'orientación', 'base normativa'],
     'Fichas · con IA': ['dimensión', 'nivel', 'orden', 'clave indicación'],
     'Indicaciones IA': ['clave', 'título', 'reglas LEdui', 'texto'],
     'Medidas de aula': ['clave', 'dimensión', 'en el aula', 'clave indicación'],
 }
-ANCHOS = {'enunciado': 60, 'texto': 60, 'conducta observable': 70, 'orientación': 90, 'título': 34,
+# Columnas que se pueden omitir al leer (informativas: aún no se guardan en la base de datos)
+OPCIONALES = {'base normativa'}
+ANCHOS = {'base normativa': 60, 'enunciado': 60, 'texto': 60, 'conducta observable': 70, 'orientación': 90, 'título': 34,
           'en el aula': 80, 'pasos (uno por línea)': 40, 'etiqueta': 30, 'texto para la voz': 40,
           'etapas': 34, 'clave pregunta': 16, 'clave indicación': 20, 'clave': 16}
 
@@ -85,7 +87,7 @@ def _filas(wb, hoja: str) -> list[tuple[int, dict]]:
         return []
     ws = wb[hoja]
     cab = [_txt(c.value) for c in ws[1]]
-    faltan = [c for c in HOJAS[hoja] if c not in cab]
+    faltan = [c for c in HOJAS[hoja] if c not in cab and c not in OPCIONALES]
     if faltan:
         raise ErrorHoja(f'Hoja «{hoja}»: faltan las columnas {", ".join(faltan)}')
     out = []
@@ -103,6 +105,36 @@ class Contenido:
     fichas: dict[tuple[int, int], dict] = field(default_factory=dict)
     indicaciones: dict[str, dict] = field(default_factory=dict)
     medidas: list[dict] = field(default_factory=list)
+
+
+def leer_varias(rutas: list[str]) -> Contenido:
+    """Une varias hojas (p. ej., una por dimensión). Las claves no pueden repetirse entre hojas."""
+    total = Contenido()
+    errores = []
+    for r in rutas:
+        try:
+            c = leer(r)
+        except ErrorHoja as e:
+            errores.append(f'{os.path.basename(r)}: {e}')
+            continue
+        claves = {p['key'] for p in total.preguntas} | {o['key'] for o in total.observacion} | {m['key'] for m in total.medidas}
+        for x in c.preguntas + c.observacion + c.medidas:
+            if x['key'] in claves:
+                errores.append(f'{os.path.basename(r)}: la clave {x["key"]} ya está en otra hoja')
+        for k, f in c.fichas.items():
+            if k in total.fichas:
+                errores.append(f'{os.path.basename(r)}: la ficha de la dimensión {k[0]}, nivel {k[1]} ya está en otra hoja')
+            total.fichas[k] = f
+        for k, p in c.indicaciones.items():
+            if k in total.indicaciones and total.indicaciones[k] != p:
+                errores.append(f'{os.path.basename(r)}: la indicación {k} es distinta en otra hoja')
+            total.indicaciones[k] = p
+        total.preguntas += c.preguntas
+        total.observacion += c.observacion
+        total.medidas += c.medidas
+    if errores:
+        raise ErrorHoja('\n'.join(errores))
+    return total
 
 
 def leer(ruta: str) -> Contenido:
@@ -394,8 +426,10 @@ def escribir(pack: dict, ruta: str, dims: list[int] | None = None) -> None:
     for s in pack.get('sheets') or []:
         if not keep(s['dimension']):
             continue
+        normas = s.get('norms') or []
         for i, t in enumerate(s.get('classroom') or [], 1):
-            hojas['Fichas · en el aula'].append([s['dimension'], s['level'], ', '.join(map(str, s['rules'])), i, t])
+            hojas['Fichas · en el aula'].append([s['dimension'], s['level'], ', '.join(map(str, s['rules'])), i, t,
+                                                 normas[i - 1] if i <= len(normas) else ''])
         for i, k in enumerate(s.get('prompts') or [], 1):
             hojas['Fichas · con IA'].append([s['dimension'], s['level'], i, k])
             usados.add(k)
@@ -456,6 +490,7 @@ def _leeme(ws, version: str) -> None:
         ('Pasos: en las opciones de «elegir_version», un paso por línea (Alt+Intro en Excel). Si hay pasos, se muestran en lugar del texto.', False),
         ('Observación: conductas observables, no rasgos. Escala: nunca · a veces · con frecuencia · casi siempre. «Invertido = sí» si la conducta indica MENOS necesidad.', False),
         ('Fichas: nivel 2 = cuándo intervenir (momentos concretos); nivel 3 = apoyo sistemático en todas las sesiones. Las reglas LEdui se escriben separadas por comas (1, 3).', False),
+        ('Base normativa: artículo o acción en la que se apoya cada orientación (Decreto 85/2018 de CLM, Estrategia Regional de Educación Inclusiva Horizonte 2028, Plan Estratégico de Educación Inclusiva 2026-2031 del Ministerio). Es informativa: de momento no se guarda en la aplicación.', False),
     ]
     ws.column_dimensions['A'].width = 140
     for i, (t, neg) in enumerate(filas, 1):
@@ -488,10 +523,10 @@ def _exportar(a) -> None:
 
 def _migracion(a) -> None:
     try:
-        c = leer(a.hoja)
+        c = leer_varias(a.hoja)
     except ErrorHoja as e:
         sys.exit(str(e))
-    print(migracion(c, a.base, a.version, os.path.basename(a.hoja), a.notas or '', not a.sin_publicar))
+    print(migracion(c, a.base, a.version, ', '.join(os.path.basename(h) for h in a.hoja), a.notas or '', not a.sin_publicar))
 
 
 def main(argv=None) -> None:
@@ -502,7 +537,7 @@ def main(argv=None) -> None:
     e.add_argument('--dimensiones', help='Solo estas dimensiones, p. ej. 1,2')
     e.set_defaults(f=_exportar)
     m = sub.add_parser('migracion', help='Crea la migración de una versión nueva a partir de una hoja')
-    m.add_argument('hoja'); m.add_argument('--base', required=True); m.add_argument('--version', required=True)
+    m.add_argument('hoja', nargs='+', help='Una o varias hojas (p. ej., una por dimensión)'); m.add_argument('--base', required=True); m.add_argument('--version', required=True)
     m.add_argument('--notas'); m.add_argument('--sin-publicar', action='store_true')
     m.set_defaults(f=_migracion)
     a = ap.parse_args(argv)

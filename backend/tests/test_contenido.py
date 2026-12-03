@@ -72,3 +72,29 @@ async def _ultima(locale):
         return await c.fetchval("SELECT version FROM release WHERE status='published' AND locale=$1", locale)
     finally:
         await c.close()
+
+
+DIMENSIONES = ['estructura', 'regulacion', 'multimodal', 'social', 'pensamiento-critico']
+
+
+def test_hojas_de_fichas_de_cada_dimension():
+    """Las cinco hojas de fichas se leen juntas y cubren los niveles 2 y 3 de las dimensiones 2 a 6."""
+    from tools.contenido import leer_varias
+    c = leer_varias([str(HOJA.parent / f'{d}.xlsx') for d in DIMENSIONES])
+    assert set(c.fichas) == {(d, n) for d in range(2, 7) for n in (2, 3)}
+    assert sorted(m['dim'] for m in c.medidas) == [2, 3, 4, 5, 6]
+    assert not c.preguntas and not c.observacion      # el test y la observación no se tocan
+    assert all('[Pega aquí' in p['text'] or '[Por ejemplo' in p['text'] or '[Describe' in p['text']
+               for p in c.indicaciones.values())
+    # Cada orientación lleva su base normativa en la hoja
+    wb = load_workbook(HOJA.parent / 'estructura.xlsx')
+    ws = wb['Fichas · en el aula']
+    col = [c.value for c in ws[1]].index('base normativa')
+    assert all(r[col] for r in ws.iter_rows(min_row=2, values_only=True))
+
+
+def test_claves_repetidas_entre_hojas(tmp_path):
+    from tools.contenido import leer_varias
+    with pytest.raises(ErrorHoja) as e:
+        leer_varias([str(HOJA.parent / 'estructura.xlsx'), str(HOJA.parent / 'estructura.xlsx')])
+    assert 'ya está en otra hoja' in str(e.value)

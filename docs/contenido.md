@@ -12,7 +12,7 @@ una migración que crea una **versión nueva** del contenido y la publica. El c�
    `DATABASE_URL=… python tools/contenido.py exportar 0.4 contenido.xlsx --dimensiones 2`
 2. **Generar la migración** (desde `backend/`):
    ```bash
-   python tools/contenido.py migracion ../contenido/linguistica.xlsx \
+   python tools/contenido.py migracion ../contenido/linguistica.xlsx [otras hojas…] \
        --base 0.4 --version 0.5 --notas "Qué cambia" \
        > migrations/0009_contenido_0_5.sql
    ```
@@ -36,3 +36,17 @@ una migración que crea una **versión nueva** del contenido y la publica. El c�
 |---|---|---|
 | 0.3 | es-pruebas | Textos de prueba en las seis dimensiones |
 | 0.4 | es-pruebas | Lingüística real (borrador 1, `contenido/linguistica.xlsx`); el resto, de prueba |
+| 0.5 | es-pruebas | Fichas, indicaciones «Con IA» y medidas de aula reales de las seis dimensiones (borrador 1). Test y observación reales solo en Lingüística |
+
+## Hojas actuales (`contenido/`)
+
+Una hoja por dimensión: `linguistica.xlsx` (test, observación, fichas, indicaciones y medida) y
+`estructura.xlsx`, `regulacion.xlsx`, `multimodal.xlsx`, `social.xlsx` y `pensamiento-critico.xlsx`
+(fichas, indicaciones y medida). Se pueden convertir juntas: la herramienta acepta varias hojas y
+avisa si una clave se repite.
+
+Cada orientación «En el aula» lleva en la columna **base normativa** el artículo o la acción en la
+que se apoya: Decreto 85/2018 de inclusión educativa de Castilla-La Mancha (D), Estrategia Regional
+de Educación Inclusiva Horizonte 2028 (E, con su eje y acción) y Plan Estratégico de Educación
+Inclusiva 2026-2031 del Ministerio (P, con su ámbito y objetivo). Esa columna es informativa:
+todavía no se guarda en la aplicación.
