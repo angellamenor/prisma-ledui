@@ -41,9 +41,9 @@
     <label class="campo ancho">Tu nombre y apellidos
       <input autocomplete="name" bind:value={nombre} required></label>
     <label class="campo">Código de centro (8 cifras)
-      <input inputmode="numeric" maxlength="8" bind:value={code} placeholder="13000000" required></label>
+      <input inputmode="numeric" maxlength="8" bind:value={code} required></label>
     <label class="campo">Nombre del centro
-      <input bind:value={centro} placeholder="CIFP Virgen de Gracia" required></label>
+      <input bind:value={centro} required></label>
     <label class="campo">Localidad
       <input bind:value={localidad} required></label>
     <label class="campo">Provincia

@@ -44,7 +44,7 @@
 <section class="panel">
   <h2>Datos del grupo</h2>
   <div class="botonera" style="align-items:flex-end">
-    <label class="campo" style="flex:2 1 260px">Nombre del grupo <input bind:value={name} placeholder="5.º A · Tutoría"></label>
+    <label class="campo" style="flex:2 1 260px">Nombre del grupo <input bind:value={name} placeholder="Nombre del grupo"></label>
     <label class="campo" style="flex:1 1 180px">Etapa
       <select bind:value={stage}>
         {#each pack.stages as s (s.code)}<option value={s.code}>{s.name}</option>{/each}
@@ -57,7 +57,7 @@
   <div class="botonera"><h2>Alumnado</h2><span class="muted">Formato: <span class="mono">Apellidos, Nombre</span>, uno por línea</span></div>
   <div class="dos">
     <label class="campo">Escribe o pega aquí la lista
-      <textarea rows="14" class="mono" bind:value={text} placeholder="Moya Gómez, Pedro&#10;Merino Gascón, Prado&#10;…"></textarea>
+      <textarea rows="14" class="mono" bind:value={text} placeholder="Apellidos, Nombre&#10;Apellidos, Nombre&#10;…"></textarea>
     </label>
     <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
       <div class="botonera" style="font-size:14px">

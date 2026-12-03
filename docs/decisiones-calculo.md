@@ -112,8 +112,8 @@ entrada del alumnado e iconos de la aplicación. Animación de bienvenida (la lu
 prisma se ilumina y se abre el arcoíris), una vez por sesión, se salta con un toque y se omite si el
 sistema pide menos movimiento. Iconos de docente (ante la pizarra) y alumno (con mochila).
 
-**D19 · Textos.** Código de centro de ejemplo `00000000`. Lista de ejemplo en minúsculas
-(«Moya Gómez, Pedro», «Merino Gascón, Prado»). Alta de alumnado: «Escribe los nombres… o cópialos de
+**D19 · Textos.** Sin ejemplos reales en los campos: ni código ni nombre de centro de ejemplo; la
+lista de alumnado solo muestra el formato («Apellidos, Nombre»). Alta de alumnado: «Escribe los nombres… o cópialos de
 algún listado (por ejemplo, el Excel de Delphos)». Pasos del grupo explicados en seis puntos.
 
 # Interfaz del docente (01-12-2026, segunda revisión)

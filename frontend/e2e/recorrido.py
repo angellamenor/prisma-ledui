@@ -33,7 +33,7 @@ with sync_playwright() as p:
     doc.get_by_label('Tu nombre y apellidos').fill('Docente de Prueba')
     doc.get_by_label('Código de centro').fill('13000001')
     doc.get_by_label('Nombre del centro').fill('CIFP Centro de Prueba')
-    doc.get_by_label('Localidad').fill('Puertollano')
+    doc.get_by_label('Localidad').fill('Localidad de Prueba')
     expect(doc.get_by_label('Provincia')).to_have_value('Ciudad Real')
     doc.screenshot(path=f'{SHOTS}/0-docente-datos.png', full_page=True)
     doc.get_by_role('button', name='Guardar').click()

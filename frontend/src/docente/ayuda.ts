@@ -126,7 +126,7 @@ Es información de contexto: no cuenta en el nivel.
 Solo aparecen para los niveles 2 y 3. Cada ficha tiene orientaciones «En el aula» y, opcionalmente, indicaciones para IA que no incluyen datos del alumno.
 
 ## Imprimir
-Con «Imprimir el perfil». La hoja lleva el nombre del alumno con las iniciales de sus apellidos, el grupo, tus datos, el centro y las fechas del test y de la observación. Al guardar como PDF, el nombre de archivo ya viene puesto (por ejemplo, Ana_EU_SMR1_CIFP-Virgen-de-Gracia_2026-12-02).`,
+Con «Imprimir el perfil». La hoja lleva el nombre del alumno con las iniciales de sus apellidos, el grupo, tus datos, el centro y las fechas del test y de la observación. Al guardar como PDF, el nombre de archivo ya viene puesto (por ejemplo, Ana_EU_Grupo_Centro_2026-12-02).`,
 
   plan: `Toda adaptación es útil para toda la clase. Este plan reúne las medidas que más alumnos necesitan, para aplicarlas a todo el grupo.
 

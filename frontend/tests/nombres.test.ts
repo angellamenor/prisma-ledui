@@ -26,7 +26,7 @@ describe('nombres de archivo', () => {
   it('sin tildes ni símbolos', () => {
     expect(alumnoArchivo('Ejemplo Uno, Ana')).toBe('Ana_EU');
     expect(alumnoArchivo('Núñez, Íñigo')).toBe('Inigo_N');
-    expect(nombreArchivo('SMR1 · FP', 'CIFP Virgen de Gracia', '2026-12-02')).toBe('SMR1-FP_CIFP-Virgen-de-Gracia_2026-12-02');
+    expect(nombreArchivo('SMR1 · FP', 'IES Centro de Prueba', '2026-12-02')).toBe('SMR1-FP_IES-Centro-de-Prueba_2026-12-02');
     expect(nombreArchivo('5.º A', undefined, '')).toBe('5-A');
   });
 });
