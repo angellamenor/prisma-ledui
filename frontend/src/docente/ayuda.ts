@@ -29,7 +29,10 @@ Nombres, respuestas, perfiles y fichas se guardan únicamente en este equipo.`,
 - Entrar en un grupo para abrir el test, completar la observación o ver perfiles y el plan para toda la clase.
 
 ## Importante
-Los grupos viven en este equipo. Si cambias de ordenador, no se trasladan solos.`,
+Los grupos viven en este equipo. Si cambias de ordenador, no se trasladan solos.
+
+## Empezar de cero
+Al final de esta pantalla puedes borrar todos los datos de este equipo: grupos, resultados, perfiles y tus datos. Sirve, por ejemplo, para hacer pruebas. No se puede deshacer.`,
 
   grupo_nuevo: `## La lista de alumnos
 Escribe un alumno por línea con el formato «Apellidos, Nombre», o pega filas del listado de clase (por ejemplo, el Excel de Delphos).

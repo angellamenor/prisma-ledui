@@ -1,7 +1,7 @@
 // Almacenamiento local (IndexedDB) del dispositivo. Nada de esto sale del equipo,
 // salvo los contadores de uso (usage.ts), que no contienen datos personales.
 import type { Seguimiento } from '../engine/seguimiento';
-import { get, set, del, keys } from 'idb-keyval';
+import { get, set, del, keys, clear } from 'idb-keyval';
 import type { DimNum, Level, Modality, StageCode, StudentAnswers, TeacherAnswers } from '../engine';
 
 export type DeviceMode = 'docente' | 'alumnado';
@@ -67,6 +67,20 @@ export const db = {
   setMode: (m: DeviceMode | null) => (m ? set('mode', m) : del('mode')),
   centerCode: () => get<string>('centerCode'),
   setCenterCode: (c: string) => set('centerCode', c),
+
+  /**
+   * Deja el equipo como recién instalado: borra todo lo guardado (perfil del dispositivo, datos del
+   * docente, grupos, resultados, observaciones, seguimiento, contenido descargado y preferencias).
+   * La aplicación instalada no se desinstala.
+   */
+  async borrarTodo() {
+    await clear();
+    try { localStorage.clear(); sessionStorage.clear(); } catch { /* sin almacenamiento */ }
+    for (const c of document.cookie.split(';')) {
+      const nombre = (c.split('=')[0] ?? '').trim();
+      if (nombre) document.cookie = `${nombre}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
+    }
+  },
   teacher: () => get<Teacher>('teacher'),
   setTeacher: (t: Teacher) => set('teacher', t),
 

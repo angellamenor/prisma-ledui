@@ -13,6 +13,17 @@
     await db.deleteGroup(g.id);
     groups = await db.groups();
   }
+
+  // Empezar de cero en este equipo (útil para hacer pruebas)
+  let confirmando = $state(false);
+  let borrando = $state(false);
+  async function borrarTodo() {
+    borrando = true;
+    if (live.session) await closeSession();
+    await db.borrarTodo();
+    location.hash = '/';
+    location.reload();
+  }
 </script>
 
 <div class="botonera" style="justify-content:space-between">
@@ -50,6 +61,28 @@
 {/if}
 <p class="muted">Contenido en uso: versión {pack.version}. Los datos del alumnado se guardan solo en este equipo.</p>
 
+<section class="reinicio">
+  {#if !confirmando}
+    <div class="botonera" style="justify-content:space-between">
+      <span class="muted">¿Quieres empezar de cero en este equipo?</span>
+      <button type="button" class="btn secundario peq" onclick={() => (confirmando = true)}>Borrar todos los datos de este equipo</button>
+    </div>
+  {:else}
+    <div class="aviso revisar" role="alert" style="flex-direction:column;align-items:flex-start;gap:6px">
+      <strong>Se borrará todo lo guardado en este navegador y no se podrá recuperar:</strong>
+      <span>tus datos y los del centro, todos los grupos, el alumnado, los resultados del test, las observaciones, los perfiles, el seguimiento del curso y el historial de sesiones. La aplicación volverá a preguntar quién la usa.</span>
+      <span>No afecta a otros equipos ni a las estadísticas de uso ya enviadas.</span>
+    </div>
+    <div class="botonera">
+      <button type="button" class="btn peligro" disabled={borrando} onclick={borrarTodo}>{borrando ? 'Borrando…' : 'Sí, borrarlo todo'}</button>
+      <button type="button" class="btn secundario" disabled={borrando} onclick={() => (confirmando = false)}>Cancelar</button>
+    </div>
+  {/if}
+</section>
+
 <style>
+  .reinicio { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--linea); display: flex; flex-direction: column; gap: 12px; }
+  .peligro { background: #B3261E; color: #FFF; border-color: #B3261E; }
+  .peligro:hover:not(:disabled) { background: #8C1D18; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>

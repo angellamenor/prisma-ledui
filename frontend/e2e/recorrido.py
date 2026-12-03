@@ -157,5 +157,12 @@ with sync_playwright() as p:
     expect(doc.get_by_text('Aún no tienes grupos')).to_be_visible()
 
     assert not errores, errores
+    # ---- Borrar todos los datos del equipo: vuelve a «¿Quién eres?» y no queda nada
+    doc.goto(APP + '#/')
+    doc.get_by_role('button', name='Borrar todos los datos de este equipo').click()
+    doc.screenshot(path=f'{SHOTS}/9-docente-borrar-todo.png', full_page=True)
+    doc.get_by_role('button', name='Sí, borrarlo todo').click()
+    expect(doc.get_by_role('button', name='Docente')).to_be_visible(timeout=10000)
+    assert doc.evaluate("new Promise(r => { const q = indexedDB.open('keyval-store'); q.onsuccess = () => { const t = q.result.transaction('keyval').objectStore('keyval').count(); t.onsuccess = () => r(t.result); }; })") == 0
     print('RECORRIDO COMPLETO OK')
     browser.close()
