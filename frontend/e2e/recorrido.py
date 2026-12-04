@@ -117,7 +117,7 @@ with sync_playwright() as p:
     expect(doc.get_by_text('Apoyo sistemático').first).to_be_visible()
     # Cabecera de impresión y nombre de archivo
     cab = doc.locator('.cab-impresion')
-    for t in ('Ana P. U. · n.º 1', 'Docente de Prueba', 'CIFP Centro de Prueba (13000001)', 'Puertollano (Ciudad Real)', 'test '):
+    for t in ('Ana P. U. · n.º 1', 'Docente de Prueba', 'CIFP Centro de Prueba (13000001)', 'Localidad de Prueba (Ciudad Real)', 'test '):
         expect(cab).to_contain_text(t)
     doc.evaluate("dispatchEvent(new Event('beforeprint'))")
     titulo = doc.evaluate('document.title')

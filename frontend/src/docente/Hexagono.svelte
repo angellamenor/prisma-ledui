@@ -12,7 +12,8 @@
 
 <script lang="ts">
   // Hexágono por sectores. Cada dimensión es un sector: cuanto más relleno e intenso, más apoyo.
-  // El sector vacío = nada específico que atender. Pensamiento crítico en ámbar = necesidad de reto.
+  // El sector vacío = nada específico que atender. Desde el contenido 0.7 las seis dimensiones son de apoyo;
+  // el ámbar («reto») solo aparece con contenido anterior, que tenía Pensamiento crítico como potenciadora.
   let { sectors, mode = 'alumno' }: { sectors: Sector[]; mode?: 'alumno' | 'grupo' } = $props();
 
   const CX = 220, CY = 165, R = 112;
@@ -47,6 +48,7 @@
     const dy = ly < CY - 40 ? -14 : ly > CY + 40 ? 6 : -4;
     return { s, f, fill, status, lx, ly: ly + dy, anchor, enh: s.kind === 'enhancer' };
   }));
+  const hayReto = $derived(sectors.some(s => s.kind === 'enhancer'));
   const desc = $derived(view.map(v => `${v.s.label}: ${v.status}`).join('; '));
 </script>
 
@@ -78,13 +80,13 @@
     <span><i style="background:#9FB0EC"></i>Apoyo puntual</span>
     <span><i style="background:#3D5AD6"></i>Apoyo sistemático</span>
     <span><i style="background:#252B54"></i>Con orientación</span>
-    <span><i style="background:#E08600"></i>Reto (pensamiento crítico)</span>
+    {#if hayReto}<span><i style="background:#E08600"></i>Reto (pensamiento crítico)</span>{/if}
     <span><i style="background:#FFF;border:2px dashed #B85F00"></i>Provisional</span>
   {:else}
     <span><i style="background:#3D5AD6"></i>40 % o más: prioridad alta</span>
     <span><i style="background:#7F93E6"></i>20–39 %: media</span>
     <span><i style="background:#B9C4F1"></i>Menos del 20 %</span>
-    <span><i style="background:#E08600"></i>Reto</span>
+    {#if hayReto}<span><i style="background:#E08600"></i>Reto</span>{/if}
   {/if}
 </div>
 <p class="muted" style="margin:0;font-size:13px">

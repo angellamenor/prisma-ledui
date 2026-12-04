@@ -29,6 +29,9 @@ una migración que crea una **versión nueva** del contenido y la publica. El c�
   medida usa se quitan.
 - «No lo sé» se añade sola a cada pregunta (salvo que se marque «no») y no puntúa.
 - La versión base debe ser del mismo idioma: `es` (producción) o `es-pruebas` (staging).
+- Lo que no cabe en la hoja (nombre o tipo de una dimensión, reglas de convivencia…) va en un
+  archivo SQL que se pasa con `--sql-extra`; sus sentencias pueden usar `rid`, la versión nueva.
+  Ejemplo: `contenido/0_7_implicacion.sql`.
 
 ## Versiones
 
@@ -38,6 +41,7 @@ una migración que crea una **versión nueva** del contenido y la publica. El c�
 | 0.4 | es-pruebas | Lingüística real (borrador 1, `contenido/linguistica.xlsx`); el resto, de prueba |
 | 0.5 | es-pruebas | Fichas, indicaciones «Con IA» y medidas de aula reales de las seis dimensiones (borrador 1). Test y observación reales solo en Lingüística |
 | 0.6 | es-pruebas | Test y observación reales de las seis dimensiones (borrador 1). Ya no queda texto de prueba |
+| 0.7 | es-pruebas | **Implicación sustituye a Pensamiento crítico** (de apoyo y fuera de la regla de orientación). Regulación deja el interés y la regla 9 a Implicación. Hojas `regulacion.xlsx` y `implicacion.xlsx` más `0_7_implicacion.sql` (`--sql-extra`) |
 
 ## Criterios de redacción de los ítems
 
@@ -49,9 +53,9 @@ una migración que crea una **versión nueva** del contenido y la publica. El c�
 
 ## Hojas actuales (`contenido/`)
 
-Una hoja por dimensión: `linguistica.xlsx` (test, observación, fichas, indicaciones y medida) y
-`estructura.xlsx`, `regulacion.xlsx`, `multimodal.xlsx`, `social.xlsx` y `pensamiento-critico.xlsx`
-(fichas, indicaciones y medida). Se pueden convertir juntas: la herramienta acepta varias hojas y
+Una hoja por dimensión, cada una con test, observación, fichas, indicaciones y medida:
+`linguistica.xlsx`, `estructura.xlsx`, `regulacion.xlsx`, `multimodal.xlsx`, `social.xlsx` y
+`implicacion.xlsx`. Se pueden convertir juntas: la herramienta acepta varias hojas y
 avisa si una clave se repite.
 
 Cada orientación «En el aula» lleva en la columna **base normativa** el artículo o la acción en la

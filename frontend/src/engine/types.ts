@@ -34,7 +34,10 @@ export interface Dimension {
   code: string;
   name: string;
   short_name: string;
+  /** 'enhancer' solo existe en contenido anterior a la 0.7 (Pensamiento crítico) */
   kind: 'support' | 'enhancer';
+  /** false: la dimensión no cuenta para la regla «valorar con orientación» (Implicación) */
+  in_orient_rule?: boolean;
 }
 
 export interface TestOption { score: number | null; sort: number }

@@ -15,7 +15,9 @@ Qué hace la migración:
   2. Por cada tabla de la hoja, sustituye en el borrador las DIMENSIONES QUE APARECEN en esa tabla.
      Lo que no está en la hoja se queda como en la versión base.
   3. Las indicaciones «Con IA» se añaden o se actualizan por su clave.
-  4. Publica la versión (la anterior del mismo idioma queda retirada).
+  4. Si se pasa --sql-extra archivo.sql, añade esas sentencias (para lo que no cabe en la hoja, como
+     el nombre de una dimensión o una regla de convivencia). Pueden usar rid, la versión nueva.
+  5. Publica la versión (la anterior del mismo idioma queda retirada).
 """
 from __future__ import annotations
 
@@ -311,7 +313,9 @@ def _arr(xs) -> str:
     return "'{" + ','.join(str(x) for x in xs) + "}'"
 
 
-def migracion(c: Contenido, base: str, version: str, origen: str, notas: str = '', publicar: bool = True) -> str:
+def migracion(c: Contenido, base: str, version: str, origen: str, notas: str = '', publicar: bool = True,
+              extra: str = '') -> str:
+    """extra: sentencias SQL que se añaden antes de publicar (pueden usar la variable rid de la versión nueva)."""
     dims = lambda xs: sorted({x['dim'] for x in xs})
     d_test, d_obs, d_med = dims(c.preguntas), dims(c.observacion), dims(c.medidas)
     d_fichas = sorted({d for d, _ in c.fichas})
@@ -374,6 +378,9 @@ def migracion(c: Contenido, base: str, version: str, origen: str, notas: str = '
           '  DELETE FROM ai_prompt p WHERE p.release_id = rid',
           '    AND NOT EXISTS (SELECT 1 FROM sheet_prompt sp WHERE sp.prompt_id = p.id)',
           '    AND NOT EXISTS (SELECT 1 FROM class_measure m WHERE m.prompt_id = p.id);']
+    if extra.strip():
+        L.append('  -- Cambios que no están en la hoja (archivo --sql-extra)')
+        L += ['  ' + x if x.strip() else '' for x in extra.strip().splitlines()]
     if publicar:
         L.append('  PERFORM publish_release(rid);')
     L += ['END $mig$;', '']
@@ -526,7 +533,8 @@ def _migracion(a) -> None:
         c = leer_varias(a.hoja)
     except ErrorHoja as e:
         sys.exit(str(e))
-    print(migracion(c, a.base, a.version, ', '.join(os.path.basename(h) for h in a.hoja), a.notas or '', not a.sin_publicar))
+    extra = open(a.sql_extra, encoding='utf-8').read() if a.sql_extra else ''
+    print(migracion(c, a.base, a.version, ', '.join(os.path.basename(h) for h in a.hoja), a.notas or '', not a.sin_publicar, extra))
 
 
 def main(argv=None) -> None:
@@ -539,6 +547,7 @@ def main(argv=None) -> None:
     m = sub.add_parser('migracion', help='Crea la migración de una versión nueva a partir de una hoja')
     m.add_argument('hoja', nargs='+', help='Una o varias hojas (p. ej., una por dimensión)'); m.add_argument('--base', required=True); m.add_argument('--version', required=True)
     m.add_argument('--notas'); m.add_argument('--sin-publicar', action='store_true')
+    m.add_argument('--sql-extra', help='Archivo con sentencias SQL para cambios que no caben en la hoja (dimensiones, reglas…)')
     m.set_defaults(f=_migracion)
     a = ap.parse_args(argv)
     a.f(a)

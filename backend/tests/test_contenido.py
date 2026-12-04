@@ -74,7 +74,7 @@ async def _ultima(locale):
         await c.close()
 
 
-DIMENSIONES = ['estructura', 'regulacion', 'multimodal', 'social', 'pensamiento-critico']
+DIMENSIONES = ['estructura', 'regulacion', 'multimodal', 'social', 'implicacion']
 
 
 def test_hojas_de_fichas_de_cada_dimension():

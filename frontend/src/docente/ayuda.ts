@@ -96,7 +96,7 @@ Cada sector es una dimensión. Cuanto más relleno e intenso, más apoyo necesit
 - Azul claro: apoyo puntual (nivel 2).
 - Azul intenso: apoyo sistemático (nivel 3).
 - Azul noche: con orientación (nivel 4).
-- Ámbar: pensamiento crítico. No es una dificultad: indica que necesita más reto.
+- Implicación se lee igual: más relleno, más apoyo para que se implique (sentido de la tarea, reto ajustado, poder elegir). Incluye al alumno al que la tarea se le queda corta y necesita más reto.
 
 ## Los niveles
 - 1: base. Le basta con el DUA y el plan para toda la clase.
@@ -116,6 +116,7 @@ Pulsa «Revisado» cuando lo hayáis hablado.
 ## Seguimiento del curso
 La herramienta se aplica dos veces por curso: de septiembre a diciembre y de enero a junio. De cada aplicación se guardan solo los niveles.
 - Si en las dos aplicaciones aparece nivel 3 o más en las mismas áreas (al menos dos), el perfil recomienda comentarlo con el equipo de orientación, como prevé el Decreto 85/2018 (art. 19).
+- Implicación no cuenta para esta recomendación: se atiende en el aula con sus fichas.
 - Es una recomendación para hablarlo, no una conclusión sobre el alumno.
 - Un perfil sin barreras no descarta dificultades: el seguimiento continúa en el día a día y en la siguiente aplicación.
 

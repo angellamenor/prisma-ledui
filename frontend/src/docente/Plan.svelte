@@ -120,7 +120,7 @@
               <span class="muted cuantos">{s.need} · {pct(s.ratio)}</span>
             </div>
           {/each}
-          <span class="muted" style="font-size:12px">Barra: alumnos con apoyo puntual (claro), sistemático (intenso) o con orientación (oscuro). En ámbar, alumnos que necesitan reto.</span>
+          <span class="muted" style="font-size:12px">Barra: alumnos con apoyo puntual (claro), sistemático (intenso) o con orientación (oscuro).{pack.dimensions.some(d => d.kind === 'enhancer') ? ' En ámbar, alumnos que necesitan reto.' : ''}</span>
         </section>
       </div>
     </div>

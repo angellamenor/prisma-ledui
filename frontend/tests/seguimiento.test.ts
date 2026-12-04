@@ -41,6 +41,14 @@ describe('valorar con orientación', () => {
   it('la dimensión potenciadora no cuenta', () => {
     expect(valorarConOrientacion(pack, { 'a·1': inst({ 1: 3, 6: 3 }), 'a·2': inst({ 1: 3, 6: 3 }) }).activa).toBe(false);
   });
+  it('Implicación (in_orient_rule = false) no cuenta, aunque sea de apoyo', () => {
+    const p07 = { scoring: {}, dimensions: [1, 2, 3, 4, 5].map(n => ({ num: n, kind: 'support' }))
+      .concat([{ num: 6, kind: 'support', in_orient_rule: false } as never]) } as unknown as ContentPack;
+    const seg = { 'a·1': inst({ 1: 3, 6: 4 }), 'a·2': inst({ 1: 3, 6: 4 }) };
+    expect(valorarConOrientacion(p07, seg)).toEqual({ activa: false, curso: 'a', dims: [1] });
+    const seg2 = { 'a·1': inst({ 1: 3, 2: 3, 6: 4 }), 'a·2': inst({ 1: 3, 2: 3, 6: 4 }) };
+    expect(valorarConOrientacion(p07, seg2).dims).toEqual([1, 2]);
+  });
   it('usa el curso más reciente que tiene los dos momentos y respeta la configuración', () => {
     const seg = { '2025-26·1': inst({ 1: 3, 2: 3 }), '2025-26·2': inst({ 1: 3, 2: 3 }), '2026-27·1': inst({}) };
     expect(valorarConOrientacion(pack, seg)).toEqual({ activa: true, curso: '2025-26', dims: [1, 2] });

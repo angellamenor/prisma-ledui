@@ -30,6 +30,18 @@ def test_content_pack(client):
     assert pack["scoring"]["orient_min_level"] == 3 and pack["scoring"]["orient_min_dims"] == 2
 
 
+def test_contenido_pruebas_implicacion(client):
+    """Desde la 0.7, la sexta dimensión es Implicación: de apoyo y fuera de la regla de orientación."""
+    v = client.get("/content/latest?locale=es-pruebas").json()["version"]
+    pack = client.get(f"/content/{v}").json()
+    d6 = next(d for d in pack["dimensions"] if d["num"] == 6)
+    assert (d6["code"], d6["kind"], d6["in_orient_rule"]) == ("implicacion", "support", False)
+    assert all(d["in_orient_rule"] for d in pack["dimensions"] if d["num"] != 6)
+    assert {i["key"] for i in pack["test_items"] if i["dimension_num"] == 6} == {"IMP-01", "IMP-02", "IMP-03", "IMP-04"}
+    assert not [p for p in pack["prompts"] if p["key"].startswith("P-CRI")]
+    assert "C-REG-IMP" in {c["key"] for c in pack["coexistence"]}
+
+
 def test_unknown_version(client):
     assert client.get("/content/9.9").status_code == 404
 
@@ -114,10 +126,12 @@ def test_clone_copies_plan_threshold():
             src = await c.fetchval("SELECT id FROM release WHERE status='published' AND locale='es'")
             dst = await c.fetchval("SELECT clone_release($1, '9.8')", src)
             await c.execute("UPDATE scoring_config SET plan_min_ratio = 0.5, orient_min_dims = 3 WHERE release_id = $1", dst)
+            await c.execute("UPDATE dimension SET in_orient_rule = false WHERE release_id = $1 AND num = 6", dst)
             await c.execute("UPDATE release SET status = 'retired' WHERE id = $1", dst)  # solo cabe un borrador
             dst2 = await c.fetchval("SELECT clone_release($1, '9.7')", dst)
             assert await c.fetchval("SELECT plan_min_ratio FROM scoring_config WHERE release_id = $1", dst2) == 0.5
             assert await c.fetchval("SELECT orient_min_dims FROM scoring_config WHERE release_id = $1", dst2) == 3
+            assert await c.fetchval("SELECT in_orient_rule FROM dimension WHERE release_id = $1 AND num = 6", dst2) is False
             await tr.rollback()
         finally:
             await c.close()

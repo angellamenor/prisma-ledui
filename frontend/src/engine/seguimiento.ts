@@ -6,6 +6,7 @@
 //
 // La regla se activa solo si, en los DOS momentos del mismo curso, aparece un patrón intenso
 // (nivel ≥ orient_min_level) en las MISMAS dimensiones de apoyo, y son al menos orient_min_dims.
+// Las dimensiones con in_orient_rule = false (Implicación) no cuentan.
 // No da puntuación ni nombra ninguna condición: solo recomienda comentarlo con orientación.
 import type { ContentPack, DimNum, Level } from './types';
 
@@ -32,7 +33,7 @@ export interface ValorarOrientacion {
 export function valorarConOrientacion(pack: ContentPack, seg: Seguimiento): ValorarOrientacion {
   const minNivel = Number(pack.scoring?.orient_min_level ?? 3);
   const minDims = Number(pack.scoring?.orient_min_dims ?? 2);
-  const apoyo = pack.dimensions.filter(d => d.kind === 'support').map(d => d.num);
+  const apoyo = pack.dimensions.filter(d => d.kind === 'support' && d.in_orient_rule !== false).map(d => d.num);
   const cursos = [...new Set(Object.keys(seg).map(k => k.split('·')[0]))].sort().reverse();
   for (const curso of cursos as string[]) {
     const a = seg[`${curso}·1`], b = seg[`${curso}·2`];
