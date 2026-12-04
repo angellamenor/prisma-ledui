@@ -126,6 +126,11 @@ Es información de contexto: no cuenta en el nivel.
 ## Fichas
 Solo aparecen para los niveles 2 y 3. Cada ficha tiene orientaciones «En el aula» y, opcionalmente, indicaciones para IA que no incluyen datos del alumno.
 
+## Usar una indicación con IA
+1. Pulsa «Copiar» (está junto al título y también al final de «Ver la indicación»).
+2. Pégala en tu asistente de IA con Ctrl+V.
+3. Sustituye lo que va entre corchetes, por ejemplo [Pega aquí tu enunciado], por tu material. Nunca pongas nombres ni datos del alumno.
+
 ## Imprimir
 Con «Imprimir el perfil». La hoja lleva el nombre del alumno con las iniciales de sus apellidos, el grupo, tus datos, el centro y las fechas del test y de la observación. Al guardar como PDF, el nombre de archivo ya viene puesto (por ejemplo, Ana_EU_Grupo_Centro_2026-12-02).`,
 

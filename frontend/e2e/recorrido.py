@@ -112,8 +112,13 @@ with sync_playwright() as p:
     assert niveles == ['3', '3', '1', '1', '1', '1'], niveles
     expect(doc.get_by_text(re.compile('Revisar con orientación · Nivel 3 en Lingüística'))).to_be_visible()
     expect(doc.get_by_text(re.compile('usó «Escuchar»'))).to_be_visible()
-    doc.get_by_role('button', name='Copiar').first.click()
-    expect(doc.get_by_role('button', name='✓ Copiado')).to_be_visible()
+    doc.get_by_role('button', name='Copiar la indicación').first.click()
+    expect(doc.get_by_role('button', name='Indicación copiada')).to_be_visible()
+    expect(doc.get_by_text('Pégala en tu IA (Ctrl+V)').first).to_be_visible()
+    assert '[Pega aquí' in doc.evaluate('navigator.clipboard.readText()'), 'el portapapeles no tiene la indicación'
+    # También se puede copiar desde la indicación desplegada
+    doc.get_by_text('Ver la indicación').first.click()
+    expect(doc.locator('details[open] button', has_text='Copiar')).to_be_visible()
     expect(doc.get_by_text('Apoyo sistemático').first).to_be_visible()
     # Cabecera de impresión y nombre de archivo
     cab = doc.locator('.cab-impresion')

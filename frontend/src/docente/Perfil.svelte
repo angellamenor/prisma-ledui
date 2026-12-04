@@ -6,6 +6,7 @@
   import { track } from '../lib/usage';
   import { activeCoexistence, isProvisional, level4Dims, sheetsFor, type DimNum, type Level, type Profile } from '../engine';
   import Hexagono from './Hexagono.svelte';
+  import CopiarIndicacion from './CopiarIndicacion.svelte';
   import { buildProfile, registrarMomento } from './profiles';
   import { claveMomento, momentoDe, valorarConOrientacion, type Seguimiento } from '../engine';
 
@@ -18,7 +19,6 @@
   let adj = $state<Adjustments>({ adjusted: {}, reviewed: [] });
   let pack = $state<FullPack | null>(null);
   let groupTimes = $state<number[]>([]);
-  let copied = $state('');
   let teacher = $state<Teacher | null>(null);
   db.teacher().then(t => (teacher = t ?? null));
 
@@ -74,9 +74,7 @@
     void track(l > before ? 'level_adjusted_up' : 'level_adjusted_down', { stage: group?.stage, version: pack.version, ref: `dim:${d}` });
   }
   async function reviewed(d: DimNum) { if (!adj.reviewed.includes(d)) adj.reviewed.push(d); await persist(); }
-  async function copy(key: string, text: string) {
-    await navigator.clipboard?.writeText(text).catch(() => {});
-    copied = key;
+  function copiada(key: string) {
     void track('prompt_copied', { stage: group?.stage, version: pack!.version, ref: key });
   }
 
@@ -199,8 +197,9 @@
                 {#if pr}
                   <div class="prompt">
                     <div class="botonera"><span style="flex:1;font-weight:500">{pr.title}</span>
-                      <button type="button" class="btn peq" class:primario={copied !== k} class:secundario={copied === k} onclick={() => copy(k, pr.text)}>{copied === k ? '✓ Copiado' : 'Copiar'}</button></div>
-                    <details class="ver-ia"><summary>Ver la indicación</summary><span class="mono texto-ia">{pr.text}</span></details>
+                      <CopiarIndicacion texto={pr.text} alCopiar={() => copiada(k)} /></div>
+                    <details class="ver-ia"><summary>Ver la indicación</summary><span class="mono texto-ia">{pr.text}</span>
+                      <div style="margin-top:8px"><CopiarIndicacion texto={pr.text} alCopiar={() => copiada(k)} /></div></details>
                   </div>
                 {/if}
               {/each}
