@@ -6,17 +6,18 @@
 
   // La idea de Prisma LEdui en tres alumnos (como en la presentación): dos con TEA y necesidades distintas, y uno sin informe
   const ALUMNOS = [
-    { num: 3, nombre: 'Pedro', tiene: 'Con diagnóstico TEA', le_pasa: 'Entiende cada palabra al pie de la letra.', ayuda: 'Apoyo en el lenguaje' },
-    { num: 6, nombre: 'Prado', tiene: 'Con diagnóstico TEA', le_pasa: 'El ruido del aula la desborda.', ayuda: 'Apoyo emocional y sensorial' },
-    { num: 9, nombre: 'José', tiene: 'Sin informe', le_pasa: 'No sabe por dónde empezar la tarea.', ayuda: 'Estructura de la tarea' },
+    { num: 3, nombre: 'Pedro', tiene: 'Con diagnóstico TEA', le_pasa: 'Las palabras cobran sentido cuando las hacemos fáciles de comprender.', ayuda: 'Lenguaje' },
+    { num: 6, nombre: 'Prado', tiene: 'Con diagnóstico TEA', le_pasa: 'A veces, sentirse seguro es el primer paso para poder aprender.', ayuda: 'Bienestar' },
+    { num: 9, nombre: 'José', tiene: 'Sin informe', le_pasa: 'Saber qué viene después puede cambiar por completo su experiencia.', ayuda: 'Organización' },
   ];
 </script>
 
 <div class="instalar">
   <header class="hero">
     <div class="logo"><Prisma size={48} title="" /><span>Prisma <b>LEdui</b></span></div>
-    <h1>Descubre en qué necesita más y menos apoyo<br>cada alumno con TEA</h1>
-    <p class="sub">Une lo que cuenta tu alumnado con lo que tú observas en el aula, y recibe indicaciones concretas para tus clases.</p>
+    <h1>Cada alumno es un mundo.<br>Ayúdale a encontrar su camino.</h1>
+    <p class="sub">Descubre qué apoyos pueden marcar la diferencia en el día a día de tu alumnado con TEA.</p>
+    <p class="complemento">No hay dos formas iguales de aprender. Y tampoco debería haber una única forma de enseñar.</p>
 
     <p class="ante">Tres alumnos, tres formas de ayudar</p>
     <ul class="tres">
@@ -30,15 +31,23 @@
         </li>
       {/each}
     </ul>
-    <p class="lema">Un diagnóstico no dice qué necesita un alumno en el aula.<br>Y no tenerlo no significa que no necesite nada.</p>
+    <p class="lema">No necesitan lo mismo. Merecen que descubramos qué necesita cada uno.</p>
   </header>
 
   <section class="cuerpo">
+    <blockquote class="mensaje">
+      <p class="grande-m">Un diagnóstico no nos cuenta toda su historia.</p>
+      <p>No nos dice qué le preocupa, qué le ilusiona, qué le cuesta o qué le ayuda a aprender.</p>
+      <p class="fuerte-m">Para descubrirlo, primero tenemos que mirar, escuchar y comprender.</p>
+    </blockquote>
+
     <div class="ideas">
-      <div><b>Todas las voces cuentan</b><span>La del alumnado y la tuya. Agiliza la observación que ya haces: no sustituye tu criterio, lo ordena.</span></div>
-      <div><b>Con IA y sin IA</b><span>Pautas listas para aplicar en clase e indicaciones para adaptar tus materiales con IA.</span></div>
-      <div><b>Útil para toda la clase</b><span>Lo imprescindible para un alumno con TEA beneficia a todo el grupo: es el DUA en la práctica.</span></div>
+      <div><b>Tu mirada importa</b><span>La del alumnado y la tuya. Tu observación no se sustituye por criterios automáticos: nos ayuda a comprender mejor.</span></div>
+      <div><b>La tecnología al servicio de las personas</b><span>Pautas listas para aplicar en clase e indicaciones para adaptar tus materiales con IA.</span></div>
+      <div><b>Cuando uno aprende mejor, todos aprendemos mejor</b><span>Lo que facilita el aprendizaje de un alumno puede beneficiar a toda la clase. Eso es el DUA en la práctica.</span></div>
     </div>
+
+    <p class="filosofia">No se trata de cambiar al alumno. Se trata de cambiar nuestra forma de acompañarlo.</p>
 
     <div class="instalacion">
       <h2>Instálala en tu equipo y empieza</h2>
@@ -90,8 +99,14 @@
   .tres strong { font-size: 18px; }
   .tiene { font-size: 12px; color: #A9B6DA; margin-top: -4px; }
   .ante { margin: 8px 0 0; font-size: 13px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: #A9B6DA; }
-  .pasa { font-size: 14px; color: #DDE3F3; min-height: 40px; }
+  .pasa { font-size: 14px; color: #DDE3F3; min-height: 60px; line-height: 1.45; }
   .ayuda { margin-top: 4px; font-size: 13px; font-weight: 500; color: var(--marino); background: var(--lima); border-radius: 999px; padding: 4px 12px; }
+  .complemento { margin: -4px 0 0; color: #DDE3F3; font-size: 16px; font-style: italic; max-width: 640px; }
+  .mensaje { margin: 0; background: #FFF; border-radius: 20px; padding: 30px 34px; border-left: 8px solid var(--magenta); box-shadow: 0 10px 30px rgba(28,42,80,.08); display: flex; flex-direction: column; gap: 10px; }
+  .mensaje p { margin: 0; font-size: 18px; line-height: 1.55; color: var(--gris); }
+  .mensaje .grande-m { font-size: clamp(24px, 3vw, 32px); font-weight: 500; line-height: 1.25; color: var(--marino); }
+  .mensaje .fuerte-m { font-weight: 500; color: var(--marino); }
+  .filosofia { margin: 0; text-align: center; font-size: 19px; font-weight: 500; color: var(--marino); }
   .lema { margin: 6px 0 0; font-size: 18px; line-height: 1.5; font-weight: 500; color: #FFF; letter-spacing: .01em; }
 
   .cuerpo { flex: 1; width: 100%; max-width: 940px; margin: 0 auto; padding: 32px 24px 48px; display: flex; flex-direction: column; gap: 28px; }
@@ -106,5 +121,5 @@
   ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; line-height: 1.5; }
   .grande { min-height: 56px; font-size: 18px; padding: 0 34px; }
   .pasos { background: #F6F7FB; border: 1px solid var(--linea); border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; width: 100%; }
-  @media (max-width: 640px) { .tres { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { .tres { grid-template-columns: 1fr; } .pasa { min-height: 0; } .mensaje { padding: 22px 20px; } .hero { padding: 28px 18px 34px; } }
 </style>
