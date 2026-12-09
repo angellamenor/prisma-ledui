@@ -6,6 +6,8 @@
   import { track } from '../lib/usage';
   import { activeCoexistence, isProvisional, level4Dims, sheetsFor, type DimNum, type Level, type Profile } from '../engine';
   import Hexagono from './Hexagono.svelte';
+  import AvatarAlumno from './AvatarAlumno.svelte';
+  import { colorDim } from './colores';
   import CopiarIndicacion from './CopiarIndicacion.svelte';
   import { buildProfile, registrarMomento } from './profiles';
   import { claveMomento, momentoDe, valorarConOrientacion, type Seguimiento } from '../engine';
@@ -105,7 +107,7 @@
       <a href={`#/grupo/${id}`}>← {group.name}</a>
       <button type="button" class="btn secundario peq" onclick={() => print()}>Imprimir el perfil</button>
     </div>
-    <div class="botonera"><h1><span class="no-print">{student.nombre}</span><span class="solo-print">Perfil de {nombreCorto(student.nombre)}</span></h1>
+    <div class="botonera"><span class="retrato no-print"><AvatarAlumno num={student.num} estado="curso" retrato /></span><h1><span class="no-print">{student.nombre}</span><span class="solo-print">Perfil de {nombreCorto(student.nombre)}</span></h1>
       {#each profile.review as r (r.reason + r.dim)}<span class="chip revisar">Revisar con orientación · {reasonText[r.reason]} en {dimName(pack, r.dim)}</span>{/each}
     </div>
     <span class="muted">{result ? 'prueba recibida' : 'sin prueba del alumno: cuenta solo tu observación'} · {obs ? 'observación hecha' : 'observación pendiente'} · contenido {pack.version}</span>
@@ -181,7 +183,7 @@
   {#if sheets.length}
     <h2>Fichas de actuación</h2>
     {#each sheets as s (s.dim)}
-      <section class="panel">
+      <section class="panel ficha" style:--c={colorDim(s.dim)}>
         <div class="botonera"><h3>{dimName(pack, s.dim)}</h3><span class="nivel n{s.level}">{s.level}</span>
           <span class="muted">{s.level === 2 ? 'Cuándo intervenir: en momentos concretos' : 'Apoyo sistemático: en todas las sesiones'}</span></div>
         {#if s.sheet}
@@ -241,7 +243,9 @@
 <style>
   .seguimiento { display: flex; gap: 6px 14px; flex-wrap: wrap; font-size: 13px; }
   .dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; align-items: start; }
-  .tarjeta { border: 1px solid var(--linea); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .retrato { width: 60px; height: 64px; flex-shrink: 0; }
+  .ficha { border-left: 8px solid var(--c); }
+  .tarjeta { border: 1px solid var(--linea); border-top: 6px solid var(--marino); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .fichas { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
   .bloque { background: #FFF; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
   .bloque ol, .bloque ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }

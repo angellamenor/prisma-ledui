@@ -38,13 +38,13 @@
 </script>
 
 {#if !live.session}
-  <div class="aviso">No hay ninguna prueba en curso. Realízala desde la página de un grupo.</div>
+  <div class="aviso">No hay ningún test en curso. Ábrelo desde la página de un grupo con "Realizar la prueba al grupo".</div>
   <div><a class="btn primario" href="#/">Mis grupos</a></div>
 {:else}
   <div class="cabecera">
     <div>
       <span class="muted">{group?.name ?? ''} · {pack.stages.find(s => s.code === live.session!.stage)?.name ?? live.session.stage}</span>
-      <h1>Prueba en directo</h1>
+      <h1>Test</h1>
     </div>
     {#if live.online}
       <span class="abierta" role="status"><i aria-hidden="true"></i>Sesión abierta</span>
@@ -62,11 +62,11 @@
   <section class="codigo">
     <ol class="tres-pasos">
       <li style:--c="var(--magenta)"><span class="n">1</span><span class="que">Escanea el QR</span>
-        <div class="qr" aria-label="Código QR para abrir la prueba" role="img">{@html qr}</div></li>
+        <div class="qr" aria-label="Código QR para abrir el test" role="img">{@html qr}</div></li>
       <li style:--c="var(--cian)"><span class="n">2</span><span class="que">Escribe el código</span>
         <span class="mono grande">{showCode(live.session.room)}</span></li>
       <li style:--c="var(--lima)"><span class="n">3</span><span class="que">Escribe tu número de lista</span>
-        <span class="lista" aria-hidden="true">7</span></li>
+        <span class="lista" aria-hidden="true">?</span></li>
     </ol>
     <button type="button" class="btn proyectar" onclick={() => (projecting = true)}>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/></svg>
@@ -100,19 +100,19 @@
   </section>
 
   <div class="botonera" style="border-top:1px solid var(--linea);padding-top:20px;justify-content:space-between">
-    <span class="muted">Mantén esta pantalla abierta mientras el grupo hace la prueba.</span>
+    <span class="muted">Mantén esta pantalla abierta mientras el grupo hace el test.</span>
     <button type="button" class="btn fuerte" onclick={finish}>Cerrar la sesión</button>
   </div>
 
   {#if projecting}
-    <div class="proyeccion" role="dialog" aria-modal="true" aria-label="Pasos para entrar en la prueba">
+    <div class="proyeccion" role="dialog" aria-modal="true" aria-label="Pasos para entrar en el test">
       <ol class="tres-pasos grande-p">
         <li style:--c="var(--magenta)"><span class="n">1</span><span class="que">Escanea el QR</span>
           <div class="qr grande-qr">{@html qr}</div></li>
         <li style:--c="var(--cian)"><span class="n">2</span><span class="que">Escribe el código</span>
           <span class="mono grande">{showCode(live.session.room)}</span></li>
         <li style:--c="var(--lima)"><span class="n">3</span><span class="que">Escribe tu número de lista</span>
-          <span class="lista" aria-hidden="true">7</span></li>
+          <span class="lista" aria-hidden="true">?</span></li>
       </ol>
       <button type="button" class="btn secundario" onclick={() => (projecting = false)}>Cerrar</button>
     </div>
@@ -140,7 +140,8 @@
   .tres-pasos .que { font-size: 15px; font-weight: 500; color: #FFF; }
   .qr { background: #FFF; padding: 7px; border-radius: 10px; width: 124px; height: 124px; flex-shrink: 0; }
   .qr :global(svg) { width: 100%; height: 100%; display: block; }
-  .grande { font-size: clamp(28px, 3.4vw, 42px); letter-spacing: .06em; line-height: 1.1; white-space: nowrap; margin: auto 0; }
+  .grande { font-size: clamp(34px, 4.2vw, 56px); font-weight: 700; letter-spacing: .04em; line-height: 1.1; white-space: nowrap; margin: auto 0;
+    color: var(--marino); background: #FFF; border-radius: 12px; padding: 10px 16px; }
   .lista { margin: auto 0; width: 72px; height: 72px; border-radius: 14px; border: 3px dashed rgba(255,255,255,.5); font-size: 36px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; color: #FFF; }
   .proyectar { background: #FFF; color: var(--marino); min-height: 48px; }
 
@@ -153,8 +154,8 @@
   .num { position: absolute; top: -6px; left: -10px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: #FFF; border: 1px solid var(--linea); font-size: 12px; display: inline-flex; align-items: center; justify-content: center; color: var(--gris-2); }
   .nombre { font-size: 14px; font-weight: 500; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .estado { font-size: 12px; color: var(--gris-2); }
-  .avatar.curso { border-color: #B9C8E6; }
-  .avatar.curso .estado { color: var(--marino); font-weight: 500; }
+  .avatar.curso { background: #FFF8DC; border-color: #F2D56B; }
+  .avatar.curso .estado { color: #7A5B00; font-weight: 500; }
   .avatar.fin { background: var(--hoja-fondo); border-color: #9BD3AE; }
   .avatar.fin .estado { color: var(--hoja-osc); font-weight: 500; }
 
@@ -162,7 +163,7 @@
   .proyeccion .tres-pasos { flex: 0 1 auto; width: min(1200px, 100%); }
   .grande-p .que { font-size: clamp(20px, 2.4vw, 32px); }
   .grande-p .n { width: 56px; height: 56px; font-size: 28px; }
-  .grande-p .grande { font-size: clamp(36px, 5vw, 72px); }
+  .grande-p .grande { font-size: clamp(48px, 6.5vw, 104px); padding: 16px 28px; }
   .grande-p .lista { width: 110px; height: 110px; font-size: 64px; }
   .grande-qr { width: min(38vh, 26vw); height: min(38vh, 26vw); padding: 12px; }
   @media (max-width: 720px) { .tres-pasos { grid-template-columns: 1fr; } }

@@ -38,7 +38,7 @@
   <h1>Crear un grupo</h1>
 </div>
 
-<div class="aviso">Escribe los nombres de tu alumnado con el formato "Apellidos, Nombre", uno por línea, o cópialos de algún listado (por ejemplo, el Excel de Delphos). Si pegas filas completas, solo se lee la columna de los nombres: el resto se descarta al momento. Los nombres se quedan en este equipo y nunca se envían al servidor.</div>
+<div class="aviso">Escribe tu alumnado <strong>uno por línea</strong> con el formato <strong class="mono">Apellidos, Nombre</strong> (por ejemplo: <span class="mono">García López, Ana</span>). Los nombres se quedan en este equipo.</div>
 
 <section class="panel">
   <h2>Datos del grupo</h2>

@@ -74,6 +74,18 @@ export function alumnadoConPrueba(pack: FullPack, group: Group): Student[] {
   return pack.stages.find(s => s.code === group.stage)?.student_test === 'none' ? [] : group.students;
 }
 
+/** Estado de un grupo: terminado cuando todo el alumnado tiene su prueba (si la etapa la tiene) y la observación del tutor. */
+export async function estadoGrupo(pack: FullPack, group: Group): Promise<{ terminado: boolean; hechos: number; total: number }> {
+  const conPrueba = alumnadoConPrueba(pack, group).length > 0;
+  let hechos = 0;
+  for (const s of group.students) {
+    const ok = !!(await db.observation(group.id, s.num)) && (!conPrueba || !!(await db.result(group.id, s.num)));
+    if (ok) hechos++;
+  }
+  const total = group.students.length;
+  return { terminado: total > 0 && hechos === total, hechos, total };
+}
+
 /** ¿Hay datos de bastante alumnado para que el plan para toda la clase represente al grupo? */
 export interface PlanGate { withData: number; total: number; needed: number; ratio: number; open: boolean }
 export function planGate(pack: FullPack, total: number, withData: number): PlanGate {

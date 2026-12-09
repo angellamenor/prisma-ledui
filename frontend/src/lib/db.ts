@@ -97,6 +97,10 @@ export const db = {
     for (const k of await keys()) if (typeof k === 'string' && (k.includes(`:${id}:`) || k === `plan:${id}` || k === `hist:${id}`)) await del(k);
   },
 
+  /** Borra todo lo guardado de un alumno que sale del grupo (prueba, observación, ajustes y seguimiento). */
+  borrarDatosAlumno: async (g: string, n: number) => {
+    for (const k of ['res', 'obs', 'adj', 'seg']) await del(`${k}:${g}:${n}`);
+  },
   result: (g: string, n: number) => get<TestResult>(`res:${g}:${n}`),
   saveResult: (g: string, r: TestResult) => set(`res:${g}:${r.num}`, r),
   observation: (g: string, n: number) => get<Observation>(`obs:${g}:${n}`),

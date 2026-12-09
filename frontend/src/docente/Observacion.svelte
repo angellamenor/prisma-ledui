@@ -4,6 +4,8 @@
   import { go } from '../lib/router.svelte';
   import { track } from '../lib/usage';
   import { registrarMomentoAlumno } from './profiles';
+  import AvatarAlumno from './AvatarAlumno.svelte';
+  import { colorDim } from './colores';
   import type { DimNum, TeacherAnswers } from '../engine';
 
   let { id, num, pack }: { id: string; num: number; pack: FullPack } = $props();
@@ -45,13 +47,16 @@
 {#if group && student}
   <div>
     <a href={`#/grupo/${id}`}>← {group.name}</a>
-    <h1>Observación · {student.nombre}</h1>
-    <span class="muted">{marcadas === 0 ? 'Todas en "Nunca"' : `${marcadas} de ${items.length} conductas observadas`}</span>
+    <div class="titular">
+      <span class="retrato"><AvatarAlumno num={student.num} estado="curso" retrato /></span>
+      <div><h1>Observación · {student.nombre}</h1>
+    <span class="muted">{marcadas === 0 ? 'Todas en "Nunca"' : `${marcadas} de ${items.length} conductas observadas`}</span></div>
+    </div>
   </div>
   <div class="aviso">Piensa en las últimas semanas de clase. Todas empiezan en "Nunca": cambia solo las conductas que hayas observado.</div>
 
   {#each byDim as grp (grp.d)}
-    <section class="panel">
+    <section class="panel dim" style:--c={colorDim(grp.d)}>
       <h2>{dimName(pack, grp.d)}</h2>
       {#each grp.items as it (it.key)}
         <fieldset class="item">
@@ -77,6 +82,11 @@
 {/if}
 
 <style>
+  .titular { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
+  .retrato { width: 64px; height: 68px; flex-shrink: 0; }
+  .dim { border-top: 6px solid var(--c); }
+  .dim h2 { display: flex; align-items: center; gap: 10px; }
+  .dim h2::before { content: ''; width: 14px; height: 14px; border-radius: 4px; background: var(--c); }
   .item { border: 0; margin: 0; padding: 12px 0; border-top: 1px solid #E0E1E8; display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; }
   .item legend { float: left; flex: 1 1 320px; font-size: 15px; padding: 0; margin: 0; }
   .frec { display: flex; flex-wrap: wrap; gap: 8px; }

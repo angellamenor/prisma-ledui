@@ -3,12 +3,12 @@
 // Formato: párrafos separados por una línea en blanco; líneas que empiezan por "- " = lista;
 // una línea que empieza por "## " = subtítulo.
 
-export type HelpKey = 'grupos' | 'grupo_nuevo' | 'grupo' | 'sesion' | 'observacion' | 'perfil' | 'plan' | 'centro' | 'mi_perfil';
+export type HelpKey = 'grupos' | 'grupo_nuevo' | 'grupo' | 'sesion' | 'observacion' | 'perfil' | 'plan' | 'centro' | 'mi_perfil' | 'grupo_alumnos';
 
 export const HELP_TITLES: Record<HelpKey, string> = {
   centro: 'Qué es Prisma LEdui', grupos: 'Mis grupos', grupo_nuevo: 'Crear un grupo', grupo: 'El grupo',
-  sesion: 'Prueba en directo', observacion: 'Observación del tutor', perfil: 'Perfil del alumno', plan: 'Plan para toda la clase',
-  mi_perfil: 'Mi perfil',
+  sesion: 'Test', observacion: 'Observación del tutor', perfil: 'Perfil del alumno', plan: 'Plan para toda la clase',
+  mi_perfil: 'Mi perfil', grupo_alumnos: 'Editar el grupo',
 };
 
 export const HELP_DEFAULT: Record<HelpKey, string> = {
@@ -16,7 +16,7 @@ export const HELP_DEFAULT: Record<HelpKey, string> = {
 
 ## Funciona en tres pasos
 1. Crea el grupo con la lista de clase.
-2. Pasa la prueba: el alumnado responde y tú completas tu observación.
+2. Pasa la prueba: es el momento del alumnado. Cada uno cuenta cómo se siente en clase y qué le ayuda, también lo que quizá no siempre se atreve a decir en voz alta. Tú completas tu observación, y así las dos miradas cuentan.
 3. Lee las adaptaciones: perfil de cada alumno y plan para toda la clase.
 
 ## Tus datos no salen de este equipo
@@ -26,24 +26,32 @@ Todo se ejecuta en tu navegador y se guarda solo aquí: nombres, respuestas, per
 - La prueba: las respuestas viajan cifradas del dispositivo del alumno al tuyo y el servidor no guarda nada.
 - Las estadísticas de uso: solo cuántas veces se usa, con el código de centro.`,
 
-  mi_perfil: `## Mis datos
+  mi_perfil: `Se abre pulsando tu nombre en la barra superior.
+
+## Mis datos
 Aparecen en lo que imprimas. Se guardan solo en este equipo.
 
 ## Llevar mi perfil a otro equipo
-"Descargar mi perfil" crea un archivo con tus datos, tus grupos y todo lo trabajado con ellos. En el otro equipo, entra en Mi perfil y pulsa "Cargar una copia". Guarda el archivo en un lugar seguro: contiene los nombres del alumnado.
+"Descargar mi perfil" crea un archivo con tus datos, tus grupos y todo lo trabajado con ellos. En el otro equipo, pulsa tu nombre en la barra superior y luego "Cargar una copia". Guarda el archivo en un lugar seguro: contiene los nombres del alumnado.
 
 ## Borrar todos los datos
 Deja la aplicación como recién instalada. No se puede deshacer.`,
 
   grupos: `Aquí están tus grupos. Entra en uno para pasar la prueba o ver los perfiles y el plan de aula.
 
-- Los grupos se guardan solo en este equipo.
-- Para llevarlos a otro ordenador, usa "Descargar mi perfil" en Mi perfil (pulsa tu nombre, arriba).`,
+- En verde, los grupos terminados: todo el alumnado ha hecho su prueba y tú tu observación.
+- "Editar" sirve para añadir alumnos que llegan, quitar a quien se va o corregir un nombre.
+- Los grupos se guardan solo en este equipo. Para llevarlos a otro ordenador, pulsa tu nombre en la barra superior y usa "Descargar mi perfil".`,
 
-  grupo_nuevo: `## La lista de alumnos
-Escribe un alumno por línea con el formato "Apellidos, Nombre", o pega filas del listado de clase (por ejemplo, el Excel de Delphos).
+  grupo_alumnos: `- Corrige un nombre escribiendo encima.
+- "Quitar" da de baja a un alumno y borra todo lo suyo al guardar.
+- Los alumnos nuevos se añaden al final, con el siguiente número de lista. Usa el formato "Apellidos, Nombre".
+- Los demás conservan su número, así que no hay que repetir la prueba.`,
 
-- Si pegas filas completas, solo se lee la columna de los nombres. El resto se descarta al momento y no se guarda.
+  grupo_nuevo: `## Respeta el formato
+Un alumno por línea, con el formato "Apellidos, Nombre": primero los apellidos, luego una coma y después el nombre. Por ejemplo: García López, Ana.
+
+- Puedes copiar la columna de nombres del listado de clase (por ejemplo, de Delphos): ya viene con ese formato.
 - Las líneas sin coma se marcan para que compruebes qué es nombre y qué apellidos.
 - Los repetidos se ignoran.
 
@@ -61,14 +69,14 @@ Responden el alumno y tú. Si un alumno no hace su parte, cuenta solo tu observa
 5. Consulta el perfil de cada alumno y, cuando haya datos de bastante alumnado, el plan para toda la clase.
 
 ## Estado de cada alumno
-- Prueba: "Recibida" cuando sus respuestas han llegado a este equipo.
-- Observación: tu cuestionario sobre el alumno.
-- Perfil: disponible en cuanto hay prueba u observación.
+- En rojo, lo que queda por hacer: prueba pendiente u observación por completar.
+- En verde, lo terminado: prueba recibida y observación hecha.
+- El perfil se puede ver en cuanto hay prueba u observación.
 
 ## Plan para toda la clase
 Se activa cuando hay perfil del 60 % del grupo. Con menos, describiría a unos pocos alumnos y no al grupo.
 
-## Borrar el grupo
+## Editar o borrar el grupo
 Desde Mis grupos.`,
 
   sesion: `Mientras esta pantalla esté abierta, las respuestas del alumnado llegan directamente a este equipo.
@@ -80,7 +88,7 @@ Desde Mis grupos.`,
 
 ## Lo que ves
 - Cada alumno aparece con su nombre y las iniciales de sus apellidos, para que puedas proyectar la pantalla. Los nombres completos solo están en tu equipo.
-- Dormido: sin empezar. Con una barra que se va llenando: respondiendo. Contento y con un corazón: terminado.
+- Gris y dormido: sin empezar. Amarillo, con una barra que se va llenando: respondiendo. Verde y con un corazón: terminado.
 
 ## Seguridad
 No hay ningún servidor que guarde datos: la información va directamente del dispositivo del alumno a tu equipo, cifrada, de modo que solo tu equipo puede abrirla. El servidor solo la reenvía en el momento.

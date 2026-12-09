@@ -13,6 +13,8 @@
   import Grupos from './Grupos.svelte';
   import GrupoNuevo from './GrupoNuevo.svelte';
   import GrupoDetalle from './GrupoDetalle.svelte';
+  import GrupoAlumnos from './GrupoAlumnos.svelte';
+  import Presentacion from './Presentacion.svelte';
   import Sesion from './Sesion.svelte';
   import Observacion from './Observacion.svelte';
   import Perfil from './Perfil.svelte';
@@ -40,25 +42,27 @@
 
   // Primer uso (o instalación anterior sin datos del docente): se piden antes de nada
   const setup = $derived(center === null || teacher === null);
+  // Tras el primer "Empezar", una presentación animada explica los tres pasos
+  let intro = $state(false);
   function saved(c: string, t: Teacher) {
     const first = setup;
     center = c; teacher = t;
-    if (!first) go('/');
+    if (first) intro = true; else go('/');
   }
   function toggleHelp() { setHelp(!ui.help); }
 
   const p = $derived.by(() => {
     route.path;
     return {
-      nuevo: match('/grupo/nuevo'), grupo: match('/grupo/:id'), sesion: match('/sesion'),
+      nuevo: match('/grupo/nuevo'), grupo: match('/grupo/:id'), alumnos: match('/grupo/:id/alumnos'), sesion: match('/sesion'),
       obs: match('/observacion/:id/:num'), perfil: match('/perfil/:id/:num'), plan: match('/plan/:id'),
       ajustes: match('/mi-perfil') ?? match('/ajustes'),
     };
   });
   // Paso en el que está el docente (barra superior) y grupo con el que trabaja
-  const paso = $derived<Paso | null>(p.ajustes ? null : p.perfil || p.plan ? 3 : p.grupo && !p.nuevo || p.sesion || p.obs ? 2 : 1);
-  const grupoActual = $derived(p.nuevo ? null : (p.grupo ?? p.obs ?? p.perfil ?? p.plan)?.id ?? (p.sesion ? live.session?.groupId : null) ?? null);
-  const helpKey = $derived<HelpKey>(setup ? 'centro' : p.ajustes ? 'mi_perfil' : p.nuevo ? 'grupo_nuevo' : p.grupo ? 'grupo' : p.sesion ? 'sesion'
+  const paso = $derived<Paso | null>(p.ajustes ? null : p.alumnos ? 1 : p.perfil || p.plan ? 3 : p.grupo && !p.nuevo || p.sesion || p.obs ? 2 : 1);
+  const grupoActual = $derived(p.nuevo ? null : (p.grupo ?? p.alumnos ?? p.obs ?? p.perfil ?? p.plan)?.id ?? (p.sesion ? live.session?.groupId : null) ?? null);
+  const helpKey = $derived<HelpKey>(setup ? 'centro' : p.ajustes ? 'mi_perfil' : p.nuevo ? 'grupo_nuevo' : p.alumnos ? 'grupo_alumnos' : p.grupo ? 'grupo' : p.sesion ? 'sesion'
     : p.obs ? 'observacion' : p.perfil ? 'perfil' : p.plan ? 'plan' : 'grupos');
 </script>
 
@@ -70,7 +74,7 @@
       <header class="app-header">
         <a class="marca" href="#/" style="display:flex;align-items:center;gap:10px"><Prisma size={34} title="" />Prisma <span>LEdui</span></a>
         <span style="margin-left:auto"></span>
-        {#if live.session}<a class="en-directo" href="#/sesion"><i aria-hidden="true"></i>Prueba en directo</a>{/if}
+        {#if live.session}<a class="en-directo" href="#/sesion"><i aria-hidden="true"></i>Test en curso</a>{/if}
         {#if center && teacher}
           <a class="quien" href="#/mi-perfil" title="Mi perfil: mis datos, copia y borrado">
             <span class="ini" aria-hidden="true">{teacher.nombre.trim().charAt(0).toLocaleUpperCase('es')}</span>
@@ -98,6 +102,7 @@
         {:else}
           {#key route.path}
             {#if p.nuevo}<GrupoNuevo {pack} />
+            {:else if p.alumnos}<GrupoAlumnos id={p.alumnos.id!} />
             {:else if p.plan}<Plan id={p.plan.id!} {pack} />
             {:else if p.grupo}<GrupoDetalle id={p.grupo.id!} {pack} />
             {:else if p.sesion}<Sesion {pack} />
@@ -109,6 +114,7 @@
       </main>
       <Creditos />
     </div>
+    {#if intro}<Presentacion onclose={() => { intro = false; go('/'); }} />{/if}
     {#if ui.help}<Ayuda key={helpKey} {pack} onclose={toggleHelp} />{/if}
   </div>
 {/if}

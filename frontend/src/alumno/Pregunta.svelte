@@ -2,6 +2,7 @@
   // Una pregunta del test: una por pantalla, estructura siempre igual, audio, pausa y "No lo sé".
   // Registra la conducta de respuesta (D14) sin mostrar nunca un cronómetro.
   import { onDestroy } from 'svelte';
+  import AvatarAlumno from '../docente/AvatarAlumno.svelte';
   import type { UITestItem } from '../lib/content';
   import type { ItemTelemetry } from '../lib/db';
 
@@ -55,7 +56,7 @@
 </script>
 
 <header class="cab">
-  <span class="num"><strong>Nº {num}</strong></span>
+  <span class="num"><span class="yo" aria-hidden="true"><AvatarAlumno {num} estado="curso" retrato /></span><strong>Nº {num}</strong></span>
   <div class="puntos" role="img" aria-label={`Pregunta ${index + 1} de ${total}`}>
     {#each Array(total) as _, i (i)}<span class:hecho={i < index} class:actual={i === index}></span>{/each}
     <span class="cuenta">{index + 1} de {total}</span>
@@ -106,11 +107,12 @@
 {/if}
 
 <style>
-  .cab { min-height: 72px; background: #FFF; border-bottom: 1px solid var(--linea); display: flex; align-items: center; gap: 16px; padding: 8px 20px; flex-wrap: wrap; }
-  .num { font-size: 20px; }
+  .cab { position: relative; min-height: 72px; background: #FFF; border-bottom: 6px solid transparent; border-image: linear-gradient(90deg, var(--magenta) 0 20%, var(--lima) 20% 40%, var(--cian) 40% 60%, var(--naranja) 60% 80%, var(--azul-jccm) 80%) 1; display: flex; align-items: center; gap: 16px; padding: 8px 20px; flex-wrap: wrap; }
+  .num { font-size: 20px; display: inline-flex; align-items: center; gap: 8px; }
+  .yo { width: 46px; height: 48px; display: inline-block; }
   .puntos { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
   .puntos span:not(.cuenta) { width: 9px; height: 9px; border-radius: 50%; background: #D5D9E8; }
-  .puntos .hecho { background: var(--hoja) !important; }
+  .puntos .hecho { background: var(--lima) !important; }
   .puntos .actual { background: var(--azul) !important; outline: 3px solid #C9D1FA; }
   .cuenta { font-size: 16px; color: var(--gris); margin-left: 8px; }
   .acciones { margin-left: auto; display: flex; gap: 10px; }

@@ -110,7 +110,7 @@
           <li><label class="grande"><span class="titulo"><span class="n">2</span>Escribe el código de la pizarra</span>
             <input class="mono" autocomplete="off" autocapitalize="characters" maxlength="11" value={codeInput} oninput={onCode} placeholder="ABCD · 2345"></label></li>
           <li><label class="grande"><span class="titulo"><span class="n">3</span>Escribe tu número de lista</span>
-            <input inputmode="numeric" maxlength="2" bind:value={numInput} placeholder="7"></label></li>
+            <input inputmode="numeric" maxlength="2" bind:value={numInput} placeholder="?"></label></li>
         </ol>
         <button type="button" class="btn fuerte" disabled={!canStart} onclick={start}>Empezar</button>
 

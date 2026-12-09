@@ -2,19 +2,25 @@
   import { db, type Group } from '../lib/db';
   import type { FullPack } from '../lib/content';
   import { live, closeSession } from './session.svelte';
-  import { PASOS } from './PasosApp.svelte';
+  import { estadoGrupo } from './profiles';
   let { pack }: { pack: FullPack } = $props();
   let groups = $state<Group[]>([]);
-  db.groups().then(g => (groups = g));
+  let estado = $state<Record<string, { terminado: boolean; hechos: number; total: number }>>({});
+  async function load() {
+    groups = await db.groups();
+    const e: typeof estado = {};
+    for (const g of groups) e[g.id] = await estadoGrupo(pack, g);
+    estado = e;
+  }
+  load();
   const etapa = (s: string) => pack.stages.find(x => x.code === s)?.name ?? s;
 
   async function remove(g: Group) {
     if (!confirm(`Se borrarán el grupo "${g.name}" y todos sus resultados de este equipo. No se puede deshacer. ¿Continuar?`)) return;
     if (live.session?.groupId === g.id) await closeSession();
     await db.deleteGroup(g.id);
-    groups = await db.groups();
+    await load();
   }
-
 </script>
 
 <div class="botonera" style="justify-content:space-between">
@@ -23,38 +29,29 @@
 </div>
 
 {#if groups.length === 0}
-  <section class="inicio">
-    <h2>Así funciona Prisma LEdui</h2>
-    <ol class="tres">
-      {#each PASOS as p (p.n)}
-        <li style:--c={p.color}>
-          <span class="n">{p.n}</span>
-          <svg viewBox="0 0 64 64" aria-hidden="true" class="ico">
-            {#if p.n === 1}<rect x="10" y="8" width="44" height="50" rx="8" /><path d="M22 24h20M22 34h20M22 44h12" />
-            {:else if p.n === 2}<rect x="14" y="6" width="36" height="52" rx="7" /><path d="M26 50h12" /><path d="M24 26l6 6 11-12" />
-            {:else}<path d="M32 6 54.5 19v26L32 58 9.5 45V19Z" /><path d="M32 6v52M9.5 19l45 26M54.5 19l-45 26" opacity=".4" />{/if}
-          </svg>
-          <strong>{p.titulo}</strong>
-          <span>{p.n === 1 ? 'Pega la lista de tu clase. Los nombres se quedan en este equipo.'
-            : p.n === 2 ? 'Todo el grupo responde a la vez desde sus dispositivos y tú completas tu observación.'
-            : 'Cada alumno tiene su perfil con medidas para el aula, y el grupo, su plan para toda la clase.'}</span>
-        </li>
-      {/each}
-    </ol>
-    <div><a class="btn fuerte" href="#/grupo/nuevo">Crear mi primer grupo</a></div>
+  <section class="vacio">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="14" width="48" height="38" rx="8" /><path d="M8 26h48M22 14v-4h20v4" /></svg>
+    <strong>Aún no tienes grupos</strong>
   </section>
 {:else}
   <div class="scroll-x">
     <table class="tabla">
-      <thead><tr><th>Grupo</th><th>Etapa</th><th>Alumnado</th><th>Creado</th><th><span class="sr">Acciones</span></th></tr></thead>
+      <thead><tr><th>Grupo</th><th>Etapa</th><th>Alumnado</th><th>Estado</th><th><span class="sr">Acciones</span></th></tr></thead>
       <tbody>
         {#each groups as g (g.id)}
-          <tr>
+          {@const e = estado[g.id]}
+          <tr class:terminado={e?.terminado}>
             <td><a href={`#/grupo/${g.id}`}>{g.name}</a></td>
             <td>{etapa(g.stage)}</td>
             <td>{g.students.length}</td>
-            <td>{new Date(g.createdAt).toLocaleDateString('es-ES')}</td>
-            <td style="text-align:right">
+            <td>
+              {#if e?.terminado}<span class="chip hecho">✓ Prueba terminada</span>
+              {:else if e}<span class="chip falta">{e.hechos} de {e.total} terminados</span>{/if}
+            </td>
+            <td class="acciones">
+              <a class="btn secundario peq" href={`#/grupo/${g.id}/alumnos`} aria-label={`Editar el alumnado de ${g.name}`}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>
+                Editar</a>
               <button type="button" class="btn secundario peq" aria-label={`Borrar el grupo ${g.name}`} onclick={() => remove(g)}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
                 Borrar</button>
@@ -65,17 +62,15 @@
     </table>
   </div>
 {/if}
-<p class="muted">Contenido en uso: versión {pack.version}. Los datos del alumnado se guardan solo en este equipo.</p>
 
 <style>
-  .inicio { background: var(--marino); color: #FFF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 22px; }
-  .inicio h2 { color: #FFF; }
-  .inicio .btn.fuerte { background: var(--lima); color: var(--marino); font-weight: 700; }
-  .tres { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-  .tres li { position: relative; background: #FFF; color: var(--tinta); border-radius: 16px; padding: 22px 20px 20px; display: flex; flex-direction: column; gap: 8px; border-top: 8px solid var(--c); }
-  .tres .n { position: absolute; top: -18px; right: 16px; width: 42px; height: 42px; border-radius: 50%; background: var(--c); color: #FFF; font-size: 20px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; border: 3px solid var(--marino); }
-  .tres .ico { width: 52px; height: 52px; fill: none; stroke: var(--c); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-  .tres strong { font-weight: 500; font-size: 19px; color: var(--marino); }
-  .tres span { font-size: 14px; color: var(--gris); }
+  .vacio { border: 2px dashed #C9CEDF; border-radius: 18px; padding: 48px 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--gris-2); }
+  .vacio svg { width: 56px; height: 56px; fill: none; stroke: #B3BAD3; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .vacio strong { font-weight: 500; font-size: 17px; }
+  .acciones { text-align: right; white-space: nowrap; }
+  .acciones .btn + .btn { margin-left: 6px; }
+  tr.terminado td { background: #EAF7EE; }
+  .chip.hecho { background: #3FA35B; color: #FFF; border-color: #3FA35B; font-weight: 500; }
+  .chip.falta { background: #FDECEA; color: #A3261C; border-color: #F2B8B2; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>

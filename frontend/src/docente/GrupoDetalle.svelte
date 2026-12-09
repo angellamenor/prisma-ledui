@@ -2,7 +2,6 @@
   import { db, type Group, type SessionLog } from '../lib/db';
   import { fechaCorta, hora } from '../lib/nombres';
   import { alumnadoConPrueba, groupProfiles, planGate } from './profiles';
-  import { setHelp } from './ui.svelte';
   import { go } from '../lib/router.svelte';
   import type { FullPack } from '../lib/content';
   import { live, openSession } from './session.svelte';
@@ -51,8 +50,7 @@
   </div>
 
   <section class="panel">
-    <div class="botonera" style="justify-content:space-between"><h2>Cómo se hace</h2>
-      <button type="button" class="enlace" onclick={() => setHelp(true)}>Más ayuda</button></div>
+    <h2>Cómo se hace</h2>
     <ol class="pasos">
       {#if withTest.length}
         <li><strong>Realiza la prueba al grupo y proyecta la pantalla.</strong> Todos responden a la vez (12–15 min) con su número de lista.</li>
@@ -72,17 +70,22 @@
       <thead><tr><th>Nº</th><th>Apellidos, nombre</th><th>Prueba</th><th>Observación</th><th>Perfil</th></tr></thead>
       <tbody>
         {#each group.students as s (s.num)}
-          <tr>
+          {@const st = status[s.num]}
+          {@const listo = !!st?.obs && (!withTest.length || !!st?.test)}
+          <tr class:listo>
             <td class="mono">{s.num}</td>
             <td>{s.nombre}</td>
             <td>
               {#if !withTest.length}<span class="chip gris">Sin prueba</span>
-              {:else if status[s.num]?.test}<span class="chip ok">✓ Recibida</span>
-              {:else}<span class="chip">Pendiente</span>{/if}
+              {:else if st?.test}<span class="estado-ok">✓ Recibida</span>
+              {:else}<span class="estado-falta">Pendiente</span>{/if}
             </td>
-            <td><a class="btn peq" class:secundario={status[s.num]?.obs} class:primario={!status[s.num]?.obs} href={`#/observacion/${id}/${s.num}`}>{status[s.num]?.obs ? 'Revisar' : 'Completar'}</a></td>
             <td>
-              {#if status[s.num]?.obs || status[s.num]?.test}<a href={`#/perfil/${id}/${s.num}`}>Ver perfil</a>{:else}<span class="muted">—</span>{/if}
+              {#if st?.obs}<a class="btn peq obs-ok" href={`#/observacion/${id}/${s.num}`} title="Revisar la observación">✓ Hecha</a>
+              {:else}<a class="btn peq obs-falta" href={`#/observacion/${id}/${s.num}`}>Completar</a>{/if}
+            </td>
+            <td>
+              {#if st?.obs || st?.test}<a class="btn peq ver" class:listo href={`#/perfil/${id}/${s.num}`}>Ver perfil</a>{:else}<span class="muted">—</span>{/if}
               {#if orientar.has(s.num)}<span class="chip revisar" title="Barreras persistentes en varias áreas en los dos momentos del curso">Valorar con orientación</span>{/if}
             </td>
           </tr>
@@ -141,7 +144,17 @@
 
 <style>
   .pasos { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; line-height: 1.5; }
-  .enlace { background: none; border: 0; padding: 0; color: var(--azul); text-decoration: underline; cursor: pointer; font-size: 14px; }
+  .estado-ok, .estado-falta { display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 500; }
+  .estado-ok { background: #C9F2D3; color: #146B32; }
+  .estado-falta { background: #FDE4E1; color: #A3261C; }
+  .obs-falta { background: #FFF; color: #B3261E; border: 2px solid #E7847B; }
+  .obs-falta:hover { background: #FDE4E1; }
+  .obs-ok { background: #C9F2D3; color: #146B32; border: 2px solid #C9F2D3; font-weight: 500; }
+  .obs-ok:hover { border-color: #6CC46F; }
+  .ver { background: #FFF; color: var(--azul); border: 2px solid var(--azul); font-weight: 500; }
+  .ver.listo { background: #3FA35B; border-color: #3FA35B; color: #FFF; }
+  .ver.listo:hover { background: #2F8A49; }
+  tr.listo td { background: #F1FBF3; }
   .plan { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; border-radius: 18px; padding: 22px 26px; background: #F6F7FB; border: 1px dashed #C5CAE0; color: var(--gris); }
   .plan .icono { width: 52px; height: 52px; flex-shrink: 0; color: #A9B0CC; }
   .plan .cuerpo { flex: 1 1 320px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }

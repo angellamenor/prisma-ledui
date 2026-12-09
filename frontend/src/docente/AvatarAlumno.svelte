@@ -1,8 +1,9 @@
 <script lang="ts">
   // Avatar del alumno en la prueba en directo, al estilo de los personajes de #Inclusiónerestú:
   // una figura geométrica con cara. Forma y color salen del número de lista (cada alumno, el suyo).
-  //   sin empezar → gris y dormido · respondiendo → en color, concentrado, con su progreso · terminado → feliz, con un corazón
-  let { num, estado, progreso = 0 }: { num: number; estado: 'espera' | 'curso' | 'fin'; progreso?: number } = $props();
+  //   sin empezar → gris y dormido · respondiendo → amarillo, concentrado, con su progreso · terminado → verde, feliz, con un corazón
+  //   retrato → con su propio color y sonriente (para ilustrar, sin estado)
+  let { num, estado, progreso = 0, retrato = false }: { num: number; estado: 'espera' | 'curso' | 'fin'; progreso?: number; retrato?: boolean } = $props();
 
   const COLORES = ['#C145A9', '#7FCD43', '#5CCAE4', '#E36C33', '#4683BD'];
   const color = $derived(COLORES[num % 5]!);
@@ -20,7 +21,8 @@
     { fx: 32, fy: 23, hx: 32, hy: 45 },  // cuadrado
   ];
   const k = $derived(ANCLAS[forma]!);
-  const relleno = $derived(estado === 'espera' ? '#DADDE8' : color);
+  const ESTADO = { espera: '#DADDE8', curso: '#F7CF47', fin: '#6CC46F' };
+  const relleno = $derived(retrato ? color : ESTADO[estado]);
 </script>
 
 <svg viewBox="-4 -6 72 74" aria-hidden="true" class:espera={estado === 'espera'} class:fin={estado === 'fin'}>
@@ -39,7 +41,7 @@
     {:else}
       <circle cx="-4.5" cy="-1" r="1.9" fill="#1C2A50" stroke="none" />
       <circle cx="4.5" cy="-1" r="1.9" fill="#1C2A50" stroke="none" />
-      {#if estado === 'curso'}
+      {#if estado === 'curso' && !retrato}
         <path d="M-3.5 6 q3.5 2 7 0" />
       {:else}
         <path d="M-6.5 4 q6.5 6.5 13 0" />
@@ -59,7 +61,7 @@
     </g>
   {/if}
 
-  {#if estado === 'curso'}
+  {#if estado === 'curso' && !retrato}
     <!-- Progreso: una barra bajo la figura -->
     <rect x="10" y="63" width="44" height="5" rx="2.5" fill="#E2E5EF" />
     <rect x="10" y="63" width={Math.max(4, 44 * progreso)} height="5" rx="2.5" fill="#1C2A50" class="barra" />
