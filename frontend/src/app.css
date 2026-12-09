@@ -8,14 +8,13 @@
   --info: #E3EEFB;
   /* Pinceladas de la campaña #Inclusiónerestú (JCCM) */
   --marino: #1C2A50; --magenta: #C145A9; --lima: #7FCD43; --cian: #5CCAE4; --naranja: #E36C33; --azul-jccm: #4683BD;
-  --rotulo: 'Londrina Solid', 'Roboto Condensed', system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body { font-family: Roboto, system-ui, sans-serif; color: var(--tinta); background: #FFFFFF; font-size: 16px; line-height: 1.5; }
 a { color: var(--azul); } a:hover { color: var(--noche); }
-h1 { margin: 0; font-family: var(--rotulo); font-size: 38px; font-weight: 400; color: var(--marino); line-height: 1.1; letter-spacing: .01em; }
-h2 { margin: 0; font-family: var(--rotulo); font-size: 26px; font-weight: 400; color: var(--marino); letter-spacing: .01em; }
+h1 { margin: 0; font-size: 32px; font-weight: 400; color: var(--marino); line-height: 1.2; }
+h2 { margin: 0; font-size: 24px; font-weight: 400; color: var(--marino); }
 h3 { margin: 0; font-size: 18px; font-weight: 500; }
 button, input, select, textarea { font: inherit; }
 :focus-visible { outline: 3px solid #9FB0EC; outline-offset: 2px; }
@@ -24,7 +23,7 @@ button, input, select, textarea { font: inherit; }
 /* Franja de colores de la campaña bajo la cabecera */
 .app-header::after { content: ''; position: absolute; left: 0; right: 0; bottom: -5px; height: 5px;
   background: linear-gradient(90deg, var(--magenta) 0 20%, var(--lima) 20% 40%, var(--cian) 40% 60%, var(--naranja) 60% 80%, var(--azul-jccm) 80%); }
-.marca { font-family: var(--rotulo); font-size: 26px; font-weight: 400; color: #FFF; text-decoration: none; letter-spacing: .02em; }
+.marca { font-size: 20px; font-weight: 700; color: #FFF; text-decoration: none; }
 .marca span { color: var(--lima); }
 .marca:hover { color: #FFF; }
 .app-main { width: 100%; max-width: 1240px; margin: 0 auto; padding: 20px 24px 56px; display: flex; flex-direction: column; gap: 20px; }
@@ -69,7 +68,7 @@ label.campo { display: flex; flex-direction: column; gap: 6px; font-size: 13px; 
 
 /* ---------- Alumnado ---------- */
 .alumno { font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; background: #F4F6FC; min-height: 100vh; display: flex; flex-direction: column; }
-.alumno h1 { font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; letter-spacing: 0; color: var(--tinta); font-weight: 700; font-size: clamp(24px, 3.2vw, 36px); line-height: 1.3; text-align: center; }
+.alumno h1 { font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; color: var(--tinta); font-weight: 700; font-size: clamp(24px, 3.2vw, 36px); line-height: 1.3; text-align: center; }
 .alumno .btn { font-size: 20px; min-height: 56px; border-radius: 14px; font-weight: 700; }
 .opcion { font: inherit; color: var(--tinta); text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; padding: 18px 20px; border-radius: 18px; background: #FFF; border: 4px solid var(--linea); min-height: 140px; }
 .opcion[aria-pressed="true"] { border-color: var(--azul); box-shadow: 0 10px 28px rgba(61,90,214,.18); }

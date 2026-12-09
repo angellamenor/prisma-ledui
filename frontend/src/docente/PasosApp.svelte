@@ -35,7 +35,7 @@
   a, .etapa { display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 999px; text-decoration: none; color: var(--gris-2); border: 2px solid transparent; height: 100%; }
   a:hover { background: #F4F5FA; color: var(--tinta); }
   .num { flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-    font-family: var(--rotulo); font-size: 22px; color: #FFF; background: #C9CDDA; }
+    font-size: 17px; font-weight: 700; color: #FFF; background: #C9CDDA; }
   .txt { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
   b { font-weight: 500; font-size: 15px; }
   small { font-size: 12px; color: var(--gris-2); }

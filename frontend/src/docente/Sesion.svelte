@@ -121,7 +121,7 @@
 
 <style>
   .cabecera { display: flex; align-items: flex-end; gap: 16px 20px; flex-wrap: wrap; }
-  .abierta { display: inline-flex; align-items: center; gap: 12px; font-family: var(--rotulo); font-size: 26px; letter-spacing: .02em; color: var(--marino); background: var(--lima); padding: 8px 24px 8px 18px; border-radius: 999px; animation: brillo 2s ease-in-out infinite; }
+  .abierta { display: inline-flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 700; color: var(--marino); background: var(--lima); padding: 8px 24px 8px 18px; border-radius: 999px; animation: brillo 2s ease-in-out infinite; }
   .abierta i { width: 14px; height: 14px; border-radius: 50%; background: #1F6B3A; animation: latido 1.2s ease-in-out infinite; }
   .abierta.reconectando { background: var(--ambar-fondo); color: var(--ambar-osc); animation: none; }
   .abierta.reconectando i { background: var(--ambar); }
@@ -136,12 +136,12 @@
   .codigo { background: var(--marino); color: #FFF; border-radius: 20px; padding: 22px; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
   .tres-pasos { list-style: none; margin: 0; padding: 0; flex: 1 1 560px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
   .tres-pasos li { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 10px; padding: 18px 12px 16px; border-radius: 16px; background: rgba(255,255,255,.07); border-top: 6px solid var(--c); text-align: center; }
-  .tres-pasos .n { width: 38px; height: 38px; border-radius: 50%; background: var(--c); color: var(--marino); font-family: var(--rotulo); font-size: 24px; display: inline-flex; align-items: center; justify-content: center; }
+  .tres-pasos .n { width: 38px; height: 38px; border-radius: 50%; background: var(--c); color: var(--marino); font-size: 19px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
   .tres-pasos .que { font-size: 15px; font-weight: 500; color: #FFF; }
   .qr { background: #FFF; padding: 7px; border-radius: 10px; width: 124px; height: 124px; flex-shrink: 0; }
   .qr :global(svg) { width: 100%; height: 100%; display: block; }
   .grande { font-size: clamp(28px, 3.4vw, 42px); letter-spacing: .06em; line-height: 1.1; white-space: nowrap; margin: auto 0; }
-  .lista { margin: auto 0; width: 72px; height: 72px; border-radius: 14px; border: 3px dashed rgba(255,255,255,.5); font-family: var(--rotulo); font-size: 42px; display: inline-flex; align-items: center; justify-content: center; color: #FFF; }
+  .lista { margin: auto 0; width: 72px; height: 72px; border-radius: 14px; border: 3px dashed rgba(255,255,255,.5); font-size: 36px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; color: #FFF; }
   .proyectar { background: #FFF; color: var(--marino); min-height: 48px; }
 
   .leyenda { display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; color: var(--gris-2); }
@@ -161,7 +161,7 @@
   .proyeccion { position: fixed; inset: 0; background: var(--marino); color: #FFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; z-index: 30; padding: 24px; }
   .proyeccion .tres-pasos { flex: 0 1 auto; width: min(1200px, 100%); }
   .grande-p .que { font-size: clamp(20px, 2.4vw, 32px); }
-  .grande-p .n { width: 56px; height: 56px; font-size: 34px; }
+  .grande-p .n { width: 56px; height: 56px; font-size: 28px; }
   .grande-p .grande { font-size: clamp(36px, 5vw, 72px); }
   .grande-p .lista { width: 110px; height: 110px; font-size: 64px; }
   .grande-qr { width: min(38vh, 26vw); height: min(38vh, 26vw); padding: 12px; }

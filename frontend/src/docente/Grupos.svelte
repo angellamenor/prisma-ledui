@@ -69,13 +69,13 @@
 
 <style>
   .inicio { background: var(--marino); color: #FFF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 22px; }
-  .inicio h2 { color: #FFF; font-size: 30px; }
+  .inicio h2 { color: #FFF; }
   .inicio .btn.fuerte { background: var(--lima); color: var(--marino); font-weight: 700; }
   .tres { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
   .tres li { position: relative; background: #FFF; color: var(--tinta); border-radius: 16px; padding: 22px 20px 20px; display: flex; flex-direction: column; gap: 8px; border-top: 8px solid var(--c); }
-  .tres .n { position: absolute; top: -18px; right: 16px; width: 42px; height: 42px; border-radius: 50%; background: var(--c); color: #FFF; font-family: var(--rotulo); font-size: 26px; display: inline-flex; align-items: center; justify-content: center; border: 3px solid var(--marino); }
+  .tres .n { position: absolute; top: -18px; right: 16px; width: 42px; height: 42px; border-radius: 50%; background: var(--c); color: #FFF; font-size: 20px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; border: 3px solid var(--marino); }
   .tres .ico { width: 52px; height: 52px; fill: none; stroke: var(--c); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-  .tres strong { font-family: var(--rotulo); font-weight: 400; font-size: 24px; color: var(--marino); }
+  .tres strong { font-weight: 500; font-size: 19px; color: var(--marino); }
   .tres span { font-size: 14px; color: var(--gris); }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>

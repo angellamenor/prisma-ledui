@@ -69,7 +69,7 @@
 <style>
   svg { width: 100%; height: 100%; display: block; overflow: visible; }
   .cuerpo > * { stroke: #1C2A50; stroke-width: 2.4; paint-order: stroke; filter: drop-shadow(0 0 0 #FFF); transition: fill .4s; }
-  .z { font: 700 11px/1 'Londrina Solid', sans-serif; animation: flota 2.4s ease-in-out infinite; }
+  .z { font: 700 11px/1 Roboto, sans-serif; animation: flota 2.4s ease-in-out infinite; }
   .z2 { font-size: 8px; animation-delay: .6s; }
   .fin .cuerpo { animation: salto .6s cubic-bezier(.3,1.6,.5,1) both; transform-origin: 32px 58px; }
   .barra { transition: width .4s; }

@@ -119,7 +119,7 @@
   .principal :global(.app-main) { flex: 1; }
   .quien { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #FFF; font-size: 14px; padding: 6px 12px 6px 6px; border-radius: 999px; }
   .quien:hover { background: rgba(255,255,255,.1); color: #FFF; }
-  .quien .ini { width: 34px; height: 34px; border-radius: 50%; background: var(--magenta); display: inline-flex; align-items: center; justify-content: center; font-family: var(--rotulo); font-size: 20px; }
+  .quien .ini { width: 34px; height: 34px; border-radius: 50%; background: var(--magenta); display: inline-flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; }
   .quien .txt { display: flex; flex-direction: column; line-height: 1.25; }
   .quien small { font-size: 12px; color: #C8D2EA; }
   .en-directo { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--marino); background: var(--lima); padding: 6px 14px; border-radius: 999px; text-decoration: none; }

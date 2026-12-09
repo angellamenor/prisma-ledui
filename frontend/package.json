@@ -10,7 +10,6 @@
     "typecheck": "tsc --noEmit -p tsconfig.json && svelte-check --tsconfig ./tsconfig.json --threshold error"
   },
   "dependencies": {
-    "@fontsource/londrina-solid": "^5.3.1",
     "idb-keyval": "^6.3.0",
     "qrcode": "^1.5.4",
     "serve": "^14.2.8"
