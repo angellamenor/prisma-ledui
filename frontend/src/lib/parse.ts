@@ -1,6 +1,6 @@
 // Lector de listas de clase pegadas (D15).
 // Acepta el Excel del listado oficial (filas completas con cabecera), la columna de nombres sola
-// o listas a mano. Solo se queda con «Apellidos, Nombre»: el resto se descarta sin guardarse.
+// o listas a mano. Solo se queda con "Apellidos, Nombre": el resto se descarta sin guardarse.
 
 export interface ParsedName { nombre: string; aviso: '' | 'sin_coma' | 'repetido' }
 export interface ParseResult { names: ParsedName[]; discardedColumns: number }

@@ -1,95 +1,99 @@
 // Textos de ayuda del panel lateral, por pantalla.
-// Se pueden sobrescribir desde el contenido (tabla ui_text, clave «ayuda.<pantalla>») sin desplegar código.
-// Formato: párrafos separados por una línea en blanco; líneas que empiezan por «- » = lista;
-// una línea que empieza por «## » = subtítulo.
+// Se pueden sobrescribir desde el contenido (tabla ui_text, clave "ayuda.<pantalla>") sin desplegar código.
+// Formato: párrafos separados por una línea en blanco; líneas que empiezan por "- " = lista;
+// una línea que empieza por "## " = subtítulo.
 
-export type HelpKey = 'grupos' | 'grupo_nuevo' | 'grupo' | 'sesion' | 'observacion' | 'perfil' | 'plan' | 'centro';
+export type HelpKey = 'grupos' | 'grupo_nuevo' | 'grupo' | 'sesion' | 'observacion' | 'perfil' | 'plan' | 'centro' | 'mi_perfil';
 
 export const HELP_TITLES: Record<HelpKey, string> = {
-  centro: 'Primeros pasos', grupos: 'Mis grupos', grupo_nuevo: 'Crear un grupo', grupo: 'El grupo',
-  sesion: 'Test en directo', observacion: 'Observación del tutor', perfil: 'Perfil del alumno', plan: 'Plan para toda la clase',
+  centro: 'Qué es Prisma LEdui', grupos: 'Mis grupos', grupo_nuevo: 'Crear un grupo', grupo: 'El grupo',
+  sesion: 'Prueba en directo', observacion: 'Observación del tutor', perfil: 'Perfil del alumno', plan: 'Plan para toda la clase',
+  mi_perfil: 'Mi perfil',
 };
 
 export const HELP_DEFAULT: Record<HelpKey, string> = {
-  centro: `Prisma LEdui ayuda a identificar qué apoyos necesita cada alumno en el aula y a convertirlos en medidas concretas, siguiendo el estándar LEdui y el Diseño Universal para el Aprendizaje (DUA).
+  centro: `Prisma LEdui detecta las barreras de aprendizaje de tu alumnado y te propone medidas para aplicar directamente en tus clases: unas sin IA, para el aula, y otras con IA, para adaptar tus materiales.
 
-## Tus datos y los del centro
-Tu nombre, el centro, la localidad y la provincia aparecen en los perfiles y planes que imprimas, para que siempre se sepa de quién son y quién los hizo. Se guardan solo en este equipo. Puedes cambiarlos pulsando tu nombre, arriba.
+## Funciona en tres pasos
+1. Crea el grupo con la lista de clase.
+2. Pasa la prueba: el alumnado responde y tú completas tu observación.
+3. Lee las adaptaciones: perfil de cada alumno y plan para toda la clase.
 
-## El código de centro
-Es lo único que llega a las estadísticas de uso (cuántos tests se hacen, qué fichas se consultan…). Nunca se envían datos del alumnado ni tu nombre.
+## Tus datos no salen de este equipo
+Todo se ejecuta en tu navegador y se guarda solo aquí: nombres, respuestas, perfiles y tus datos. No hay ninguna base de datos con información del alumnado.
 
-## Los datos del alumnado
-Nombres, respuestas, perfiles y fichas se guardan únicamente en este equipo.`,
+## Qué se conecta a internet
+- La prueba: las respuestas viajan cifradas del dispositivo del alumno al tuyo y el servidor no guarda nada.
+- Las estadísticas de uso: solo cuántas veces se usa, con el código de centro.`,
 
-  grupos: `Aquí están los grupos guardados en este equipo.
+  mi_perfil: `## Mis datos
+Aparecen en lo que imprimas. Se guardan solo en este equipo.
 
-## Qué puedes hacer
-- Crear un grupo nuevo pegando la lista de clase.
-- Entrar en un grupo para abrir el test, completar la observación o ver perfiles y el plan para toda la clase.
+## Llevar mi perfil a otro equipo
+"Descargar mi perfil" crea un archivo con tus datos, tus grupos y todo lo trabajado con ellos. En el otro equipo, entra en Mi perfil y pulsa "Cargar una copia". Guarda el archivo en un lugar seguro: contiene los nombres del alumnado.
 
-## Importante
-Los grupos viven en este equipo. Si cambias de ordenador, no se trasladan solos.
+## Borrar todos los datos
+Deja la aplicación como recién instalada. No se puede deshacer.`,
 
-## Empezar de cero
-Al final de esta pantalla puedes borrar todos los datos de este equipo: grupos, resultados, perfiles y tus datos. Sirve, por ejemplo, para hacer pruebas. No se puede deshacer.`,
+  grupos: `Aquí están tus grupos. Entra en uno para pasar la prueba o ver los perfiles y el plan de aula.
+
+- Los grupos se guardan solo en este equipo.
+- Para llevarlos a otro ordenador, usa "Descargar mi perfil" en Mi perfil (pulsa tu nombre, arriba).`,
 
   grupo_nuevo: `## La lista de alumnos
-Escribe un alumno por línea con el formato «Apellidos, Nombre», o pega filas del listado de clase (por ejemplo, el Excel de Delphos).
+Escribe un alumno por línea con el formato "Apellidos, Nombre", o pega filas del listado de clase (por ejemplo, el Excel de Delphos).
 
-- Si pegas filas completas, solo se lee la columna de los nombres. DNI, domicilio, teléfonos y demás columnas se descartan al momento y no se guardan.
+- Si pegas filas completas, solo se lee la columna de los nombres. El resto se descarta al momento y no se guarda.
 - Las líneas sin coma se marcan para que compruebes qué es nombre y qué apellidos.
 - Los repetidos se ignoran.
 
 ## Número de lista
-El alumnado se identifica en el test solo con su número de lista. Puedes numerar por el orden en que pegas o por orden alfabético.
+El alumnado entra en la prueba solo con su número de lista. Puedes numerar por el orden en que pegas o por orden alfabético.
 
-## Modalidad del test
-- Completa: responden el alumno y el tutor.
-- Solo docente: responde solo el tutor. Útil cuando el test no es adecuado para el alumno o ya hay información suficiente.
-En Infantil todo es «Solo docente».`,
+## Quién responde
+Responden el alumno y tú. Si un alumno no hace su parte, cuenta solo tu observación. En Infantil no hay prueba del alumno: solo respondes tú.`,
 
   grupo: `## Paso a paso
-1. Abre la sesión del test. Aparecen un código QR y un código de clase.
-2. Proyéctalo en el aula. Cada alumno escanea el QR con su tableta u ordenador (o escribe el código) e indica su número de lista. No escribe su nombre.
-3. Todo el grupo hace el test a la vez (unos 12–15 minutos). Así nadie queda señalado. Verás en directo quién está respondiendo y quién ha terminado.
-4. Cierra la sesión cuando hayan terminado. Si alguien perdió la conexión, su dispositivo guarda las respuestas y las envía la próxima vez que abras la sesión.
-5. Completa la observación de cada alumno (unos 5 minutos por alumno) cuando te venga bien. En «Solo docente» es la única fuente.
-6. Consulta el perfil. Aparece en cuanto hay datos, con sus fichas de actuación. Los casos marcados se revisan con orientación.
+1. Pulsa "Realizar la prueba al grupo" y proyecta la pantalla.
+2. Todo el grupo hace la prueba a la vez (12–15 minutos). Así nadie queda señalado.
+3. Cierra la sesión cuando terminen.
+4. Completa la observación de cada alumno cuando te venga bien (unos 5 minutos).
+5. Consulta el perfil de cada alumno y, cuando haya datos de bastante alumnado, el plan para toda la clase.
 
 ## Estado de cada alumno
-- Test: «Recibido» cuando sus respuestas han llegado a este equipo.
+- Prueba: "Recibida" cuando sus respuestas han llegado a este equipo.
 - Observación: tu cuestionario sobre el alumno.
-- Perfil: disponible en cuanto hay test u observación.
+- Perfil: disponible en cuanto hay prueba u observación.
 
 ## Plan para toda la clase
-Se activa cuando hay perfil de una parte suficiente del grupo (el 60 %, salvo que el contenido diga otra cosa). Con pocos perfiles, el plan describiría a unos pocos alumnos y no al grupo.
+Se activa cuando hay perfil del 60 % del grupo. Con menos, describiría a unos pocos alumnos y no al grupo.
 
-## Historial de sesiones
-Cada vez que abres la sesión del test queda anotada: fecha, hora de apertura y cierre, y cuántos tests llegaron.`,
+## Borrar el grupo
+Desde Mis grupos.`,
 
   sesion: `Mientras esta pantalla esté abierta, las respuestas del alumnado llegan directamente a este equipo.
 
-## Cómo se conectan
-- Escanean el QR con la tableta o el ordenador, o escriben el código de clase.
-- Indican su número de lista. No escriben su nombre.
+## Cómo se conecta el alumnado
+1. Escanea el QR con su tableta u ordenador. Se abre Prisma LEdui.
+2. Escribe el código de clase.
+3. Escribe su número de lista. Nunca su nombre.
 
 ## Lo que ves
-- Cada alumno aparece como un muñeco con su nombre y las iniciales de sus apellidos, para poder proyectar la pantalla sin mostrar nombres completos.
-- Gris: sin empezar. Azul, con un anillo que se va llenando: respondiendo. Verde: terminado.
+- Cada alumno aparece con su nombre y las iniciales de sus apellidos, para que puedas proyectar la pantalla. Los nombres completos solo están en tu equipo.
+- Dormido: sin empezar. Con una barra que se va llenando: respondiendo. Contento y con un corazón: terminado.
 
-## Privacidad
-Las respuestas viajan cifradas: solo este equipo puede abrirlas. El servidor las reenvía en el momento y no guarda nada.
+## Seguridad
+No hay ningún servidor que guarde datos: la información va directamente del dispositivo del alumno a tu equipo, cifrada, de modo que solo tu equipo puede abrirla. El servidor solo la reenvía en el momento.
 
 ## Si algo falla
-- Si un alumno pierde la conexión, su dispositivo guarda las respuestas y las envía al reconectar.
+- Si un alumno pierde la conexión, su dispositivo guarda las respuestas y las envía al volver.
 - Si cierras la sesión antes de tiempo, las enviará la próxima vez que la abras para ese grupo.`,
 
-  observacion: `Responde pensando en las últimas semanas de clase: con qué frecuencia observas cada conducta.
+  observacion: `Piensa en las últimas semanas de clase y marca con qué frecuencia observas cada conducta.
 
-- Nunca · A veces · Con frecuencia · Casi siempre.
-- Se guarda automáticamente al marcar cada respuesta.
-- En Primaria tu observación pesa un 65 % del resultado; en Secundaria, Bachillerato y FP, un 50 %. En Infantil y en «Solo docente» es la única fuente.`,
+- Todas empiezan en "Nunca". Es lo habitual en la mayoría de los casos: cambia solo las conductas que hayas observado de forma concreta.
+- Pulsa "Validar" para guardar y volver al grupo.
+- En Primaria tu observación pesa un 65 % del resultado; en Secundaria, Bachillerato y FP, un 50 %. Si el alumno no ha hecho la prueba, y en Infantil, cuenta solo tu observación.`,
 
   perfil: `## Cómo leer el hexágono
 Cada sector es una dimensión. Cuanto más relleno e intenso, más apoyo necesita. Un sector vacío no requiere nada específico.
@@ -111,7 +115,7 @@ Puedes subir o bajar cualquier nivel con − y +. Se conservan el nivel medido y
 - Nivel 3 en una dimensión de apoyo.
 - Alumno y tutor difieren dos niveles o más: se muestra el más alto como provisional (borde discontinuo).
 - Posible nivel 4: ambos coinciden en valores extremos.
-Pulsa «Revisado» cuando lo hayáis hablado.
+Pulsa "Revisado" cuando lo hayáis hablado.
 
 ## Seguimiento del curso
 La herramienta se aplica dos veces por curso: de septiembre a diciembre y de enero a junio. De cada aplicación se guardan solo los niveles.
@@ -124,28 +128,28 @@ La herramienta se aplica dos veces por curso: de septiembre a diciembre y de ene
 Es información de contexto: no cuenta en el nivel.
 
 ## Fichas
-Solo aparecen para los niveles 2 y 3. Cada ficha tiene orientaciones «En el aula» y, opcionalmente, indicaciones para IA que no incluyen datos del alumno.
+Solo aparecen para los niveles 2 y 3. Cada ficha tiene orientaciones "En el aula" e indicaciones "Con IA" que no incluyen datos del alumno.
 
 ## Usar una indicación con IA
-1. Pulsa «Copiar» (está junto al título y también al final de «Ver la indicación»).
+1. Pulsa "Copiar" (está junto al título y también al final de "Ver la indicación").
 2. Pégala en tu asistente de IA con Ctrl+V.
 3. Sustituye lo que va entre corchetes, por ejemplo [Pega aquí tu enunciado], por tu material. Nunca pongas nombres ni datos del alumno.
 
 ## Imprimir
-Con «Imprimir el perfil». La hoja lleva el nombre del alumno con las iniciales de sus apellidos, el grupo, tus datos, el centro y las fechas del test y de la observación. Al guardar como PDF, el nombre de archivo ya viene puesto (por ejemplo, Ana_EU_Grupo_Centro_2026-12-02).`,
+Con "Imprimir el perfil". La hoja lleva el nombre del alumno con las iniciales de sus apellidos, el grupo, tus datos, el centro y las fechas del test y de la observación. Al guardar como PDF, el nombre de archivo ya viene puesto (por ejemplo, Ana_EU_Grupo_Centro_2026-12-02).`,
 
-  plan: `Toda adaptación es útil para toda la clase. Este plan reúne las medidas que más alumnos necesitan, para aplicarlas a todo el grupo.
+  plan: `Toda mejora pensada para un alumno suele ser útil para toda la clase. Este plan reúne las medidas que más alumnos necesitan, para aplicarlas a todo el grupo.
 
 ## Cómo leerlo
 - El hexágono del grupo muestra qué parte de la clase necesita apoyo en cada dimensión.
 - Prioridad alta: lo necesita el 40 % o más de la clase; media: entre el 20 % y el 39 %.
-- «Adaptaciones que no hace falta preparar por separado»: cuántas adaptaciones individuales quedan cubiertas por las medidas elegidas.
+- "Adaptaciones que no hace falta preparar por separado": cuántas adaptaciones individuales quedan cubiertas por las medidas elegidas.
 
 ## Cuándo está disponible
 Cuando hay perfil de al menos el 60 % del grupo. Arriba se indica con cuántos alumnos se ha calculado.
 
 ## Las medidas
-Cada medida tiene una orientación «En el aula» y una indicación «Con IA» para adaptar tus materiales. Añade al plan las que vayas a aplicar; puedes imprimirlo. Al imprimir se incluyen el grupo, tus datos y los del centro, y el nombre de archivo propuesto ya los lleva.
+Cada medida tiene una orientación "En el aula" y una indicación "Con IA" para adaptar tus materiales. Añade al plan las que vayas a aplicar; puedes imprimirlo. Al imprimir se incluyen el grupo, tus datos y los del centro, y el nombre de archivo propuesto ya los lleva.
 
 ## Casos individuales
 Al final aparecen los alumnos que conviene revisar con orientación, además de este plan.`,

@@ -10,8 +10,8 @@
   // Animación de entrada: una vez por sesión del navegador.
   let splash = $state(!sessionStorage.getItem('splash') && !matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-  // Un alumno que escanea el QR llega a #/unirse/CÓDIGO: si el dispositivo aún no tiene modo, es del alumnado.
-  const joining = location.hash.startsWith('#/unirse/');
+  // Un alumno que escanea el QR llega a #/unirse: si el dispositivo aún no tiene modo, es del alumnado.
+  const joining = location.hash.startsWith('#/unirse');
 
   db.mode().then(async m => {
     if (!m && joining) { await db.setMode('alumnado'); m = 'alumnado'; }

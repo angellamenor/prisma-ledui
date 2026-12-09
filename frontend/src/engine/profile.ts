@@ -27,7 +27,7 @@ export function studentReading(
     const pick = answers[it.key];
     if (pick == null) continue;
     const opt = it.options.find(o => o.sort === pick);
-    if (opt && opt.score != null) scores.push(opt.score); // «No lo sé» no puntúa
+    if (opt && opt.score != null) scores.push(opt.score); // "No lo sé" no puntúa
   }
   if (scores.length / items.length < pack.scoring.min_answered_ratio) return null;
   const score = round(scores.reduce((a, b) => a + b, 0) / scores.length);

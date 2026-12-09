@@ -1,4 +1,4 @@
-// Seguimiento a lo largo del curso y regla «valorar con orientación».
+// Seguimiento a lo largo del curso y regla "valorar con orientación".
 //
 // La herramienta se aplica en dos momentos del curso: el 1.º de septiembre a diciembre y el 2.º de enero
 // a agosto. De cada alumno se guarda una instantánea de sus niveles (ajustados) por momento: solo niveles
@@ -12,7 +12,7 @@ import type { ContentPack, DimNum, Level } from './types';
 
 export interface Momento { curso: string; m: 1 | 2 }
 export type Instantanea = { niveles: Record<DimNum, Level>; fecha: string };
-/** Instantáneas de un alumno, por clave de momento («2026-27·1») */
+/** Instantáneas de un alumno, por clave de momento ("2026-27·1") */
 export type Seguimiento = Record<string, Instantanea>;
 
 export function momentoDe(fecha: string | Date): Momento {

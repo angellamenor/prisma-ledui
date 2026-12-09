@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Botón para copiar una indicación «Con IA» al portapapeles.
+  // Botón para copiar una indicación "Con IA" al portapapeles.
   // Si el navegador no deja usar el portapapeles moderno, prueba el método clásico; si tampoco,
   // avisa para que se seleccione el texto a mano. La confirmación desaparece a los 4 segundos.
   let { texto, alCopiar, grande = false }: { texto: string; alCopiar?: () => void; grande?: boolean } = $props();
@@ -45,7 +45,7 @@
     {/if}
   </button>
   <span class="aviso-copia" role="status">
-    {#if estado === 'ok'}Pégala en tu IA (Ctrl+V) y cambia lo que va entre corchetes.{:else if estado === 'error'}No se ha podido copiar: abre «Ver la indicación», selecciona el texto y cópialo.{/if}
+    {#if estado === 'ok'}Pégala en tu IA (Ctrl+V) y cambia lo que va entre corchetes.{:else if estado === 'error'}No se ha podido copiar: abre "Ver la indicación", selecciona el texto y cópialo.{/if}
   </span>
 </span>
 

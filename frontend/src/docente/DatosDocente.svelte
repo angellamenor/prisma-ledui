@@ -1,10 +1,10 @@
 <script lang="ts">
-  // Datos del docente y del centro. Se piden al empezar a usar la aplicación y se pueden cambiar en «Mis datos».
+  // Datos del docente y del centro. Se piden al empezar a usar la aplicación y se pueden cambiar en "Mi perfil".
   import { untrack } from 'svelte';
   import { db, PROVINCIAS, PROVINCIA_POR_CODIGO, type Teacher } from '../lib/db';
 
-  let { code: code0 = '', teacher: t0 = null, onsaved, oncancel }: {
-    code?: string; teacher?: Teacher | null;
+  let { code: code0 = '', teacher: t0 = null, boton = 'Guardar', onsaved, oncancel }: {
+    code?: string; teacher?: Teacher | null; boton?: string;
     onsaved: (code: string, t: Teacher) => void; oncancel?: () => void;
   } = $props();
 
@@ -38,7 +38,7 @@
 
 <form class="panel datos" onsubmit={save}>
   <div class="rejilla">
-    <label class="campo ancho">Tu nombre y apellidos
+    <label class="campo ancho">Nombre y apellidos
       <input autocomplete="name" bind:value={nombre} required></label>
     <label class="campo">Código de centro (8 cifras)
       <input inputmode="numeric" maxlength="8" bind:value={code} required></label>
@@ -57,9 +57,8 @@
   {:else if provCodigo && provincia && provincia !== provCodigo}
     <div class="aviso revisar">El código es de un centro de {provCodigo}, pero has elegido {provincia}.</div>
   {/if}
-  <p class="muted" style="margin:0">Se guardan solo en este equipo y aparecen en lo que imprimas (perfiles y plan de aula). A las estadísticas de uso solo llega el código de centro.</p>
   <div class="botonera">
-    <button class="btn fuerte" type="submit" disabled={!ok || saving}>Guardar</button>
+    <button class="btn fuerte" type="submit" disabled={!ok || saving}>{boton}</button>
     {#if oncancel}<button class="btn secundario" type="button" onclick={oncancel}>Cancelar</button>{/if}
   </div>
 </form>

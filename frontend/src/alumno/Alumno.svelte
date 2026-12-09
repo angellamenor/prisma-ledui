@@ -32,8 +32,8 @@
   const formatCode = (s: string) => { const c = cleanCode(s); return c.length > 4 ? `${c.slice(0, 4)} · ${c.slice(4)}` : c; };
   function onCode(e: Event) { const el = e.currentTarget as HTMLInputElement; codeInput = formatCode(el.value); el.value = codeInput; }
 
-  // Llegada desde el QR (#/unirse/CÓDIGO): el código ya viene escrito
-  if (location.hash.startsWith('#/unirse/')) { codeInput = formatCode(location.hash.slice(9)); history.replaceState(null, '', location.pathname); }
+  // Llegada desde el QR (#/unirse). Los QR antiguos traían el código (#/unirse/CÓDIGO): se respeta.
+  if (location.hash.startsWith('#/unirse')) { codeInput = formatCode(location.hash.slice(9)); history.replaceState(null, '', location.pathname); }
   const canStart = $derived(cleanCode(codeInput).length === 8 && /^\d{1,2}$/.test(numInput.trim()) && Number(numInput) > 0);
 
   // ¿Quedó un envío pendiente? Se reintenta solo.
@@ -105,10 +105,13 @@
 
       {#if fase === 'entrar'}
         <h1>¡Hola! Vamos a empezar</h1>
-        <label class="grande">Código de clase
-          <input class="mono" autocomplete="off" autocapitalize="characters" maxlength="11" value={codeInput} oninput={onCode} placeholder="ABCD · 2345"></label>
-        <label class="grande">Tu número de lista
-          <input inputmode="numeric" maxlength="2" bind:value={numInput} placeholder="7"></label>
+        <ol class="pasos-alumno">
+          <li class="hecho"><span class="n" aria-hidden="true">✓</span><span>Has abierto la prueba</span></li>
+          <li><label class="grande"><span class="titulo"><span class="n">2</span>Escribe el código de la pizarra</span>
+            <input class="mono" autocomplete="off" autocapitalize="characters" maxlength="11" value={codeInput} oninput={onCode} placeholder="ABCD · 2345"></label></li>
+          <li><label class="grande"><span class="titulo"><span class="n">3</span>Escribe tu número de lista</span>
+            <input inputmode="numeric" maxlength="2" bind:value={numInput} placeholder="7"></label></li>
+        </ol>
         <button type="button" class="btn fuerte" disabled={!canStart} onclick={start}>Empezar</button>
 
       {:else if fase === 'cargando'}
@@ -141,6 +144,11 @@
 
 <style>
   .centro { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 32px 20px; text-align: center; }
+  .pasos-alumno { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 20px; width: 100%; max-width: 420px; }
+  .pasos-alumno .hecho { display: flex; align-items: center; gap: 12px; font-size: 20px; color: var(--hoja-osc); font-weight: 700; }
+  .n { width: 40px; height: 40px; border-radius: 50%; background: var(--azul); color: #FFF; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 20px; }
+  .hecho .n { background: var(--hoja); }
+  .titulo { display: flex; align-items: center; gap: 12px; }
   .grande { display: flex; flex-direction: column; gap: 8px; font-size: 22px; font-weight: 700; width: 100%; max-width: 420px; text-align: left; }
   .grande input { font-size: 32px; padding: 14px 18px; border: 3px solid #C9CEEB; border-radius: 14px; text-align: center; letter-spacing: .06em; }
   .texto { font-size: 22px; max-width: 640px; margin: 0; }

@@ -18,6 +18,8 @@
   import Perfil from './Perfil.svelte';
   import Plan from './Plan.svelte';
   import DatosDocente from './DatosDocente.svelte';
+  import MiPerfil from './MiPerfil.svelte';
+  import PasosApp, { type Paso } from './PasosApp.svelte';
   import { ui, setHelp } from './ui.svelte';
 
   const mustInstall = $derived(REQUIRE_INSTALL && !install.standalone);
@@ -49,10 +51,14 @@
     route.path;
     return {
       nuevo: match('/grupo/nuevo'), grupo: match('/grupo/:id'), sesion: match('/sesion'),
-      obs: match('/observacion/:id/:num'), perfil: match('/perfil/:id/:num'), plan: match('/plan/:id'), ajustes: match('/ajustes'),
+      obs: match('/observacion/:id/:num'), perfil: match('/perfil/:id/:num'), plan: match('/plan/:id'),
+      ajustes: match('/mi-perfil') ?? match('/ajustes'),
     };
   });
-  const helpKey = $derived<HelpKey>(setup || p.ajustes ? 'centro' : p.nuevo ? 'grupo_nuevo' : p.grupo ? 'grupo' : p.sesion ? 'sesion'
+  // Paso en el que está el docente (barra superior) y grupo con el que trabaja
+  const paso = $derived<Paso | null>(p.ajustes ? null : p.perfil || p.plan ? 3 : p.grupo && !p.nuevo || p.sesion || p.obs ? 2 : 1);
+  const grupoActual = $derived(p.nuevo ? null : (p.grupo ?? p.obs ?? p.perfil ?? p.plan)?.id ?? (p.sesion ? live.session?.groupId : null) ?? null);
+  const helpKey = $derived<HelpKey>(setup ? 'centro' : p.ajustes ? 'mi_perfil' : p.nuevo ? 'grupo_nuevo' : p.grupo ? 'grupo' : p.sesion ? 'sesion'
     : p.obs ? 'observacion' : p.perfil ? 'perfil' : p.plan ? 'plan' : 'grupos');
 </script>
 
@@ -63,16 +69,18 @@
     <div class="principal">
       <header class="app-header">
         <a class="marca" href="#/" style="display:flex;align-items:center;gap:10px"><Prisma size={34} title="" />Prisma <span>LEdui</span></a>
-        {#if center && teacher}
-          <a class="quien" href="#/ajustes" title="Cambiar mis datos">
-            <span>{teacher.nombre}</span><span class="muted">{teacher.centro} · {center}</span></a>
-        {/if}
         <span style="margin-left:auto"></span>
-        {#if live.session}<a class="chip ok" href="#/sesion">● Test en directo</a>{/if}
+        {#if live.session}<a class="en-directo" href="#/sesion"><i aria-hidden="true"></i>Prueba en directo</a>{/if}
+        {#if center && teacher}
+          <a class="quien" href="#/mi-perfil" title="Mi perfil: mis datos, copia y borrado">
+            <span class="ini" aria-hidden="true">{teacher.nombre.trim().charAt(0).toLocaleUpperCase('es')}</span>
+            <span class="txt"><span>{teacher.nombre}</span><small>{teacher.centro} · {center}</small></span></a>
+        {/if}
         <button type="button" class="btn peq" class:primario={ui.help} class:secundario={!ui.help} aria-pressed={ui.help} onclick={toggleHelp}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .9-1 1.6v.4M12 17v.3" stroke-linecap="round"/></svg>
           Ayuda</button>
       </header>
+      {#if !setup && center !== undefined && teacher !== undefined && !error}<PasosApp actual={paso} grupo={grupoActual} />{/if}
 
       <main class="app-main">
         {#if error}
@@ -81,12 +89,10 @@
           <p class="muted">Cargando…</p>
         {:else if setup}
           <h1>Bienvenida</h1>
-          <p style="margin:0;max-width:720px">Antes de empezar, dinos quién eres y en qué centro trabajas. Aparecerá en los perfiles y planes que imprimas, para que siempre se sepa de quién son.</p>
-          <DatosDocente code={center ?? ''} teacher={teacher} onsaved={saved} />
+          <p style="margin:0;max-width:720px">Antes de empezar, dinos quién eres y en qué centro trabajas. Estos datos se guardan solo en este equipo y aparecen en lo que imprimas, para que siempre se sepa de quién es cada perfil o plan. A las estadísticas de uso solo llega el código de centro.</p>
+          <DatosDocente code={center ?? ''} teacher={teacher} boton="Empezar" onsaved={saved} />
         {:else if p.ajustes}
-          <a href="#/">← Mis grupos</a>
-          <h1>Mis datos</h1>
-          <DatosDocente code={center ?? ''} teacher={teacher} onsaved={saved} oncancel={() => go('/')} />
+          <MiPerfil code={center ?? ''} teacher={teacher} onsaved={(c, t) => { center = c; teacher = t; }} />
         {:else if !pack}
           <p class="muted">Cargando contenido…</p>
         {:else}
@@ -111,7 +117,14 @@
   .marco { display: flex; min-height: 100vh; align-items: stretch; }
   .principal { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .principal :global(.app-main) { flex: 1; }
-  .quien { display: flex; flex-direction: column; line-height: 1.25; border-left: 1px solid var(--linea); padding-left: 14px; text-decoration: none; color: var(--tinta); font-size: 14px; }
-  .quien .muted { font-size: 12px; }
-  .quien:hover span:first-child { color: var(--azul); }
+  .quien { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #FFF; font-size: 14px; padding: 6px 12px 6px 6px; border-radius: 999px; }
+  .quien:hover { background: rgba(255,255,255,.1); color: #FFF; }
+  .quien .ini { width: 34px; height: 34px; border-radius: 50%; background: var(--magenta); display: inline-flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; }
+  .quien .txt { display: flex; flex-direction: column; line-height: 1.25; }
+  .quien small { font-size: 12px; color: #C8D2EA; }
+  .en-directo { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--marino); background: var(--lima); padding: 6px 14px; border-radius: 999px; text-decoration: none; }
+  .en-directo i { width: 9px; height: 9px; border-radius: 50%; background: #1F6B3A; animation: latido 1.4s ease-in-out infinite; }
+  @keyframes latido { 50% { transform: scale(1.5); opacity: .5; } }
+  @media (prefers-reduced-motion: reduce) { .en-directo i { animation: none; } }
+  .principal :global(.app-header .btn.secundario) { border-color: #FFF; }
 </style>

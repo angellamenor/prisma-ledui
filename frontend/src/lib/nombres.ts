@@ -1,6 +1,6 @@
 // Nombres abreviados del alumnado y nombres de archivo para imprimir.
-// La lista de clase guarda «Apellidos, Nombre». Fuera de la tabla del grupo se muestra
-// solo el nombre con las iniciales de los apellidos: «Ejemplo Uno, Ana» → «Ana E. U.»
+// La lista de clase guarda "Apellidos, Nombre". Fuera de la tabla del grupo se muestra
+// solo el nombre con las iniciales de los apellidos: "Ejemplo Uno, Ana" → "Ana E. U."
 
 const PARTICULAS = new Set(['de', 'del', 'la', 'las', 'los', 'y', 'e']);
 
@@ -18,7 +18,7 @@ function partes(nombre: string): { pila: string; apellidos: string[] } {
   return { pila, apellidos: resto };
 }
 
-/** Letras de las iniciales de los apellidos, sin partículas: «de la Fuente Ruiz» → ['F', 'R'] */
+/** Letras de las iniciales de los apellidos, sin partículas: "de la Fuente Ruiz" → ['F', 'R'] */
 export function inicialesApellidos(nombre: string): string[] {
   const { apellidos } = partes(nombre);
   return apellidos
@@ -26,14 +26,14 @@ export function inicialesApellidos(nombre: string): string[] {
     .map(a => a.charAt(0).toLocaleUpperCase('es'));
 }
 
-/** «Ejemplo Uno, Ana» → «Ana E. U.» */
+/** "Ejemplo Uno, Ana" → "Ana E. U." */
 export function nombreCorto(nombre: string): string {
   const { pila } = partes(nombre);
   const ini = inicialesApellidos(nombre);
   return [pila, ini.map(i => `${i}.`).join(' ')].filter(Boolean).join(' ') || nombre.trim();
 }
 
-/** Letras para el avatar: inicial del nombre + del primer apellido («IC») */
+/** Letras para el avatar: inicial del nombre + del primer apellido ("IC") */
 export function iniciales(nombre: string): string {
   const { pila } = partes(nombre);
   return (pila.charAt(0) + (inicialesApellidos(nombre)[0] ?? '')).toLocaleUpperCase('es');
@@ -48,12 +48,12 @@ export function trozoArchivo(texto: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-/** Nombre de archivo al imprimir: partes no vacías unidas por «_». */
+/** Nombre de archivo al imprimir: partes no vacías unidas por "_". */
 export function nombreArchivo(...trozos: (string | undefined | null)[]): string {
   return trozos.map(t => trozoArchivo(t ?? '')).filter(Boolean).join('_');
 }
 
-/** «Ejemplo Uno, Ana» → «Ana_EU» */
+/** "Ejemplo Uno, Ana" → "Ana_EU" */
 export function alumnoArchivo(nombre: string): string {
   const { pila } = partes(nombre);
   return nombreArchivo(pila) + (inicialesApellidos(nombre).length ? '_' + inicialesApellidos(nombre).join('') : '');

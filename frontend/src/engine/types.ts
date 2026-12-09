@@ -8,16 +8,16 @@ export type StageCode = 'infantil' | 'primaria' | 'secundaria' | 'bachillerato' 
 export interface ScoringConfig {
   threshold_level2: number;   // puntuación 0..1 a partir de la cual es nivel 2
   threshold_level3: number;   // … nivel 3
-  possible_l4_min: number;    // ambas fuentes ≥ → «posible nivel 4»
+  possible_l4_min: number;    // ambas fuentes ≥ → "posible nivel 4"
   discrepancy_levels: number; // diferencia de niveles que impide promediar
   min_answered_ratio: number; // proporción mínima de ítems respondidos para usar una fuente
   /** Qué nivel provisional se muestra cuando hay discrepancia (pendiente de decidir) */
   discrepancy_policy?: 'max' | 'teacher' | 'student';
-  /** ¿Puede marcarse «posible nivel 4» solo con la lectura del tutor? */
+  /** ¿Puede marcarse "posible nivel 4" solo con la lectura del tutor? */
   l4_teacher_only?: boolean;
   /** Proporción mínima del grupo con perfil para abrir el plan para toda la clase (0,60 por defecto) */
   plan_min_ratio?: number;
-  /** Regla «valorar con orientación»: nivel mínimo (3) en al menos N dimensiones de apoyo (2), en los dos momentos del curso */
+  /** Regla "valorar con orientación": nivel mínimo (3) en al menos N dimensiones de apoyo (2), en los dos momentos del curso */
   orient_min_level?: number;
   orient_min_dims?: number;
 }
@@ -36,7 +36,7 @@ export interface Dimension {
   short_name: string;
   /** 'enhancer' solo existe en contenido anterior a la 0.7 (Pensamiento crítico) */
   kind: 'support' | 'enhancer';
-  /** false: la dimensión no cuenta para la regla «valorar con orientación» (Implicación) */
+  /** false: la dimensión no cuenta para la regla "valorar con orientación" (Implicación) */
   in_orient_rule?: boolean;
 }
 

@@ -2,28 +2,19 @@
   import { db, type Group } from '../lib/db';
   import type { FullPack } from '../lib/content';
   import { live, closeSession } from './session.svelte';
+  import { PASOS } from './PasosApp.svelte';
   let { pack }: { pack: FullPack } = $props();
   let groups = $state<Group[]>([]);
   db.groups().then(g => (groups = g));
   const etapa = (s: string) => pack.stages.find(x => x.code === s)?.name ?? s;
 
   async function remove(g: Group) {
-    if (!confirm(`Se borrarán el grupo «${g.name}» y todos sus resultados de este equipo. No se puede deshacer. ¿Continuar?`)) return;
+    if (!confirm(`Se borrarán el grupo "${g.name}" y todos sus resultados de este equipo. No se puede deshacer. ¿Continuar?`)) return;
     if (live.session?.groupId === g.id) await closeSession();
     await db.deleteGroup(g.id);
     groups = await db.groups();
   }
 
-  // Empezar de cero en este equipo (útil para hacer pruebas)
-  let confirmando = $state(false);
-  let borrando = $state(false);
-  async function borrarTodo() {
-    borrando = true;
-    if (live.session) await closeSession();
-    await db.borrarTodo();
-    location.hash = '/';
-    location.reload();
-  }
 </script>
 
 <div class="botonera" style="justify-content:space-between">
@@ -32,9 +23,24 @@
 </div>
 
 {#if groups.length === 0}
-  <section class="panel">
-    <h2>Aún no tienes grupos</h2>
-    <p style="margin:0">Crea un grupo pegando la lista de tu clase. Después podrás abrir el test, completar la observación y ver los perfiles.</p>
+  <section class="inicio">
+    <h2>Así funciona Prisma LEdui</h2>
+    <ol class="tres">
+      {#each PASOS as p (p.n)}
+        <li style:--c={p.color}>
+          <span class="n">{p.n}</span>
+          <svg viewBox="0 0 64 64" aria-hidden="true" class="ico">
+            {#if p.n === 1}<rect x="10" y="8" width="44" height="50" rx="8" /><path d="M22 24h20M22 34h20M22 44h12" />
+            {:else if p.n === 2}<rect x="14" y="6" width="36" height="52" rx="7" /><path d="M26 50h12" /><path d="M24 26l6 6 11-12" />
+            {:else}<path d="M32 6 54.5 19v26L32 58 9.5 45V19Z" /><path d="M32 6v52M9.5 19l45 26M54.5 19l-45 26" opacity=".4" />{/if}
+          </svg>
+          <strong>{p.titulo}</strong>
+          <span>{p.n === 1 ? 'Pega la lista de tu clase. Los nombres se quedan en este equipo.'
+            : p.n === 2 ? 'Todo el grupo responde a la vez desde sus dispositivos y tú completas tu observación.'
+            : 'Cada alumno tiene su perfil con medidas para el aula, y el grupo, su plan para toda la clase.'}</span>
+        </li>
+      {/each}
+    </ol>
     <div><a class="btn fuerte" href="#/grupo/nuevo">Crear mi primer grupo</a></div>
   </section>
 {:else}
@@ -61,28 +67,15 @@
 {/if}
 <p class="muted">Contenido en uso: versión {pack.version}. Los datos del alumnado se guardan solo en este equipo.</p>
 
-<section class="reinicio">
-  {#if !confirmando}
-    <div class="botonera" style="justify-content:space-between">
-      <span class="muted">¿Quieres empezar de cero en este equipo?</span>
-      <button type="button" class="btn secundario peq" onclick={() => (confirmando = true)}>Borrar todos los datos de este equipo</button>
-    </div>
-  {:else}
-    <div class="aviso revisar" role="alert" style="flex-direction:column;align-items:flex-start;gap:6px">
-      <strong>Se borrará todo lo guardado en este navegador y no se podrá recuperar:</strong>
-      <span>tus datos y los del centro, todos los grupos, el alumnado, los resultados del test, las observaciones, los perfiles, el seguimiento del curso y el historial de sesiones. La aplicación volverá a preguntar quién la usa.</span>
-      <span>No afecta a otros equipos ni a las estadísticas de uso ya enviadas.</span>
-    </div>
-    <div class="botonera">
-      <button type="button" class="btn peligro" disabled={borrando} onclick={borrarTodo}>{borrando ? 'Borrando…' : 'Sí, borrarlo todo'}</button>
-      <button type="button" class="btn secundario" disabled={borrando} onclick={() => (confirmando = false)}>Cancelar</button>
-    </div>
-  {/if}
-</section>
-
 <style>
-  .reinicio { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--linea); display: flex; flex-direction: column; gap: 12px; }
-  .peligro { background: #B3261E; color: #FFF; border-color: #B3261E; }
-  .peligro:hover:not(:disabled) { background: #8C1D18; }
+  .inicio { background: var(--marino); color: #FFF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 22px; }
+  .inicio h2 { color: #FFF; }
+  .inicio .btn.fuerte { background: var(--lima); color: var(--marino); font-weight: 700; }
+  .tres { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  .tres li { position: relative; background: #FFF; color: var(--tinta); border-radius: 16px; padding: 22px 20px 20px; display: flex; flex-direction: column; gap: 8px; border-top: 8px solid var(--c); }
+  .tres .n { position: absolute; top: -18px; right: 16px; width: 42px; height: 42px; border-radius: 50%; background: var(--c); color: #FFF; font-size: 20px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; border: 3px solid var(--marino); }
+  .tres .ico { width: 52px; height: 52px; fill: none; stroke: var(--c); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .tres strong { font-weight: 500; font-size: 19px; color: var(--marino); }
+  .tres span { font-size: 14px; color: var(--gris); }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>

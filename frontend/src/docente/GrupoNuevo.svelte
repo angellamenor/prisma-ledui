@@ -12,7 +12,6 @@
   let stage = $state<StageCode>('primaria');
   let text = $state('');
   let alfa = $state(false);
-  let solo = $state<Record<string, boolean>>({});
 
   const parsed = $derived(parseClassList(text));
   const rows = $derived.by(() => {
@@ -26,7 +25,7 @@
   const noTest = $derived(pack.stages.find(s => s.code === stage)?.student_test === 'none');
 
   async function save() {
-    const students: Student[] = valid.map(r => ({ num: r.num!, nombre: r.nombre, modality: noTest || solo[r.nombre] ? 'teacher_only' : 'full' }));
+    const students: Student[] = valid.map(r => ({ num: r.num!, nombre: r.nombre, modality: 'full' }));
     const g = { id: newId(), name: name.trim() || 'Grupo sin nombre', stage, createdAt: new Date().toISOString(), students };
     await db.saveGroup(g);
     void track('class_created', { stage, version: pack.version });
@@ -39,7 +38,7 @@
   <h1>Crear un grupo</h1>
 </div>
 
-<div class="aviso">Escribe los nombres de tu alumnado con el formato «Apellidos, Nombre», uno por línea, o cópialos de algún listado (por ejemplo, el Excel de Delphos). Si pegas filas completas, solo se lee la columna de los nombres: el resto se descarta al momento. Los nombres se quedan en este equipo y nunca se envían al servidor.</div>
+<div class="aviso">Escribe los nombres de tu alumnado con el formato "Apellidos, Nombre", uno por línea, o cópialos de algún listado (por ejemplo, el Excel de Delphos). Si pegas filas completas, solo se lee la columna de los nombres: el resto se descarta al momento. Los nombres se quedan en este equipo y nunca se envían al servidor.</div>
 
 <section class="panel">
   <h2>Datos del grupo</h2>
@@ -50,7 +49,7 @@
         {#each pack.stages as s (s.code)}<option value={s.code}>{s.name}</option>{/each}
       </select></label>
   </div>
-  {#if noTest}<p class="muted" style="margin:0">En Infantil no hay test del alumno: todos van en modalidad «Solo docente».</p>{/if}
+  {#if noTest}<p class="muted" style="margin:0">En Infantil no hay prueba del alumno: solo respondes tú.</p>{/if}
 </section>
 
 <section class="panel">
@@ -72,7 +71,7 @@
       {#if rows.length}
         <div class="scroll-x">
           <table class="tabla">
-            <thead><tr><th>Nº</th><th>Apellidos, nombre</th>{#if !noTest}<th>Modalidad del test</th>{/if}</tr></thead>
+            <thead><tr><th>Nº</th><th>Apellidos, nombre</th></tr></thead>
             <tbody>
               {#each rows as r, i (i)}
                 <tr>
@@ -82,9 +81,6 @@
                     {#if r.aviso === 'sin_coma'}<br><span style="font-size:12px;color:var(--ambar-osc)">Sin coma: comprueba qué es nombre y qué apellidos</span>{/if}
                     {#if r.aviso === 'repetido'}<br><span style="font-size:12px;color:var(--ambar-osc)">Repetido: se ignorará</span>{/if}
                   </td>
-                  {#if !noTest}
-                    <td>{#if r.num}<button type="button" class="chip" class:revisar={solo[r.nombre]} onclick={() => (solo[r.nombre] = !solo[r.nombre])}>{solo[r.nombre] ? 'Solo docente' : 'Completa'}</button>{/if}</td>
-                  {/if}
                 </tr>
               {/each}
             </tbody>
