@@ -39,19 +39,27 @@ export async function latestPack(): Promise<FullPack> {
     return await packVersion(version);
   } catch (e) {
     const cached = await get<string>(`latest:${CONTENT_LOCALE}`);
-    if (cached) { const p = await get<FullPack>(`pack:${cached}`); if (p) return p; }
+    if (cached) { const p = await get<FullPack>(`pack:${cached}`); if (p) return comillasRectas(p); }
     throw e;
   }
+}
+
+/** Criterio de estilo: en la aplicación se usan comillas rectas ("…"), también en el contenido. */
+export function comillasRectas<T>(x: T): T {
+  if (typeof x === 'string') return x.replace(/[«»“”]/g, '"') as T;
+  if (Array.isArray(x)) return x.map(comillasRectas) as T;
+  if (x && typeof x === 'object') return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, comillasRectas(v)])) as T;
+  return x;
 }
 
 /** Una versión concreta: primero la guardada (las versiones publicadas no cambian). */
 export async function packVersion(version: string): Promise<FullPack> {
   const cached = await get<FullPack>(`pack:${version}`);
-  if (cached) return cached;
+  if (cached) return comillasRectas(cached);
   const p = await fetchJson<FullPack>(`/content/${encodeURIComponent(version)}`);
   await set(`pack:${version}`, p);
   await set(`latest:${CONTENT_LOCALE}`, version);
-  return p;
+  return comillasRectas(p);
 }
 
 export const studentItems = (p: FullPack, stage: StageCode) =>

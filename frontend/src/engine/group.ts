@@ -1,4 +1,4 @@
-// Vista «Plan para toda la clase»: suma los perfiles del grupo (apartado 10.5 del documento técnico).
+// Vista "Plan para toda la clase": suma los perfiles del grupo (apartado 10.5 del documento técnico).
 
 import type { ContentPack, DimNum, Profile } from './types';
 

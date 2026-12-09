@@ -13,7 +13,7 @@ export default defineConfig({
         short_name: 'Prisma LEdui',
         description: 'Respuesta educativa inclusiva. Servicio de Innovación Educativa · DG de Innovación Educativa y Centros · Consejería de Educación, Cultura y Deportes de Castilla-La Mancha',
         lang: 'es',
-        theme_color: '#252B54',
+        theme_color: '#1C2A50',
         background_color: '#FFFFFF',
         display: 'standalone',
         start_url: '/',

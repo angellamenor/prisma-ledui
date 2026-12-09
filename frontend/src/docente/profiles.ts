@@ -8,7 +8,10 @@ const DIMS: DimNum[] = [1, 2, 3, 4, 5, 6];
 
 export function buildProfile(pack: FullPack, group: Group, student: Student,
   result: TestResult | null, obs: Observation | null, adj: Adjustments): Profile {
-  let p = computeProfile(pack, group.stage, student.modality, result?.answers ?? {}, obs?.answers ?? {});
+  // Ya no hay modalidades: siempre se usan las dos fuentes que haya. Si el alumno no hizo la prueba,
+  // cuenta solo la observación del tutor (también en grupos antiguos marcados como "solo docente").
+  void student;
+  let p = computeProfile(pack, group.stage, 'full', result?.answers ?? {}, obs?.answers ?? {});
   for (const d of DIMS) {
     const l = adj.adjusted[d];
     if (l && l !== p.adjusted[d]) p = adjustLevel(pack, p, d, l, { withOrientation: true });
@@ -19,7 +22,7 @@ export function buildProfile(pack: FullPack, group: Group, student: Student,
 
 export interface StudentProfile {
   student: Student; profile: Profile | null; hasTest: boolean; hasObs: boolean;
-  /** Regla «valorar con orientación» (dos momentos del curso) */
+  /** Regla "valorar con orientación" (dos momentos del curso) */
   orientacion: ValorarOrientacion;
 }
 
@@ -64,6 +67,11 @@ export async function groupProfiles(pack: FullPack, group: Group): Promise<Stude
     out.push({ student: s, hasTest: !!result, hasObs: !!obs, profile, orientacion: valorarConOrientacion(pack, seg) });
   }
   return out;
+}
+
+/** Alumnado que hace la prueba: todo el grupo, salvo en las etapas sin prueba del alumno (Infantil). */
+export function alumnadoConPrueba(pack: FullPack, group: Group): Student[] {
+  return pack.stages.find(s => s.code === group.stage)?.student_test === 'none' ? [] : group.students;
 }
 
 /** ¿Hay datos de bastante alumnado para que el plan para toda la clase represente al grupo? */

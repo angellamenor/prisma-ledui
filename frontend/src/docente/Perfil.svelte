@@ -52,7 +52,7 @@
     return buildProfile(pack, group, student, result, obs, adj);
   });
 
-  // Seguimiento del curso: niveles por momento y regla «valorar con orientación»
+  // Seguimiento del curso: niveles por momento y regla "valorar con orientación"
   let seg = $state<Seguimiento>({});
   $effect(() => {
     const p = profile, g = group, st = student, pk = pack;
@@ -108,7 +108,7 @@
     <div class="botonera"><h1><span class="no-print">{student.nombre}</span><span class="solo-print">Perfil de {nombreCorto(student.nombre)}</span></h1>
       {#each profile.review as r (r.reason + r.dim)}<span class="chip revisar">Revisar con orientación · {reasonText[r.reason]} en {dimName(pack, r.dim)}</span>{/each}
     </div>
-    <span class="muted">{student.modality === 'full' ? 'Modalidad completa' : 'Solo docente'} · {result ? 'test recibido' : 'sin test del alumno'} · {obs ? 'observación hecha' : 'observación pendiente'} · contenido {pack.version}</span>
+    <span class="muted">{result ? 'prueba recibida' : 'sin prueba del alumno: cuenta solo tu observación'} · {obs ? 'observación hecha' : 'observación pendiente'} · contenido {pack.version}</span>
   </div>
 
   {#if orientacion?.activa}
@@ -159,7 +159,7 @@
       </div>
       {#if result}
         <div class="aviso" style="margin-top:4px">
-          <span>Tiempo total {fmt(totalMs)}{median !== null ? ` (mediana del grupo: ${fmt(median)})` : ''} · usó «Escuchar» en {listens} de {nItems} preguntas. Información de contexto: no cuenta en el nivel.</span>
+          <span>Tiempo total {fmt(totalMs)}{median !== null ? ` (mediana del grupo: ${fmt(median)})` : ''} · usó "Escuchar" en {listens} de {nItems} preguntas. Información de contexto: no cuenta en el nivel.</span>
         </div>
       {/if}
     </section>
@@ -191,7 +191,7 @@
               <ol>{#each s.sheet.classroom as t, i (i)}<li>{t}</li>{/each}</ol>
             </div>
             <div class="bloque">
-              <strong>Con IA <span class="chip">opcional</span></strong>
+              <strong>Con IA</strong>
               {#each s.sheet.prompts as k (k)}
                 {@const pr = promptByKey(k)}
                 {#if pr}

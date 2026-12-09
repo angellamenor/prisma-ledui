@@ -1,7 +1,7 @@
 <script lang="ts">
   import { db, type Group, type SessionLog } from '../lib/db';
   import { fechaCorta, hora } from '../lib/nombres';
-  import { groupProfiles, planGate } from './profiles';
+  import { alumnadoConPrueba, groupProfiles, planGate } from './profiles';
   import { setHelp } from './ui.svelte';
   import { go } from '../lib/router.svelte';
   import type { FullPack } from '../lib/content';
@@ -13,7 +13,6 @@
   let status = $state<Record<number, { test: boolean; obs: boolean }>>({});
   let history = $state<SessionLog[]>([]);
   let orientar = $state(new Set<number>());
-  let showAll = $state(false);
 
   async function load() {
     group = (await db.groups()).find(g => g.id === id) ?? null;
@@ -21,16 +20,15 @@
     for (const st of group?.students ?? []) s[st.num] = { test: !!(await db.result(id, st.num)), obs: !!(await db.observation(id, st.num)) };
     status = s;
     history = await db.history(id);
-    // Registra los niveles del momento actual y evalúa la regla «valorar con orientación»
+    // Registra los niveles del momento actual y evalúa la regla "valorar con orientación"
     if (group) orientar = new Set((await groupProfiles(pack, group)).filter(r => r.orientacion.activa).map(r => r.student.num));
   }
   load();
 
-  const withTest = $derived(group?.students.filter(s => s.modality === 'full') ?? []);
+  const withTest = $derived(group ? alumnadoConPrueba(pack, group) : []);
   const sessionHere = $derived(live.session?.groupId === id);
   const withData = $derived(Object.values(status).filter(x => x.test || x.obs).length);
   const gate = $derived(planGate(pack, group?.students.length ?? 0, withData));
-  const shown = $derived(showAll ? history : history.slice(0, 5));
   const durMin = (e: SessionLog) => e.closedAt ? Math.max(1, Math.round((+new Date(e.closedAt) - +new Date(e.openedAt)) / 60000)) : null;
 
   async function start() {
@@ -38,10 +36,6 @@
     if (live.session && !sessionHere && !confirm('Hay otra sesión del test abierta. Se cerrará para abrir esta. ¿Continuar?')) return;
     await openSession(group, pack.version);
     go('/sesion');
-  }
-  async function remove() {
-    if (!group || !confirm(`Se borrarán el grupo «${group.name}» y todos sus resultados de este equipo. ¿Continuar?`)) return;
-    await db.deleteGroup(id); go('/');
   }
 </script>
 
@@ -53,29 +47,80 @@
   <div>
     <a href="#/">← Mis grupos</a>
     <h1>{group.name}</h1>
-    <span class="muted">{pack.stages.find(s => s.code === group!.stage)?.name ?? group.stage} · {group.students.length} alumnos · {withTest.length} con test</span>
+    <span class="muted">{pack.stages.find(s => s.code === group!.stage)?.name ?? group.stage} · {group.students.length} alumnos{withTest.length ? '' : ' · sin prueba del alumno: solo tu observación'}</span>
   </div>
 
   <section class="panel">
     <div class="botonera" style="justify-content:space-between"><h2>Cómo se hace</h2>
       <button type="button" class="enlace" onclick={() => setHelp(true)}>Más ayuda</button></div>
     <ol class="pasos">
-      <li><strong>Abre la sesión y proyecta el QR.</strong> Todo el grupo hace el test a la vez (12–15 min).</li>
-      <li><strong>Cada alumno entra con su número de lista.</strong> No escribe su nombre.</li>
-      <li><strong>Cierra la sesión y completa la observación</strong> de cada alumno cuando te venga bien.</li>
+      {#if withTest.length}
+        <li><strong>Realiza la prueba al grupo y proyecta la pantalla.</strong> Todos responden a la vez (12–15 min) con su número de lista.</li>
+      {/if}
+      <li><strong>Completa tu observación</strong> de cada alumno cuando te venga bien.</li>
+      <li><strong>Consulta el perfil</strong> de cada alumno y el plan para toda la clase.</li>
     </ol>
     {#if withTest.length}
       <div class="botonera">
-        <button type="button" class="btn primario" onclick={() => (sessionHere ? go('/sesion') : start())}>{sessionHere ? 'Ver la sesión del test' : 'Abrir la sesión del test'}</button>
+        <button type="button" class="btn primario grande" onclick={() => (sessionHere ? go('/sesion') : start())}>{sessionHere ? 'Volver a la prueba en curso' : 'Realizar la prueba al grupo'}</button>
       </div>
     {/if}
   </section>
+
+  <div class="scroll-x">
+    <table class="tabla">
+      <thead><tr><th>Nº</th><th>Apellidos, nombre</th><th>Prueba</th><th>Observación</th><th>Perfil</th></tr></thead>
+      <tbody>
+        {#each group.students as s (s.num)}
+          <tr>
+            <td class="mono">{s.num}</td>
+            <td>{s.nombre}</td>
+            <td>
+              {#if !withTest.length}<span class="chip gris">Sin prueba</span>
+              {:else if status[s.num]?.test}<span class="chip ok">✓ Recibida</span>
+              {:else}<span class="chip">Pendiente</span>{/if}
+            </td>
+            <td><a class="btn peq" class:secundario={status[s.num]?.obs} class:primario={!status[s.num]?.obs} href={`#/observacion/${id}/${s.num}`}>{status[s.num]?.obs ? 'Revisar' : 'Completar'}</a></td>
+            <td>
+              {#if status[s.num]?.obs || status[s.num]?.test}<a href={`#/perfil/${id}/${s.num}`}>Ver perfil</a>{:else}<span class="muted">—</span>{/if}
+              {#if orientar.has(s.num)}<span class="chip revisar" title="Barreras persistentes en varias áreas en los dos momentos del curso">Valorar con orientación</span>{/if}
+            </td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+  </div>
+
+  <details class="historial">
+    <summary><h2>Historial de sesiones</h2><span class="muted">{history.length === 0 ? 'ninguna todavía' : history.length === 1 ? '1 sesión' : `${history.length} sesiones`}</span></summary>
+    {#if history.length === 0}
+      <p class="muted" style="margin:0">Aún no se ha realizado la prueba con este grupo.</p>
+    {:else}
+      <div class="scroll-x">
+        <table class="tabla">
+          <thead><tr><th>Fecha</th><th>Apertura</th><th>Cierre</th><th>Duración</th><th>Pruebas recibidas</th></tr></thead>
+          <tbody>
+            {#each history as e (e.openedAt)}
+              <tr>
+                <td>{fechaCorta(e.openedAt)}</td>
+                <td class="mono">{hora(e.openedAt)}</td>
+                <td>{#if e.closedAt}<span class="mono">{hora(e.closedAt)}</span>{#if fechaCorta(e.closedAt) !== fechaCorta(e.openedAt)} <span class="muted">({fechaCorta(e.closedAt)})</span>{/if}
+                  {:else if live.session?.openedAt === e.openedAt}<span class="chip ok">● Abierta</span>{:else}<span class="muted">—</span>{/if}</td>
+                <td>{durMin(e) !== null ? `${durMin(e)} min` : '—'}</td>
+                <td>{e.nums.length} de {e.expected}</td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
+    {/if}
+  </details>
 
   <section class="plan" class:abierto={gate.open}>
     <svg class="icono" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 41.3 14v20L24 44 6.7 34V14Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M24 4v40M6.7 14 41.3 34M41.3 14 6.7 34" stroke="currentColor" stroke-width="1.5" opacity=".45"/></svg>
     <div class="cuerpo">
       <h2>Plan para toda la clase</h2>
-      <p>Medidas comunes para todo el grupo, a partir de los perfiles. Nadie queda señalado y se ahorran adaptaciones individuales.</p>
+      <p>Toda mejora pensada para un alumno suele ser útil para toda la clase.</p>
       {#if !gate.open}
         <div class="umbral" role="img" aria-label={`${gate.withData} de ${gate.needed} perfiles necesarios`}>
           <span class="relleno" style:width={`${Math.min(100, (gate.withData / gate.needed) * 100)}%`}></span>
@@ -92,59 +137,6 @@
     {/if}
   </section>
 
-  <div class="scroll-x">
-    <table class="tabla">
-      <thead><tr><th>Nº</th><th>Apellidos, nombre</th><th>Test</th><th>Observación</th><th>Perfil</th></tr></thead>
-      <tbody>
-        {#each group.students as s (s.num)}
-          <tr>
-            <td class="mono">{s.num}</td>
-            <td>{s.nombre}</td>
-            <td>
-              {#if s.modality === 'teacher_only'}<span class="chip gris">Solo docente</span>
-              {:else if status[s.num]?.test}<span class="chip ok">✓ Recibido</span>
-              {:else}<span class="chip">Pendiente</span>{/if}
-            </td>
-            <td><a class="btn peq" class:secundario={status[s.num]?.obs} class:primario={!status[s.num]?.obs} href={`#/observacion/${id}/${s.num}`}>{status[s.num]?.obs ? 'Revisar' : 'Completar'}</a></td>
-            <td>
-              {#if status[s.num]?.obs || status[s.num]?.test}<a href={`#/perfil/${id}/${s.num}`}>Ver perfil</a>{:else}<span class="muted">—</span>{/if}
-              {#if orientar.has(s.num)}<span class="chip revisar" title="Barreras persistentes en varias áreas en los dos momentos del curso">Valorar con orientación</span>{/if}
-            </td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
-  </div>
-
-  <section class="panel">
-    <h2>Historial de sesiones</h2>
-    {#if history.length === 0}
-      <p class="muted" style="margin:0">Aún no se ha abierto ninguna sesión del test con este grupo.</p>
-    {:else}
-      <div class="scroll-x">
-        <table class="tabla">
-          <thead><tr><th>Fecha</th><th>Apertura</th><th>Cierre</th><th>Duración</th><th>Tests recibidos</th></tr></thead>
-          <tbody>
-            {#each shown as e (e.openedAt)}
-              <tr>
-                <td>{fechaCorta(e.openedAt)}</td>
-                <td class="mono">{hora(e.openedAt)}</td>
-                <td>{#if e.closedAt}<span class="mono">{hora(e.closedAt)}</span>{#if fechaCorta(e.closedAt) !== fechaCorta(e.openedAt)} <span class="muted">({fechaCorta(e.closedAt)})</span>{/if}
-                  {:else if live.session?.openedAt === e.openedAt}<span class="chip ok">● Abierta</span>{:else}<span class="muted">—</span>{/if}</td>
-                <td>{durMin(e) !== null ? `${durMin(e)} min` : '—'}</td>
-                <td>{e.nums.length} de {e.expected}</td>
-              </tr>
-            {/each}
-          </tbody>
-        </table>
-      </div>
-      {#if history.length > 5}
-        <div><button type="button" class="enlace" onclick={() => (showAll = !showAll)}>{showAll ? 'Ver solo las 5 últimas' : `Ver las ${history.length} sesiones`}</button></div>
-      {/if}
-    {/if}
-  </section>
-
-  <div class="botonera"><button type="button" class="btn secundario peq" onclick={remove}>Borrar grupo de este equipo</button></div>
 {/if}
 
 <style>
@@ -164,5 +156,13 @@
   .plan.abierto h2 { color: #FFF; }
   .plan.abierto .nota { color: #D5DCF5; }
   .plan.abierto .ir { background: #FFF; color: var(--azul-osc); font-weight: 500; }
+  .grande { min-height: 54px; padding: 0 30px; font-size: 17px; font-weight: 500; }
+  .historial { background: var(--panel); border-radius: 14px; padding: 16px 24px; }
+  .historial summary { cursor: pointer; display: flex; align-items: baseline; gap: 12px; list-style: none; }
+  .historial summary::-webkit-details-marker { display: none; }
+  .historial summary::before { content: '▸'; color: var(--azul); transition: transform .15s; display: inline-block; }
+  .historial[open] summary::before { transform: rotate(90deg); }
+  .historial[open] summary { margin-bottom: 14px; }
+  .historial h2 { font-size: 22px; }
   .pasos li::marker { color: var(--azul); font-weight: 700; }
 </style>

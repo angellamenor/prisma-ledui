@@ -11,8 +11,7 @@
   let group = $state<Group | null>(null);
   let answers = $state<TeacherAnswers>({});
   let wasComplete = false;
-  // Antes del primer cambio, los niveles con la observación anterior quedan guardados en su momento del curso
-  let previoRegistrado = false;
+  let guardando = $state(false);
 
   // El componente se recrea al cambiar de ruta ({#key} en Docente.svelte)
   // svelte-ignore state_referenced_locally
@@ -23,27 +22,33 @@
   const student = $derived(group?.students.find(s => s.num === num));
   const items = $derived(group ? observationItems(pack, group.stage) : []);
   const byDim = $derived(([1, 2, 3, 4, 5, 6] as DimNum[]).map(d => ({ d, items: items.filter(i => i.dimension_num === d) })).filter(x => x.items.length));
-  const answered = $derived(items.filter(i => answers[i.key] !== undefined).length);
+  // Lo habitual es no observar la conducta: todas empiezan en "Nunca" (la frecuencia más baja)
+  const NUNCA = $derived(Math.min(...pack.frequency.map(f => f.value)) as 0 | 1 | 2 | 3);
+  const valor = (key: string) => answers[key] ?? NUNCA;
+  const marcadas = $derived(items.filter(i => valor(i.key) !== NUNCA).length);
 
-  async function pick(key: string, v: 0 | 1 | 2 | 3) {
-    answers[key] = v;
-    if (!previoRegistrado && group) { previoRegistrado = true; await registrarMomentoAlumno(pack, group, num); }
-    await db.saveObservation(id, num, { answers: $state.snapshot(answers), updatedAt: new Date().toISOString() });
-    if (!wasComplete && items.every(i => answers[i.key] !== undefined)) {
-      wasComplete = true;
-      void track('observation_done', { stage: group?.stage, version: pack.version });
-    }
+  function pick(key: string, v: 0 | 1 | 2 | 3) { answers[key] = v; }
+
+  async function validar() {
+    if (!group || guardando) return;
+    guardando = true;
+    // Antes de sobrescribir, los niveles con la observación anterior quedan guardados en su momento del curso
+    await registrarMomentoAlumno(pack, group, num);
+    const completas: TeacherAnswers = {};
+    for (const it of items) completas[it.key] = valor(it.key);
+    await db.saveObservation(id, num, { answers: completas, updatedAt: new Date().toISOString() });
+    if (!wasComplete) void track('observation_done', { stage: group.stage, version: pack.version });
+    go(`/grupo/${id}`);
   }
-  const next = $derived(group?.students.find(s => s.num > num));
 </script>
 
 {#if group && student}
   <div>
     <a href={`#/grupo/${id}`}>← {group.name}</a>
     <h1>Observación · {student.nombre}</h1>
-    <span class="muted">{answered} de {items.length} respondidas · se guarda automáticamente</span>
+    <span class="muted">{marcadas === 0 ? 'Todas en "Nunca"' : `${marcadas} de ${items.length} conductas observadas`}</span>
   </div>
-  <div class="aviso">Piensa en las últimas semanas de clase. Marca con qué frecuencia observas cada conducta.</div>
+  <div class="aviso">Piensa en las últimas semanas de clase. Todas empiezan en "Nunca": cambia solo las conductas que hayas observado.</div>
 
   {#each byDim as grp (grp.d)}
     <section class="panel">
@@ -53,8 +58,8 @@
           <legend>{it.text}</legend>
           <div class="frec">
             {#each pack.frequency as f (f.value)}
-              <button type="button" class="btn peq" class:primario={answers[it.key] === f.value} class:secundario={answers[it.key] !== f.value}
-                aria-pressed={answers[it.key] === f.value} onclick={() => pick(it.key, f.value as 0 | 1 | 2 | 3)}>{f.label}</button>
+              <button type="button" class="btn peq" class:primario={valor(it.key) === f.value} class:secundario={valor(it.key) !== f.value}
+                aria-pressed={valor(it.key) === f.value} onclick={() => pick(it.key, f.value as 0 | 1 | 2 | 3)}>{f.label}</button>
             {/each}
           </div>
         </fieldset>
@@ -63,9 +68,9 @@
   {/each}
 
   <div class="botonera">
-    <a class="btn secundario" href={`#/grupo/${id}`}>Volver al grupo</a>
-    <a class="btn primario" href={`#/perfil/${id}/${num}`}>Ver perfil</a>
-    {#if next}<button type="button" class="btn fuerte" onclick={() => go(`/observacion/${id}/${next.num}`)}>Siguiente alumno →</button>{/if}
+    <button type="button" class="btn fuerte validar" disabled={guardando} onclick={validar}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      Validar</button>
   </div>
 {:else}
   <p class="muted">Cargando…</p>
@@ -76,4 +81,5 @@
   .item legend { float: left; flex: 1 1 320px; font-size: 15px; padding: 0; margin: 0; }
   .frec { display: flex; flex-wrap: wrap; gap: 8px; }
   .frec .btn { min-height: 40px; min-width: 110px; }
+  .validar { min-width: 180px; }
 </style>

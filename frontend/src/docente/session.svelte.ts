@@ -69,7 +69,7 @@ export async function openSession(g: Group, version: string) {
   const s: Session = { room: roomCode(), groupId: g.id, version, stage: g.stage, privateKey, publicJwk, openedAt: new Date().toISOString() };
   await db.saveSession(s);
   const h = await db.history(g.id);
-  h.unshift({ openedAt: s.openedAt, nums: [], expected: g.students.filter(x => x.modality === 'full').length });
+  h.unshift({ openedAt: s.openedAt, nums: [], expected: g.students.length });
   await db.saveHistory(g.id, h);
   live.session = s; live.progress = {}; live.lastError = '';
   await loadReceived(s);

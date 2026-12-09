@@ -1,36 +1,44 @@
 /* Prisma LEdui · estilos base (D11). Docente: estilo del Portal del Personal Docente.
    Alumnado (.alumno): lectura fácil, letra grande, objetivos táctiles amplios. */
 :root {
-  --azul: #3D5AD6; --azul-osc: #2E3A7A; --noche: #252B54; --bruma: #EEF0FB; --bruma-borde: #B9C2EE;
+  --azul: #3D5AD6; --azul-osc: #2E3A7A; --noche: #1C2A50; --bruma: #EEF0FB; --bruma-borde: #B9C2EE;
   --tinta: #1A1F33; --gris: #454B60; --gris-2: #5A6075; --linea: #E4E6EF; --panel: #F4F4F6;
   --hoja: #2E8A4E; --hoja-osc: #1F6B3A; --hoja-fondo: #E8F4EC;
   --ambar: #B85F00; --ambar-osc: #8A4700; --ambar-fondo: #FFF4E5;
   --info: #E3EEFB;
+  /* Pinceladas de la campaña #Inclusiónerestú (JCCM) */
+  --marino: #1C2A50; --magenta: #C145A9; --lima: #7FCD43; --cian: #5CCAE4; --naranja: #E36C33; --azul-jccm: #4683BD;
+  --rotulo: 'Londrina Solid', 'Roboto Condensed', system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body { font-family: Roboto, system-ui, sans-serif; color: var(--tinta); background: #FFFFFF; font-size: 16px; line-height: 1.5; }
 a { color: var(--azul); } a:hover { color: var(--noche); }
-h1 { margin: 0; font-size: 32px; font-weight: 400; color: var(--azul); line-height: 1.2; }
-h2 { margin: 0; font-size: 24px; font-weight: 400; color: var(--azul); }
+h1 { margin: 0; font-family: var(--rotulo); font-size: 38px; font-weight: 400; color: var(--marino); line-height: 1.1; letter-spacing: .01em; }
+h2 { margin: 0; font-family: var(--rotulo); font-size: 26px; font-weight: 400; color: var(--marino); letter-spacing: .01em; }
 h3 { margin: 0; font-size: 18px; font-weight: 500; }
 button, input, select, textarea { font: inherit; }
 :focus-visible { outline: 3px solid #9FB0EC; outline-offset: 2px; }
 
-.app-header { min-height: 64px; border-bottom: 1px solid var(--linea); display: flex; align-items: center; flex-wrap: wrap; gap: 14px; padding: 0 24px; background: #FFF; }
-.marca { font-size: 20px; font-weight: 700; color: var(--noche); text-decoration: none; }
-.marca span { color: var(--azul); }
-.app-main { width: 100%; max-width: 1240px; margin: 0 auto; padding: 24px 24px 56px; display: flex; flex-direction: column; gap: 20px; }
+.app-header { min-height: 64px; display: flex; align-items: center; flex-wrap: wrap; gap: 14px; padding: 0 24px; background: var(--marino); color: #FFF; position: relative; }
+/* Franja de colores de la campaña bajo la cabecera */
+.app-header::after { content: ''; position: absolute; left: 0; right: 0; bottom: -5px; height: 5px;
+  background: linear-gradient(90deg, var(--magenta) 0 20%, var(--lima) 20% 40%, var(--cian) 40% 60%, var(--naranja) 60% 80%, var(--azul-jccm) 80%); }
+.marca { font-family: var(--rotulo); font-size: 26px; font-weight: 400; color: #FFF; text-decoration: none; letter-spacing: .02em; }
+.marca span { color: var(--lima); }
+.marca:hover { color: #FFF; }
+.app-main { width: 100%; max-width: 1240px; margin: 0 auto; padding: 20px 24px 56px; display: flex; flex-direction: column; gap: 20px; }
 
-.panel { background: var(--panel); padding: 22px 24px; display: flex; flex-direction: column; gap: 16px; }
-.aviso { display: flex; gap: 12px; align-items: flex-start; padding: 14px 18px; border-bottom: 4px solid var(--azul); background: var(--info); font-size: 14px; }
+.panel { background: var(--panel); border-radius: 14px; padding: 22px 24px; display: flex; flex-direction: column; gap: 16px; }
+.aviso { display: flex; gap: 12px; align-items: flex-start; padding: 14px 18px; border-left: 6px solid var(--azul); border-radius: 10px; background: var(--info); font-size: 14px; }
 .aviso.ok { background: var(--hoja-fondo); border-color: var(--hoja); color: var(--hoja-osc); }
 .aviso.revisar { background: var(--ambar-fondo); border-color: var(--ambar); color: var(--ambar-osc); }
 .aviso.error { background: #FDECEC; border-color: #C62828; color: #8E1B1B; }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 24px; border-radius: 10px; border: 2px solid transparent; font-size: 16px; cursor: pointer; text-decoration: none; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 24px; border-radius: 999px; border: 2px solid transparent; font-size: 16px; cursor: pointer; text-decoration: none; }
 .btn.primario { background: var(--azul); color: #FFF; }
-.btn.fuerte { background: var(--azul-osc); color: #FFF; }
+.btn.fuerte { background: var(--marino); color: #FFF; }
+.btn.primario:hover:not(:disabled), .btn.fuerte:hover:not(:disabled) { filter: brightness(1.12); }
 .btn.secundario { background: #FFF; color: var(--azul); border-color: var(--azul); }
 .btn.peq { min-height: 36px; padding: 0 14px; font-size: 14px; border-width: 1px; }
 .btn:disabled { background: #C9CCD6; border-color: #C9CCD6; color: #FFF; cursor: not-allowed; }
@@ -40,7 +48,7 @@ label.campo { display: flex; flex-direction: column; gap: 6px; font-size: 13px; 
 .campo input, .campo select, .campo textarea { font-size: 16px; color: var(--tinta); background: #FFF; padding: 11px 13px; border: 1px solid #B9BDCC; border-radius: 4px; }
 
 .tabla { width: 100%; border-collapse: collapse; font-size: 14px; }
-.tabla th { background: var(--azul); color: #FFF; font-size: 11px; font-weight: 400; letter-spacing: .04em; text-transform: uppercase; text-align: left; padding: 13px 12px; }
+.tabla th { background: var(--marino); color: #FFF; font-size: 11px; font-weight: 400; letter-spacing: .04em; text-transform: uppercase; text-align: left; padding: 13px 12px; }
 .tabla td { padding: 10px 12px; vertical-align: middle; }
 .tabla tbody tr:nth-child(odd) td { background: #E8E8EC; }
 .tabla tbody tr:nth-child(even) td { background: #FAFAFB; }
@@ -61,7 +69,7 @@ label.campo { display: flex; flex-direction: column; gap: 6px; font-size: 13px; 
 
 /* ---------- Alumnado ---------- */
 .alumno { font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; background: #F4F6FC; min-height: 100vh; display: flex; flex-direction: column; }
-.alumno h1 { color: var(--tinta); font-weight: 700; font-size: clamp(24px, 3.2vw, 36px); line-height: 1.3; text-align: center; }
+.alumno h1 { font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; letter-spacing: 0; color: var(--tinta); font-weight: 700; font-size: clamp(24px, 3.2vw, 36px); line-height: 1.3; text-align: center; }
 .alumno .btn { font-size: 20px; min-height: 56px; border-radius: 14px; font-weight: 700; }
 .opcion { font: inherit; color: var(--tinta); text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; padding: 18px 20px; border-radius: 18px; background: #FFF; border: 4px solid var(--linea); min-height: 140px; }
 .opcion[aria-pressed="true"] { border-color: var(--azul); box-shadow: 0 10px 28px rgba(61,90,214,.18); }
@@ -70,7 +78,7 @@ label.campo { display: flex; flex-direction: column; gap: 6px; font-size: 13px; 
 .paso { display: flex; gap: 12px; align-items: center; }
 .paso b { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: var(--bruma); color: #2A3FA8; flex-shrink: 0; }
 
-/* Indicaciones «Con IA»: se respetan los saltos de línea (listas de la regla) */
+/* Indicaciones "Con IA": se respetan los saltos de línea (listas de la regla) */
 .texto-ia { font-size: 13px; white-space: pre-line; display: block; margin-top: 6px; }
 .ver-ia summary { cursor: pointer; color: var(--azul); font-size: 13px; }
 
@@ -80,7 +88,7 @@ label.campo { display: flex; flex-direction: column; gap: 6px; font-size: 13px; 
   @page { margin: 14mm; }
   body { font-size: 12px; }
   .solo-print { display: revert; }
-  .no-print, .app-header, .ayuda, .creditos { display: none !important; }
+  .no-print, .app-header, .pasos-app, .ayuda, .creditos { display: none !important; }
   .app-main { padding: 0; max-width: none; }
   .panel, section { break-inside: avoid; }
   .btn { display: none !important; }

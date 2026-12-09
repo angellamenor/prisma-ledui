@@ -29,15 +29,19 @@ with sync_playwright() as p:
     doc.goto(APP)
     doc.get_by_role('button', name='Docente').click()
     # Datos del docente: la provincia se rellena sola con el código (13 = Ciudad Real)
-    expect(doc.get_by_role('button', name='Guardar')).to_be_disabled()
-    doc.get_by_label('Tu nombre y apellidos').fill('Docente de Prueba')
+    expect(doc.get_by_role('button', name='Empezar')).to_be_disabled()
+    doc.get_by_label('Nombre y apellidos').fill('Docente de Prueba')
     doc.get_by_label('Código de centro').fill('13000001')
     doc.get_by_label('Nombre del centro').fill('CIFP Centro de Prueba')
     doc.get_by_label('Localidad').fill('Localidad de Prueba')
     expect(doc.get_by_label('Provincia')).to_have_value('Ciudad Real')
     doc.screenshot(path=f'{SHOTS}/0-docente-datos.png', full_page=True)
-    doc.get_by_role('button', name='Guardar').click()
+    doc.get_by_role('button', name='Empezar').click()
     expect(doc.locator('.quien')).to_contain_text('CIFP Centro de Prueba')
+    # Sin grupos: se explica el proceso en tres pasos (también en la barra superior)
+    expect(doc.get_by_text('Así funciona Prisma LEdui')).to_be_visible()
+    expect(doc.locator('.pasos-app [aria-current=step]')).to_contain_text('Crea el grupo')
+    doc.screenshot(path=f'{SHOTS}/0b-docente-tres-pasos.png', full_page=True)
     doc.get_by_role('link', name='Crear mi primer grupo').click()
     doc.get_by_label('Nombre del grupo').fill('5.º A · Prueba')
     doc.get_by_label(re.compile('pega aquí la lista')).fill(LISTA)
@@ -45,17 +49,23 @@ with sync_playwright() as p:
     expect(doc.get_by_text(re.compile('Se han descartado 3 columnas'))).to_be_visible()
     doc.screenshot(path=f'{SHOTS}/1-docente-crear-grupo.png', full_page=True)
     doc.get_by_role('button', name='Crear grupo').click()
-    doc.get_by_role('button', name='Abrir la sesión del test').click()
-    code = doc.locator('.grande').inner_text().replace(' · ', '')
+    expect(doc.locator('.pasos-app [aria-current=step]')).to_contain_text('Pasa la prueba')
+    doc.get_by_role('button', name='Realizar la prueba al grupo').click()
+    code = doc.locator('.codigo .grande').inner_text().replace(' · ', '')
     assert re.fullmatch(r'[A-Z0-9]{8}', code), code
     expect(doc.get_by_text('Sesión abierta')).to_be_visible()
     expect(doc.locator('.qr svg').first).to_be_visible()
+    expect(doc.get_by_role('button', name='Copiar código')).to_have_count(0)
+    doc.screenshot(path=f'{SHOTS}/3a-docente-sesion-abierta.png', full_page=True)
 
     # ---- Alumno n.º 1 en tableta: necesidad en Lingüística y Estructura
-    # Entra por el enlace del QR: el dispositivo pasa solo a modo alumnado y el código ya viene escrito
-    alu.goto(APP + '#/unirse/' + code)
-    expect(alu.get_by_label('Código de clase')).to_have_value(code[:4] + ' · ' + code[4:])
-    alu.get_by_label('Tu número de lista').fill('1')
+    # Entra por el QR (paso 1): el dispositivo pasa solo a modo alumnado; luego escribe el código (2) y su número (3)
+    alu.goto(APP + '#/unirse')
+    expect(alu.get_by_text('Has abierto la prueba')).to_be_visible()
+    alu.get_by_label(re.compile('código')).fill(code)
+    expect(alu.get_by_label(re.compile('código'))).to_have_value(code[:4] + ' · ' + code[4:])
+    alu.get_by_label(re.compile('número de lista')).fill('1')
+    alu.screenshot(path=f'{SHOTS}/2a-alumno-entrar.png')
     alu.get_by_role('button', name='Empezar').click()
     expect(alu.locator('.cuenta')).to_have_text('1 de 18')
     alu.screenshot(path=f'{SHOTS}/2-alumno-pregunta-tableta.png')
@@ -93,8 +103,10 @@ with sync_playwright() as p:
     # ---- Observación del alumno 1
     doc.once('dialog', lambda d: d.accept())
     doc.get_by_role('button', name='Cerrar la sesión').click()
-    # Historial: una sesión, cerrada, con 1 de 3 tests
-    expect(doc.locator('table.tabla').last).to_contain_text('1 de 3')
+    # Historial (desplegable): una sesión, cerrada, con 1 de 3 pruebas
+    doc.locator('details.historial summary').click()
+    expect(doc.locator('details.historial table')).to_contain_text('1 de 3')
+    expect(doc.get_by_role('button', name=re.compile('Borrar grupo'))).to_have_count(0)
     # Plan para toda la clase: bloqueado con 0 de 3 perfiles (hace falta el 60 % = 2)
     expect(doc.get_by_role('button', name='Ver el plan de aula')).to_be_disabled()
     expect(doc.get_by_text(re.compile('al menos 2 de 3 alumnos'))).to_be_visible()
@@ -104,14 +116,20 @@ with sync_playwright() as p:
     for fs in doc.locator('fieldset').all():
         texto = fs.inner_text()
         etiqueta = 'Con frecuencia' if ('Lingüística' in texto or 'Estructura' in texto) else 'Nunca'
+        expect(fs.get_by_role('button', name='Nunca')).to_have_attribute('aria-pressed', 'true')   # por defecto
         fs.get_by_role('button', name=etiqueta).click()
-    doc.get_by_role('link', name='Ver perfil').click()
+    expect(doc.get_by_role('link', name='Ver perfil')).to_have_count(0)
+    expect(doc.get_by_role('button', name=re.compile('Siguiente alumno'))).to_have_count(0)
+    doc.screenshot(path=f'{SHOTS}/4c-docente-observacion.png', full_page=True)
+    doc.get_by_role('button', name='Validar').click()
+    expect(doc.get_by_role('heading', level=1, name='5.º A · Prueba')).to_be_visible()
+    doc.get_by_role('link', name='Ver perfil').first.click()
     expect(doc.locator('table.tabla tbody tr')).to_have_count(6)
     niveles = doc.locator('table.tabla tbody tr td:nth-child(3) .nivel').all_inner_texts()
     print('Niveles del perfil:', niveles)
     assert niveles == ['3', '3', '1', '1', '1', '1'], niveles
     expect(doc.get_by_text(re.compile('Revisar con orientación · Nivel 3 en Lingüística'))).to_be_visible()
-    expect(doc.get_by_text(re.compile('usó «Escuchar»'))).to_be_visible()
+    expect(doc.get_by_text(re.compile('usó "Escuchar"'))).to_be_visible()
     doc.get_by_role('button', name='Copiar la indicación').first.click()
     expect(doc.get_by_role('button', name='Indicación copiada')).to_be_visible()
     expect(doc.get_by_text('Pégala en tu IA (Ctrl+V)').first).to_be_visible()
@@ -141,9 +159,8 @@ with sync_playwright() as p:
     # Observación del alumno 2: 2 de 3 perfiles → se abre el plan
     doc.get_by_role('link', name='Completar').first.click()
     expect(doc.locator('fieldset').first).to_be_visible()
-    for fs in doc.locator('fieldset').all():
-        fs.get_by_role('button', name='Nunca').click()
-    doc.get_by_role('link', name='← 5.º A · Prueba').click()
+    # Todo en "Nunca" (valor por defecto): basta con validar
+    doc.get_by_role('button', name='Validar').click()
     expect(doc.get_by_role('link', name='Ver el plan de aula')).to_be_visible()
     doc.screenshot(path=f'{SHOTS}/5c-docente-grupo-plan-disponible.png')
     doc.get_by_role('link', name='Ver el plan de aula').click()
@@ -152,19 +169,37 @@ with sync_playwright() as p:
     expect(doc.get_by_role('button', name='✓ En el plan de aula')).to_have_count(2)   # Lingüística y Estructura, propuestas por defecto
     doc.get_by_role('button', name='Añadir al plan de aula').first.click()
     expect(doc.get_by_role('button', name='✓ En el plan de aula')).to_have_count(3)
-    expect(doc.get_by_role('complementary', name='Ayuda')).to_contain_text('Toda adaptación es útil')
+    expect(doc.get_by_role('complementary', name='Ayuda')).to_contain_text('Toda mejora pensada para un alumno')
     doc.screenshot(path=f'{SHOTS}/6-docente-plan.png', full_page=True)
 
-    # ---- Borrar el grupo desde «Mis grupos»
+    # ---- Mi perfil: descargar la copia
+    doc.locator('.quien').click()
+    expect(doc.get_by_role('heading', level=1, name='Mi perfil')).to_be_visible()
+    with doc.expect_download() as d:
+        doc.get_by_role('button', name='Descargar mi perfil').click()
+    copia = f'{SHOTS}/copia-perfil.json'
+    d.value.save_as(copia)
+    doc.screenshot(path=f'{SHOTS}/7-docente-mi-perfil.png', full_page=True)
+
+    # ---- Borrar el grupo desde "Mis grupos"
     doc.get_by_role('link', name='Prisma LEdui').first.click()
     doc.once('dialog', lambda d: d.accept())
     doc.get_by_role('button', name='Borrar el grupo 5.º A · Prueba').click()
-    expect(doc.get_by_text('Aún no tienes grupos')).to_be_visible()
+    expect(doc.get_by_text('Así funciona Prisma LEdui')).to_be_visible()
+
+    # ---- Cargar la copia: vuelve el grupo con sus perfiles
+    doc.goto(APP + '#/mi-perfil')
+    doc.locator('input[type=file]').set_input_files(copia)
+    expect(doc.get_by_text('La copia trae 1 grupo')).to_be_visible()
+    doc.get_by_role('button', name='Cargar la copia').click()
+    expect(doc.get_by_role('link', name='5.º A · Prueba')).to_be_visible(timeout=10000)
+    doc.get_by_role('link', name='5.º A · Prueba').click()
+    expect(doc.get_by_role('link', name='Ver perfil')).to_have_count(2)
 
     assert not errores, errores
-    # ---- Borrar todos los datos del equipo: vuelve a «¿Quién eres?» y no queda nada
-    doc.goto(APP + '#/')
-    doc.get_by_role('button', name='Borrar todos los datos de este equipo').click()
+    # ---- Borrar todos los datos del equipo (desde Mi perfil): vuelve a "¿Quién eres?" y no queda nada
+    doc.goto(APP + '#/mi-perfil')
+    doc.get_by_role('button', name='Borrar todos los datos').click()
     doc.screenshot(path=f'{SHOTS}/9-docente-borrar-todo.png', full_page=True)
     doc.get_by_role('button', name='Sí, borrarlo todo').click()
     expect(doc.get_by_role('button', name='Docente')).to_be_visible(timeout=10000)

@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Una pregunta del test: una por pantalla, estructura siempre igual, audio, pausa y «No lo sé».
+  // Una pregunta del test: una por pantalla, estructura siempre igual, audio, pausa y "No lo sé".
   // Registra la conducta de respuesta (D14) sin mostrar nunca un cronómetro.
   import { onDestroy } from 'svelte';
   import type { UITestItem } from '../lib/content';

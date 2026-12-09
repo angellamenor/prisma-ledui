@@ -108,7 +108,7 @@ export const db = {
   plan: (g: string) => get<DimNum[]>(`plan:${g}`),
   savePlan: (g: string, dims: DimNum[]) => set(`plan:${g}`, dims),
 
-  /** Niveles de cada alumno en cada momento del curso (regla «valorar con orientación»). Solo niveles. */
+  /** Niveles de cada alumno en cada momento del curso (regla "valorar con orientación"). Solo niveles. */
   seguimiento: async (g: string, n: number) => (await get<Seguimiento>(`seg:${g}:${n}`)) ?? {},
   saveSeguimiento: (g: string, n: number, s: Seguimiento) => set(`seg:${g}:${n}`, s),
 
@@ -126,3 +126,61 @@ export const db = {
 };
 
 export const newId = () => crypto.randomUUID();
+
+/* ---------- Exportar e importar el perfil del docente ---------- */
+
+/** Claves de un grupo: resultados, observaciones, ajustes, plan, seguimiento e historial de sesiones */
+const DATOS_GRUPO = /^(res|obs|adj|seg):[^:]+:\d+$|^(plan|hist):[^:]+$/;
+
+export interface CopiaPerfil {
+  app: 'prisma-ledui';
+  formato: 1;
+  exportadoEl: string;
+  datos: Record<string, unknown>;
+}
+
+/**
+ * Todo lo del docente en un solo archivo, para llevarlo a otro equipo: sus datos, el código de centro,
+ * los grupos con el alumnado y todo lo trabajado con ellos. No incluye la sesión abierta (su clave
+ * privada no sale del equipo), el contenido descargado ni los contadores de uso.
+ */
+export async function exportarPerfil(): Promise<CopiaPerfil> {
+  const datos: Record<string, unknown> = {};
+  for (const k of await keys()) {
+    if (typeof k !== 'string') continue;
+    if (k === 'teacher' || k === 'centerCode' || k === 'groups' || DATOS_GRUPO.test(k)) datos[k] = await get(k);
+  }
+  return { app: 'prisma-ledui', formato: 1, exportadoEl: new Date().toISOString(), datos };
+}
+
+/** Comprueba que un archivo es una copia de Prisma LEdui y cuenta lo que trae. */
+export function leerCopia(x: unknown): { copia: CopiaPerfil; grupos: number } | null {
+  const c = x as CopiaPerfil;
+  if (!c || c.app !== 'prisma-ledui' || c.formato !== 1 || typeof c.datos !== 'object' || !c.datos) return null;
+  const grupos = c.datos.groups;
+  if (grupos !== undefined && !Array.isArray(grupos)) return null;
+  for (const k of Object.keys(c.datos)) if (!(k === 'teacher' || k === 'centerCode' || k === 'groups' || DATOS_GRUPO.test(k))) return null;
+  return { copia: c, grupos: (grupos as Group[] | undefined)?.length ?? 0 };
+}
+
+/**
+ * Incorpora una copia a este equipo. Los datos del docente se sustituyen; los grupos se suman a los
+ * que ya hay (si un grupo ya existe, la copia lo sustituye con todo lo suyo).
+ */
+export async function importarPerfil(c: CopiaPerfil) {
+  const d = c.datos;
+  if (d.teacher) await set('teacher', d.teacher);
+  if (typeof d.centerCode === 'string') await set('centerCode', d.centerCode);
+  const nuevos = (d.groups as Group[] | undefined) ?? [];
+  const todos = (await get<Group[]>('groups')) ?? [];
+  for (const g of nuevos) {
+    const i = todos.findIndex(x => x.id === g.id);
+    if (i >= 0) {
+      // Se sustituye entero: se borra antes lo que hubiera de ese grupo en este equipo
+      for (const k of await keys()) if (typeof k === 'string' && DATOS_GRUPO.test(k) && k.split(':')[1] === g.id) await del(k);
+      todos[i] = g;
+    } else todos.push(g);
+  }
+  await set('groups', todos);
+  for (const [k, v] of Object.entries(d)) if (DATOS_GRUPO.test(k)) await set(k, v);
+}

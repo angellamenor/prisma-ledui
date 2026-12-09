@@ -13,7 +13,7 @@
 <script lang="ts">
   // Hexágono por sectores. Cada dimensión es un sector: cuanto más relleno e intenso, más apoyo.
   // El sector vacío = nada específico que atender. Desde el contenido 0.7 las seis dimensiones son de apoyo;
-  // el ámbar («reto») solo aparece con contenido anterior, que tenía Pensamiento crítico como potenciadora.
+  // el ámbar ("reto") solo aparece con contenido anterior, que tenía Pensamiento crítico como potenciadora.
   let { sectors, mode = 'alumno' }: { sectors: Sector[]; mode?: 'alumno' | 'grupo' } = $props();
 
   const CX = 220, CY = 165, R = 112;

@@ -16,7 +16,7 @@
     </ul>
 
     {#if install.installed}
-      <div class="aviso ok">Instalada. Ábrela desde el escritorio o el menú de aplicaciones: «Prisma LEdui». Ya puedes cerrar esta pestaña.</div>
+      <div class="aviso ok">Instalada. Ábrela desde el escritorio o el menú de aplicaciones: "Prisma LEdui". Ya puedes cerrar esta pestaña.</div>
     {:else if install.canPrompt}
       <button type="button" class="btn fuerte grande" onclick={promptInstall}>Instalar Prisma LEdui</button>
       <span class="muted">Tardará unos segundos. Después se abrirá en su propia ventana.</span>
