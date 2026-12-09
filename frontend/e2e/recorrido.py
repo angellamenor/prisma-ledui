@@ -51,7 +51,13 @@ with sync_playwright() as p:
     doc.get_by_role('button', name='Ir a Mis grupos').click()
     expect(doc.get_by_text('Aún no tienes grupos')).to_be_visible()
     expect(doc.locator('.pasos-app [aria-current=step]')).to_contain_text('Crea el grupo')
+    # La ayuda empieza cerrada y el botón brilla con un bocadillo hasta que se pulsa por primera vez
+    expect(doc.locator('.bocadillo')).to_be_visible()
+    expect(doc.get_by_role('complementary', name='Ayuda')).to_have_count(0)
     doc.screenshot(path=f'{SHOTS}/0e-mis-grupos-vacio.png', full_page=True)
+    doc.get_by_role('button', name='Ayuda').click()
+    expect(doc.locator('.bocadillo')).to_have_count(0)
+    expect(doc.get_by_role('complementary', name='Ayuda')).to_be_visible()
     doc.get_by_role('link', name='Crear un grupo').click()
     doc.get_by_label('Nombre del grupo').fill('5.º A · Prueba')
     doc.get_by_label(re.compile('pega aquí la lista')).fill(LISTA)
@@ -60,12 +66,15 @@ with sync_playwright() as p:
     doc.get_by_role('button', name='Crear grupo').click()
     expect(doc.locator('.pasos-app [aria-current=step]')).to_contain_text('Pasa la prueba')
     doc.get_by_role('button', name='Realizar la prueba al grupo').click()
-    code = doc.locator('.codigo .grande').inner_text().replace(' · ', '')
+    code = re.sub(r'[\s·]', '', doc.locator('.codigo .grande').inner_text())
     assert re.fullmatch(r'[A-Z0-9]{8}', code), code
     expect(doc.get_by_text('Sesión abierta')).to_be_visible()
     expect(doc.locator('.qr svg').first).to_be_visible()
     expect(doc.get_by_role('button', name='Copiar código')).to_have_count(0)
     doc.screenshot(path=f'{SHOTS}/3a-docente-sesion-abierta.png', full_page=True)
+    doc.get_by_role('button', name='Proyectar en el aula').click()
+    doc.screenshot(path=f'{SHOTS}/3c-proyeccion.png')
+    doc.get_by_role('button', name='Cerrar', exact=True).click()
 
     # ---- Alumno n.º 1 en tableta: necesidad en Lingüística y Estructura
     # Entra por el QR (paso 1): el dispositivo pasa solo a modo alumnado; luego escribe el código (2) y su número (3)

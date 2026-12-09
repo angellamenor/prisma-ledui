@@ -5,6 +5,7 @@
   import { track } from '../lib/usage';
   import { groupSummary, planCoverage, rankMeasures, type DimNum } from '../engine';
   import Hexagono from './Hexagono.svelte';
+  import { colorDim } from './colores';
   import CopiarIndicacion from './CopiarIndicacion.svelte';
   import { groupProfiles, planGate, type StudentProfile } from './profiles';
   import { fechaArchivo, fechaCorta, nombreArchivo, nombreCorto } from '../lib/nombres';
@@ -109,7 +110,7 @@
           {#each summary as s (s.dim)}
             {@const n = profiles.length}
             <div class="fila">
-              <span class="nombre">{dimName(pack, s.dim)}</span>
+              <span class="nombre"><span class="punto" style:background={colorDim(s.dim)}></span>{dimName(pack, s.dim)}</span>
               <span class="barra" role="img" aria-label={`${s.distribution[1]} sin apoyo, ${s.distribution[2]} apoyo puntual, ${s.distribution[3]} sistemático, ${s.distribution[4]} con orientación`}>
                 <span style:width={`${s.distribution[2] / n * 100}%`} style:background={kind(s.dim) === 'enhancer' ? '#F6C98B' : '#9FB0EC'}></span>
                 <span style:width={`${s.distribution[3] / n * 100}%`} style:background={kind(s.dim) === 'enhancer' ? '#E08600' : '#3D5AD6'}></span>
@@ -132,7 +133,7 @@
         {@const on = chosen.includes(s.dim)}
         <article class="medida" class:on>
           <div class="botonera">
-            <strong>{dimName(pack, s.dim)}</strong>
+            <strong><span class="punto" style:background={colorDim(s.dim)}></span>{dimName(pack, s.dim)}</strong>
             <span class="chip" class:revisar={s.priority === 'Reto' || s.priority === 'Prioridad media'} class:gris={s.priority === 'Prioridad baja'}>{s.priority}</span>
             <span class="muted" style="margin-left:auto">Beneficia a <strong>{s.need}</strong> · {pct(s.ratio)}</span>
           </div>
@@ -168,6 +169,7 @@
 {/if}
 
 <style>
+  .punto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
   .dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; align-items: start; }
   .tarjeta { border: 1px solid var(--linea); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
   .cifras { background: var(--noche); color: #FFF; border-radius: 14px; padding: 18px 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; }

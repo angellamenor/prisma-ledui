@@ -141,7 +141,7 @@
             {@const lvl = profile.adjusted[d.dim]}
             {@const prov = isProvisional(profile, d.dim)}
             <tr>
-              <td>{dimName(pack, d.dim)}</td>
+              <td><span class="punto" style:background={colorDim(d.dim)}></span>{dimName(pack, d.dim)}</td>
               <td class="muted">{d.student ? d.student.level : '—'} · {d.teacher ? d.teacher.level : '—'}</td>
               <td>
                 <span class="nivel n{lvl}" class:prov title={prov ? 'Provisional: revisar con orientación' : `Medido ${d.measured}`}>{lvl}</span>
@@ -243,6 +243,7 @@
 <style>
   .seguimiento { display: flex; gap: 6px 14px; flex-wrap: wrap; font-size: 13px; }
   .dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; align-items: start; }
+  .punto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
   .retrato { width: 60px; height: 64px; flex-shrink: 0; }
   .ficha { border-left: 8px solid var(--c); }
   .tarjeta { border: 1px solid var(--linea); border-top: 6px solid var(--marino); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }

@@ -80,9 +80,14 @@
             <span class="ini" aria-hidden="true">{teacher.nombre.trim().charAt(0).toLocaleUpperCase('es')}</span>
             <span class="txt"><span>{teacher.nombre}</span><small>{teacher.centro} · {center}</small></span></a>
         {/if}
-        <button type="button" class="btn peq" class:primario={ui.help} class:secundario={!ui.help} aria-pressed={ui.help} onclick={toggleHelp}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .9-1 1.6v.4M12 17v.3" stroke-linecap="round"/></svg>
-          Ayuda</button>
+        <span class="ayuda-boton">
+          <button type="button" class="btn peq" class:primario={ui.help} class:secundario={!ui.help} class:brilla={!ui.ayudaVista && !intro} aria-pressed={ui.help} onclick={toggleHelp}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .9-1 1.6v.4M12 17v.3" stroke-linecap="round"/></svg>
+            Ayuda</button>
+          {#if !ui.ayudaVista && !intro && !setup}
+            <span class="bocadillo" role="status">En cualquier momento puedes pulsar aquí y tener ayuda sobre la pantalla en la que estás.</span>
+          {/if}
+        </span>
       </header>
       {#if !setup && center !== undefined && teacher !== undefined && !error}<PasosApp actual={paso} grupo={grupoActual} />{/if}
 
@@ -133,4 +138,10 @@
   @keyframes latido { 50% { transform: scale(1.5); opacity: .5; } }
   @media (prefers-reduced-motion: reduce) { .en-directo i { animation: none; } }
   .principal :global(.app-header .btn.secundario) { border-color: #FFF; }
+  .ayuda-boton { position: relative; }
+  .brilla { animation: brillo 1.8s ease-in-out infinite; }
+  @keyframes brillo { 0%, 100% { box-shadow: 0 0 0 0 rgba(127,205,67,.9); } 50% { box-shadow: 0 0 0 9px rgba(127,205,67,0); } }
+  .bocadillo { position: absolute; top: calc(100% + 12px); right: 0; z-index: 20; width: 250px; background: var(--lima); color: var(--marino); font-size: 14px; font-weight: 500; line-height: 1.35; padding: 10px 14px; border-radius: 12px; box-shadow: 0 8px 22px rgba(28,42,80,.25); }
+  .bocadillo::before { content: ''; position: absolute; top: -7px; right: 26px; border: 7px solid transparent; border-top: 0; border-bottom-color: var(--lima); }
+  @media (prefers-reduced-motion: reduce) { .brilla { animation: none; outline: 3px solid var(--lima); } }
 </style>

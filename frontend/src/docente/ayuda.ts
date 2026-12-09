@@ -105,9 +105,10 @@ No hay ningún servidor que guarde datos: la información va directamente del di
 
   perfil: `## Cómo leer el hexágono
 Cada sector es una dimensión. Cuanto más relleno e intenso, más apoyo necesita. Un sector vacío no requiere nada específico.
-- Azul claro: apoyo puntual (nivel 2).
-- Azul intenso: apoyo sistemático (nivel 3).
-- Azul noche: con orientación (nivel 4).
+- Cada dimensión tiene su color, el mismo en la observación, el perfil y el plan de aula.
+- Color suave: apoyo puntual (nivel 2).
+- Color intenso: apoyo sistemático (nivel 3).
+- Color pleno, hasta el borde: con orientación (nivel 4).
 - Implicación se lee igual: más relleno, más apoyo para que se implique (sentido de la tarea, reto ajustado, poder elegir). Incluye al alumno al que la tarea se le queda corta y necesita más reto.
 
 ## Los niveles

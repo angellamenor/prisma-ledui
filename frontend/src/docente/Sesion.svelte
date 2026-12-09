@@ -64,7 +64,7 @@
       <li style:--c="var(--magenta)"><span class="n">1</span><span class="que">Escanea el QR</span>
         <div class="qr" aria-label="Código QR para abrir el test" role="img">{@html qr}</div></li>
       <li style:--c="var(--cian)"><span class="n">2</span><span class="que">Escribe el código</span>
-        <span class="mono grande">{showCode(live.session.room)}</span></li>
+        <span class="mono grande" aria-label={showCode(live.session.room)}>{#each showCode(live.session.room).split(' · ') as parte (parte)}<span class="linea">{parte}</span>{/each}</span></li>
       <li style:--c="var(--lima)"><span class="n">3</span><span class="que">Escribe tu número de lista</span>
         <span class="lista" aria-hidden="true">?</span></li>
     </ol>
@@ -110,7 +110,7 @@
         <li style:--c="var(--magenta)"><span class="n">1</span><span class="que">Escanea el QR</span>
           <div class="qr grande-qr">{@html qr}</div></li>
         <li style:--c="var(--cian)"><span class="n">2</span><span class="que">Escribe el código</span>
-          <span class="mono grande">{showCode(live.session.room)}</span></li>
+          <span class="mono grande" aria-label={showCode(live.session.room)}>{#each showCode(live.session.room).split(' · ') as parte (parte)}<span class="linea">{parte}</span>{/each}</span></li>
         <li style:--c="var(--lima)"><span class="n">3</span><span class="que">Escribe tu número de lista</span>
           <span class="lista" aria-hidden="true">?</span></li>
       </ol>
@@ -133,17 +133,17 @@
   .mini-barra { width: 64px; height: 6px; border-radius: 3px; background: #E2E5EF; overflow: hidden; display: inline-flex; }
   .mini-barra span { background: var(--hoja); }
 
-  .codigo { background: var(--marino); color: #FFF; border-radius: 20px; padding: 22px; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
-  .tres-pasos { list-style: none; margin: 0; padding: 0; flex: 1 1 560px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .codigo { background: var(--marino); color: #FFF; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 18px; }
+  .tres-pasos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
   .tres-pasos li { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 10px; padding: 18px 12px 16px; border-radius: 16px; background: rgba(255,255,255,.07); border-top: 6px solid var(--c); text-align: center; }
   .tres-pasos .n { width: 38px; height: 38px; border-radius: 50%; background: var(--c); color: var(--marino); font-size: 19px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
   .tres-pasos .que { font-size: 15px; font-weight: 500; color: #FFF; }
   .qr { background: #FFF; padding: 7px; border-radius: 10px; width: 124px; height: 124px; flex-shrink: 0; }
   .qr :global(svg) { width: 100%; height: 100%; display: block; }
-  .grande { font-size: clamp(34px, 4.2vw, 56px); font-weight: 700; letter-spacing: .04em; line-height: 1.1; white-space: nowrap; margin: auto 0;
+  .grande { display: flex; flex-direction: column; align-items: center; font-size: clamp(34px, 3.6vw, 48px); font-weight: 700; letter-spacing: .08em; line-height: 1.15; white-space: nowrap; margin: auto 0;
     color: var(--marino); background: #FFF; border-radius: 12px; padding: 10px 16px; }
-  .lista { margin: auto 0; width: 72px; height: 72px; border-radius: 14px; border: 3px dashed rgba(255,255,255,.5); font-size: 36px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; color: #FFF; }
-  .proyectar { background: #FFF; color: var(--marino); min-height: 48px; }
+  .lista { margin: auto 0; width: 124px; height: 124px; border-radius: 18px; border: 4px dashed rgba(255,255,255,.6); font-size: 64px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; color: #FFF; }
+  .proyectar { background: #FFF; color: var(--marino); min-height: 48px; align-self: flex-start; }
 
   .leyenda { display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; color: var(--gris-2); }
   .leyenda b { color: var(--tinta); }
@@ -151,8 +151,8 @@
   .avatares { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 12px; }
   .avatar { background: #FFF; border: 2px solid var(--linea); border-radius: 16px; padding: 14px 8px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; transition: border-color .3s, background .3s; }
   .figura { position: relative; width: 88px; height: 92px; }
-  .num { position: absolute; top: -6px; left: -10px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: #FFF; border: 1px solid var(--linea); font-size: 12px; display: inline-flex; align-items: center; justify-content: center; color: var(--gris-2); }
-  .nombre { font-size: 14px; font-weight: 500; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .num { position: absolute; top: -10px; left: -16px; min-width: 38px; height: 38px; padding: 0 8px; border-radius: 19px; background: var(--marino); color: #FFF; font-size: 20px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(28,42,80,.25); }
+  .nombre { font-size: 16px; font-weight: 500; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .estado { font-size: 12px; color: var(--gris-2); }
   .avatar.curso { background: #FFF8DC; border-color: #F2D56B; }
   .avatar.curso .estado { color: #7A5B00; font-weight: 500; }
@@ -163,8 +163,8 @@
   .proyeccion .tres-pasos { flex: 0 1 auto; width: min(1200px, 100%); }
   .grande-p .que { font-size: clamp(20px, 2.4vw, 32px); }
   .grande-p .n { width: 56px; height: 56px; font-size: 28px; }
-  .grande-p .grande { font-size: clamp(48px, 6.5vw, 104px); padding: 16px 28px; }
-  .grande-p .lista { width: 110px; height: 110px; font-size: 64px; }
+  .grande-p .grande { font-size: clamp(56px, 6.5vw, 120px); padding: 18px 30px; }
+  .grande-p .lista { width: min(38vh, 22vw); height: min(38vh, 22vw); font-size: min(22vh, 13vw); border-width: 6px; border-radius: 28px; }
   .grande-qr { width: min(38vh, 26vw); height: min(38vh, 26vw); padding: 12px; }
   @media (max-width: 720px) { .tres-pasos { grid-template-columns: 1fr; } }
   @media (prefers-reduced-motion: reduce) { .abierta, .abierta i { animation: none; } .avatar { transition: none; } }
