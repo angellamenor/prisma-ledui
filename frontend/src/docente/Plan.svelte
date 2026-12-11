@@ -6,7 +6,7 @@
   import { groupSummary, planCoverage, rankMeasures, type DimNum } from '../engine';
   import Hexagono from './Hexagono.svelte';
   import { colorDim } from './colores';
-  import CopiarIndicacion from './CopiarIndicacion.svelte';
+  import TarjetaIndicacion from './TarjetaIndicacion.svelte';
   import { groupProfiles, planGate, type StudentProfile } from './profiles';
   import { fechaArchivo, fechaCorta, nombreArchivo, nombreCorto } from '../lib/nombres';
   import CabeceraImpresion from './CabeceraImpresion.svelte';
@@ -141,9 +141,7 @@
             <div class="bloque"><span class="etq ok">En el aula</span><span>{m.classroom}</span></div>
             {#if pr}
               <div class="bloque"><span class="etq">Con IA</span>
-                <span style="flex:1;min-width:0"><strong style="display:block;font-weight:500">{pr.title}</strong><details class="ver-ia"><summary>Ver la indicación</summary><span class="mono texto-ia">{pr.text}</span>
-                  <div style="margin-top:8px"><CopiarIndicacion texto={pr.text} alCopiar={() => copiada(pr.key)} /></div></details>
-                  <div style="margin-top:6px"><CopiarIndicacion texto={pr.text} alCopiar={() => copiada(pr.key)} /></div></span>
+                <span style="flex:1;min-width:0"><TarjetaIndicacion prompt={pr} stage={group.stage} alCopiar={() => copiada(pr.key)} /></span>
               </div>
             {/if}
           {:else}

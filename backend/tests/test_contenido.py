@@ -3,6 +3,7 @@ import asyncio
 import json
 import os
 import pathlib
+import re
 
 import asyncpg
 import pytest
@@ -106,3 +107,37 @@ def test_claves_repetidas_entre_hojas(tmp_path):
     with pytest.raises(ErrorHoja) as e:
         leer_varias([str(HOJA.parent / 'estructura.xlsx'), str(HOJA.parent / 'estructura.xlsx')])
     assert 'ya está en otra hoja' in str(e.value)
+
+
+def test_orientaciones_revision_diciembre():
+    """Indicaciones IA genéricas, de mejora o de ampliación, con dónde se aplican, un material clave
+    por dimensión y la edad del alumnado; y 3 pautas en el aula por dimensión y nivel."""
+    from tools.contenido import leer_varias
+    c = leer_varias([str(HOJA.parent / f'{d}.xlsx') for d in ['linguistica', *DIMENSIONES]])
+    ind = c.indicaciones.values()
+    assert all(p['kind'] in ('mejora', 'ampliacion') and p['uses'] for p in ind)
+    assert all('{{alumnado}}' in p['text'] for p in ind)
+    assert not [p['key'] for p in ind if re.search(r'\benunciado', p['text'], re.I)]
+    destacadas = {}
+    for p in ind:
+        if p['featured']:
+            assert p['kind'] == 'ampliacion'
+            destacadas.setdefault(p['key'].split('-')[1], []).append(p['key'])
+    assert sorted(destacadas) == ['EST', 'IMP', 'LIN', 'MUL', 'REG', 'SOC']
+    assert all(len(v) == 1 for v in destacadas.values())
+    assert all(len(f['classroom']) == 3 for f in c.fichas.values())
+    # En cada ficha, primero las mejoras y después las ampliaciones
+    for f in c.fichas.values():
+        tipos = [c.indicaciones[k]['kind'] for k in f['prompts']]
+        assert tipos == sorted(tipos, key=['mejora', 'ampliacion'].index)
+
+
+def test_columnas_de_indicacion_invalidas(tmp_path):
+    ruta = tmp_path / 'mala.xlsx'
+    wb = load_workbook(HOJA)
+    wb['Indicaciones IA']['C2'] = 'otra cosa'
+    wb['Indicaciones IA']['D3'] = 'pizarras'
+    wb.save(ruta)
+    with pytest.raises(ErrorHoja) as e:
+        leer(str(ruta))
+    assert 'mejora' in str(e.value) and 'pizarras' in str(e.value)

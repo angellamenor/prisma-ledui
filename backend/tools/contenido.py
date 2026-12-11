@@ -39,6 +39,13 @@ ETAPAS = ['infantil', 'primaria', 'secundaria', 'bachillerato', 'fp', 'otros']
 DIMENSIONES = {1: 'Lingüística', 2: 'Estructura y autonomía', 3: 'Regulación emocional y sensorial',
                4: 'Multimodal y visual', 5: 'Social y comunicativa', 6: 'Pensamiento crítico'}
 NO_LO_SE = 9  # orden reservado para «No lo sé» (no puntúa)
+# Indicaciones «Con IA»: si mejoran el material del docente o crean uno nuevo que lo amplía,
+# y en qué materiales se aplican sobre todo. El texto puede llevar {{alumnado}}: la app lo cambia
+# por la etapa y la edad del grupo al copiar la indicación.
+TIPOS_IND = {'mejora': 'mejora', 'ampliación': 'ampliacion', 'ampliacion': 'ampliacion'}
+USOS = {'explicaciones': 'explicaciones', 'textos': 'textos', 'tareas y exámenes': 'tareas',
+        'tareas': 'tareas', 'exámenes': 'tareas', 'examenes': 'tareas'}
+USOS_INV = {'explicaciones': 'explicaciones', 'textos': 'textos', 'tareas': 'tareas y exámenes'}
 
 # Hojas y columnas. El orden de las columnas es el de la hoja; la cabecera es lo que se lee.
 HOJAS = {
@@ -48,14 +55,15 @@ HOJAS = {
     'Observación': ['clave', 'dimensión', 'etapas', 'conducta observable', 'invertido', 'orden'],
     'Fichas · en el aula': ['dimensión', 'nivel', 'reglas LEdui', 'orden', 'orientación', 'base normativa'],
     'Fichas · con IA': ['dimensión', 'nivel', 'orden', 'clave indicación'],
-    'Indicaciones IA': ['clave', 'título', 'reglas LEdui', 'texto'],
+    'Indicaciones IA': ['clave', 'título', 'tipo de indicación', 'dónde se aplica', 'destacada', 'reglas LEdui', 'texto'],
     'Medidas de aula': ['clave', 'dimensión', 'en el aula', 'clave indicación'],
 }
 # Columnas que se pueden omitir al leer (informativas: aún no se guardan en la base de datos)
-OPCIONALES = {'base normativa'}
+OPCIONALES = {'base normativa', 'tipo de indicación', 'dónde se aplica', 'destacada'}
 ANCHOS = {'base normativa': 60, 'enunciado': 60, 'texto': 60, 'conducta observable': 70, 'orientación': 90, 'título': 34,
           'en el aula': 80, 'pasos (uno por línea)': 40, 'etiqueta': 30, 'texto para la voz': 40,
-          'etapas': 34, 'clave pregunta': 16, 'clave indicación': 20, 'clave': 16}
+          'etapas': 34, 'clave pregunta': 16, 'clave indicación': 20, 'clave': 16,
+          'tipo de indicación': 14, 'dónde se aplica': 30, 'destacada': 11}
 
 
 class ErrorHoja(Exception):
@@ -166,8 +174,21 @@ def leer(ruta: str) -> Contenido:
                 raise ErrorHoja(f'{donde}: clave, título y texto son obligatorios')
             if k in c.indicaciones:
                 raise ErrorHoja(f'{donde}: la clave {k} está repetida')
+            tipo = TIPOS_IND.get(_txt(r.get('tipo de indicación')).lower() or 'mejora')
+            if not tipo:
+                raise ErrorHoja(f'{donde}: el tipo de indicación es «mejora» o «ampliación»')
+            usos = []
+            for u in _txt(r.get('dónde se aplica')).replace(';', ',').split(','):
+                u = u.strip().lower()
+                if not u:
+                    continue
+                if u not in USOS:
+                    raise ErrorHoja(f'{donde}: «{u}» no vale en «dónde se aplica». Usa: explicaciones, textos, tareas y exámenes')
+                if USOS[u] not in usos:
+                    usos.append(USOS[u])
             c.indicaciones[k] = {'key': k, 'title': _txt(r['título']), 'text': _txt(r['texto']),
-                                 'rules': _lista_int(r['reglas LEdui'], donde)}
+                                 'rules': _lista_int(r['reglas LEdui'], donde), 'kind': tipo,
+                                 'uses': sorted(usos, key=list(USOS_INV).index), 'featured': _si(r.get('destacada'))}
         except ErrorHoja as e:
             errores.append(str(e))
 
@@ -339,9 +360,11 @@ def migracion(c: Contenido, base: str, version: str, origen: str, notas: str = '
 
     L.append('  -- Indicaciones «Con IA» (se añaden o se actualizan por su clave)')
     for p in c.indicaciones.values():
-        L.append(f'  INSERT INTO ai_prompt (release_id, key, title, text, rule_nums) VALUES (rid, {_q(p["key"])}, '
-                 f'{_q(p["title"])}, {_q(p["text"])}, {_arr(p["rules"])})\n'
-                 '    ON CONFLICT (release_id, key) DO UPDATE SET title = EXCLUDED.title, text = EXCLUDED.text, rule_nums = EXCLUDED.rule_nums;')
+        L.append(f'  INSERT INTO ai_prompt (release_id, key, title, text, rule_nums, kind, uses, featured) VALUES (rid, {_q(p["key"])}, '
+                 f'{_q(p["title"])}, {_q(p["text"])}, {_arr(p["rules"])}, {_q(p.get("kind", "mejora"))}, '
+                 f'{_arr(p.get("uses", []))}, {str(p.get("featured", False)).lower()})\n'
+                 '    ON CONFLICT (release_id, key) DO UPDATE SET title = EXCLUDED.title, text = EXCLUDED.text, rule_nums = EXCLUDED.rule_nums,\n'
+                 '      kind = EXCLUDED.kind, uses = EXCLUDED.uses, featured = EXCLUDED.featured;')
 
     L.append('  -- Test del alumnado')
     for p in c.preguntas:
@@ -447,7 +470,11 @@ def escribir(pack: dict, ruta: str, dims: list[int] | None = None) -> None:
                 usados.add(m['prompt'])
     for p in pack.get('prompts') or []:
         if not dims or p['key'] in usados:
-            hojas['Indicaciones IA'].append([p['key'], p['title'], ', '.join(map(str, p['rule_nums'])), p['text']])
+            hojas['Indicaciones IA'].append([p['key'], p['title'],
+                                             'ampliación' if p.get('kind') == 'ampliacion' else 'mejora',
+                                             ', '.join(USOS_INV[u] for u in p.get('uses') or []),
+                                             'sí' if p.get('featured') else 'no',
+                                             ', '.join(map(str, p['rule_nums'])), p['text']])
 
     for h, ws in hojas.items():
         for row in ws.iter_rows(min_row=2):
@@ -471,7 +498,9 @@ def _validaciones(h: str, ws) -> None:
         lista(col('tipo'), ','.join(TIPOS), 'Tipo de pregunta')
     if 'nivel' in cab:
         lista(col('nivel'), '1,2,3', 'Las fichas son de nivel 2 y 3 (el 1 lo cubre el plan de aula)')
-    for nombre in ('invertido', '«No lo sé»'):
+    if 'tipo de indicación' in cab:
+        lista(col('tipo de indicación'), 'mejora,ampliación', 'mejora: reescribe tu material · ampliación: crea un material nuevo que lo completa')
+    for nombre in ('invertido', '«No lo sé»', 'destacada'):
         if nombre in cab:
             lista(col(nombre), 'sí,no', '')
 

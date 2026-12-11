@@ -137,12 +137,19 @@ La herramienta se aplica dos veces por curso: de septiembre a diciembre y de ene
 Es información de contexto: no cuenta en el nivel.
 
 ## Fichas
-Solo aparecen para los niveles 2 y 3. Cada ficha tiene orientaciones "En el aula" e indicaciones "Con IA" que no incluyen datos del alumno.
+Solo aparecen para los niveles 2 y 3. Cada ficha tiene tres orientaciones "En el aula" e indicaciones "Con IA" que no incluyen datos del alumno.
+
+## Indicaciones con IA
+- Mejora tus materiales: la IA reescribe lo que ya tienes.
+- Amplía tus materiales: la IA crea uno nuevo que lo acompaña (un glosario, una agenda, un esquema…).
+- ★ Material clave: el más útil de esa dimensión.
+- "Úsala en" indica si sirve sobre todo para explicaciones, textos o tareas y exámenes.
+- Ya llevan la etapa y la edad de tu grupo, para que la IA ajuste el vocabulario y la extensión.
 
 ## Usar una indicación con IA
-1. Pulsa "Copiar" (está junto al título y también al final de "Ver la indicación").
+1. Pulsa "Copiar" (está debajo del título y también al final de "Ver la indicación").
 2. Pégala en tu asistente de IA con Ctrl+V.
-3. Sustituye lo que va entre corchetes, por ejemplo [Pega aquí tu enunciado], por tu material. Nunca pongas nombres ni datos del alumno.
+3. Sustituye [Pega aquí tu material] por tu explicación, texto, tarea o examen. Nunca pongas nombres ni datos del alumno.
 
 ## Imprimir
 Con "Imprimir el perfil". La hoja lleva el nombre del alumno con las iniciales de sus apellidos, el grupo, tus datos, el centro y las fechas del test y de la observación. Al guardar como PDF, el nombre de archivo ya viene puesto (por ejemplo, Ana_EU_Grupo_Centro_2026-12-02).`,

@@ -14,7 +14,11 @@ export interface UITestItem extends TestItem {
 }
 export interface UIObservationItem extends ObservationItem { text: string; sort: number }
 export interface Sheet { dimension: DimNum; level: number; rules: number[]; classroom: string[]; prompts: string[] }
-export interface Prompt { key: string; title: string; text: string }
+/** mejora: reescribe el material del docente · ampliacion: crea un material nuevo que lo completa */
+export type PromptKind = 'mejora' | 'ampliacion';
+/** Dónde se aplica sobre todo: explicaciones, textos, tareas y exámenes */
+export type PromptUse = 'explicaciones' | 'textos' | 'tareas';
+export interface Prompt { key: string; title: string; text: string; kind?: PromptKind; uses?: PromptUse[]; featured?: boolean }
 export interface ClassMeasure { key: string; dimension: DimNum; classroom: string; prompt: string | null }
 
 export interface FullPack extends ContentPack {

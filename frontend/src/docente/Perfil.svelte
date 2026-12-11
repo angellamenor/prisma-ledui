@@ -8,7 +8,7 @@
   import Hexagono from './Hexagono.svelte';
   import AvatarAlumno from './AvatarAlumno.svelte';
   import { colorDim } from './colores';
-  import CopiarIndicacion from './CopiarIndicacion.svelte';
+  import Indicaciones from './Indicaciones.svelte';
   import { buildProfile, registrarMomento } from './profiles';
   import { claveMomento, momentoDe, valorarConOrientacion, type Seguimiento } from '../engine';
 
@@ -93,7 +93,6 @@
   const sheets = $derived(profile ? sheetsFor(profile).map(x => ({ ...x, sheet: pack?.sheets?.find(s => s.dimension === x.dim && s.level === x.level) })) : []);
   const l4 = $derived(profile ? level4Dims(profile) : []);
   const coex = $derived(profile && pack ? activeCoexistence(pack, profile) : []);
-  const promptByKey = (k: string) => pack?.prompts?.find(p => p.key === k);
   const optionText = (key: string, sort: number | null | undefined) =>
     sort == null ? 'Sin respuesta' : pack?.test_items.find(i => i.key === key)?.options.find(o => o.sort === sort)?.text ?? '—';
   const freqText = (v: number | undefined) => v === undefined ? '—' : pack?.frequency.find(f => f.value === v)?.label ?? String(v);
@@ -194,18 +193,8 @@
             </div>
             <div class="bloque">
               <strong>Con IA</strong>
-              {#each s.sheet.prompts as k (k)}
-                {@const pr = promptByKey(k)}
-                {#if pr}
-                  <div class="prompt">
-                    <div class="botonera"><span style="flex:1;font-weight:500">{pr.title}</span>
-                      <CopiarIndicacion texto={pr.text} alCopiar={() => copiada(k)} /></div>
-                    <details class="ver-ia"><summary>Ver la indicación</summary><span class="mono texto-ia">{pr.text}</span>
-                      <div style="margin-top:8px"><CopiarIndicacion texto={pr.text} alCopiar={() => copiada(k)} /></div></details>
-                  </div>
-                {/if}
-              {/each}
-              <span class="muted" style="font-size:12px">Las indicaciones no incluyen datos del alumno.</span>
+              <Indicaciones claves={s.sheet.prompts} {pack} stage={group?.stage} alCopiar={copiada} />
+              <span class="muted" style="font-size:12px">Las indicaciones no incluyen datos del alumno: solo la etapa y la edad del grupo.</span>
             </div>
           </div>
         {:else}
@@ -250,5 +239,4 @@
   .fichas { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
   .bloque { background: #FFF; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
   .bloque ol, .bloque ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
-  .prompt { background: #F6F7FC; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
 </style>
