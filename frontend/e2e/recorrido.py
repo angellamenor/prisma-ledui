@@ -78,7 +78,7 @@ with sync_playwright() as p:
 
     # ---- Alumno n.º 1 en tableta: necesidad en Lingüística y Estructura
     # Entra por el QR (paso 1): el dispositivo pasa solo a modo alumnado; luego escribe el código (2) y su número (3)
-    alu.goto(APP + '#/unirse')
+    alu.goto(APP + '?unirse')   # lo que lleva el QR: una dirección web normal
     expect(alu.get_by_text('Has abierto la prueba')).to_be_visible()
     alu.get_by_label(re.compile('código')).fill(code)
     expect(alu.get_by_label(re.compile('código'))).to_have_value(code[:4] + ' · ' + code[4:])
@@ -91,23 +91,27 @@ with sync_playwright() as p:
         opciones = alu.locator('button.opcion')
         n = opciones.count()
         # Contenido real (contenido/*.xlsx): en Lingüística y Estructura se elige la respuesta que muestra
-        # la barrera; en el resto, la primera opción, que es siempre la respuesta esperada (puntúa 0).
-        elegido = 0
+        # la barrera; en el resto, la primera opción del contenido (data-orden=1), que es siempre la
+        # respuesta esperada (puntúa 0). Las preguntas y las opciones salen barajadas.
+        elegido = next(k for k in range(n) if opciones.nth(k).get_attribute('data-orden') == '1')
         for k in range(n):
             if any(t in opciones.nth(k).inner_text() for t in LITERALES + ESTRUCTURA):
                 elegido = k
         if i == 0:
             alu.screenshot(path=f'{SHOTS}/2b-alumno-linguistica.png')
-        opciones.nth(elegido).click()
-        if i == 3:   # la pausa se prueba en la primera pregunta que no es de Lingüística
+        if i == 3:   # la pausa
             alu.get_by_role('button', name='Pausa').click()
             expect(alu.get_by_role('dialog', name='En pausa')).to_be_visible()
             alu.get_by_role('button', name='Seguir').click()
+        opciones.nth(elegido).click()
         if i == 4:
             expect(doc.locator('.avatar.curso')).to_have_count(1)
             expect(doc.locator('.avatar.curso')).to_have_attribute('aria-label', re.compile(r'Ana P\. U\., número 1: Respondiendo · \d+/18'))
             doc.screenshot(path=f'{SHOTS}/3b-docente-sesion-en-curso.png')
-        alu.get_by_role('button', name=re.compile('Siguiente|Terminar')).click()
+        if i < 17:   # al elegir pasa sola a la siguiente
+            expect(alu.locator('.cuenta')).to_have_text(f'{i + 2} de 18')
+        else:
+            alu.get_by_role('button', name='Terminar').click()
     expect(alu.get_by_text('¡Terminado! Muchas gracias')).to_be_visible(timeout=10000)
     alu.screenshot(path=f'{SHOTS}/3-alumno-fin.png')
 

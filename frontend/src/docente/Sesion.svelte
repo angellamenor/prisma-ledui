@@ -22,7 +22,9 @@
   const nProg = $derived(students.filter(s => !live.received.includes(s.num) && live.progress[s.num]).length);
   const pct = (n: number) => (students.length ? (n / students.length) * 100 : 0);
   // El QR solo abre la aplicación en modo alumnado: el código de clase se escribe después (paso 2)
-  const joinUrl = $derived(live.session ? `${location.origin}/#/unirse` : '');
+  // Dirección pública de la app (VITE_PUBLIC_URL) o la de esta página. Sin "#", para que el móvil la reconozca como enlace.
+  const base = ((import.meta.env.VITE_PUBLIC_URL as string | undefined) || `${location.origin}${location.pathname}`).replace(/\/+$/, '');
+  const joinUrl = $derived(live.session ? `${base}/?unirse` : '');
   let qr = $state('');
   $effect(() => {
     if (joinUrl) QRCode.toString(joinUrl, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#1C2A50', light: '#FFFFFF' } }).then(s => (qr = s));

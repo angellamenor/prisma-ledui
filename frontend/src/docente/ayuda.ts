@@ -88,7 +88,7 @@ Desde Mis grupos.`,
 
 ## Lo que ves
 - Cada alumno aparece con su nombre y las iniciales de sus apellidos, para que puedas proyectar la pantalla. Los nombres completos solo están en tu equipo.
-- Gris y dormido: sin empezar. Amarillo, con una barra que se va llenando: respondiendo. Verde y con un corazón: terminado.
+- Gris y dormido: sin empezar. Amarillo, con una barra que se va llenando: respondiendo. Verde y con el pulgar arriba: terminado.
 
 ## Seguridad
 No hay ningún servidor que guarde datos: la información va directamente del dispositivo del alumno a tu equipo, cifrada, de modo que solo tu equipo puede abrirla. El servidor solo la reenvía en el momento.
@@ -99,7 +99,7 @@ No hay ningún servidor que guarde datos: la información va directamente del di
 
   observacion: `Piensa en las últimas semanas de clase y marca con qué frecuencia observas cada conducta.
 
-- Todas empiezan en "Nunca". Es lo habitual en la mayoría de los casos: cambia solo las conductas que hayas observado de forma concreta.
+- Todas están marcadas de inicio en "Nunca". Es lo habitual en la mayoría de los casos: cambia solo las conductas que hayas observado de forma concreta.
 - Pulsa "Validar" para guardar y volver al grupo.
 - En Primaria tu observación pesa un 65 % del resultado; en Secundaria, Bachillerato y FP, un 50 %. Si el alumno no ha hecho la prueba, y en Infantil, cuenta solo tu observación.`,
 

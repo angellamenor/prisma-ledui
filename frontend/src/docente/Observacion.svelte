@@ -53,7 +53,7 @@
     <span class="muted">{marcadas === 0 ? 'Todas en "Nunca"' : `${marcadas} de ${items.length} conductas observadas`}</span></div>
     </div>
   </div>
-  <div class="aviso">Piensa en las últimas semanas de clase. Todas empiezan en "Nunca": cambia solo las conductas que hayas observado.</div>
+  <div class="aviso">Piensa en las últimas semanas de clase. Todas están marcadas de inicio en "Nunca": cambia solo las conductas que hayas observado.</div>
 
   {#each byDim as grp (grp.d)}
     <section class="panel dim" style:--c={colorDim(grp.d)}>

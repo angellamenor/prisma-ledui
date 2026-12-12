@@ -7,6 +7,8 @@
   import { packVersion, studentItems, type UITestItem } from '../lib/content';
   import type { StageCode, StudentAnswers } from '../engine';
   import Pregunta from './Pregunta.svelte';
+  import { barajarTest } from './barajar';
+  import { colorDim } from '../docente/colores';
   import Prisma from '../lib/Prisma.svelte';
   import Creditos from '../lib/Creditos.svelte';
 
@@ -54,7 +56,7 @@
       if (fase === 'cargando' || fase === 'espera') {
         try {
           const p = await packVersion(meta.version);
-          items = studentItems(p, meta.stage);
+          items = barajarTest(studentItems(p, meta.stage), `${room}-${num}`);
           idx = 0; answers = {};
           fase = 'test';
           sendProgress();
@@ -92,7 +94,7 @@
   function prev() { if (idx > 0) idx--; }
 </script>
 
-<div class="alumno">
+<div class="alumno" style:--dim={fase === 'test' && items[idx] ? colorDim(items[idx]!.dimension_num) : null}>
   {#if fase === 'test' && items[idx]}
     {#key idx}
       <Pregunta item={items[idx]!} {num} index={idx} total={items.length}
@@ -143,6 +145,9 @@
 </div>
 
 <style>
+  /* Cada dimensión tiñe el fondo con su color, muy suave, mientras se responde */
+  .alumno { background-color: color-mix(in srgb, var(--dim, transparent) 9%, var(--fondo, #F4F6FC)); transition: background-color .8s ease; }
+  @media (prefers-reduced-motion: reduce) { .alumno { transition: none; } }
   .centro { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 32px 20px; text-align: center; }
   .pasos-alumno { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 20px; width: 100%; max-width: 420px; }
   .pasos-alumno .hecho { display: flex; align-items: center; gap: 12px; font-size: 20px; color: var(--hoja-osc); font-weight: 700; }

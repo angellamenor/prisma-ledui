@@ -25,9 +25,14 @@
   const options = $derived(item.options.filter(o => o.sort !== 9));
   const dontKnow = $derived(item.options.find(o => o.sort === 9));
 
+  // Al elegir, se pasa sola a la siguiente (se ve el ✓ un momento). En la última se pulsa "Terminar".
+  let avance: ReturnType<typeof setTimeout> | undefined;
+  const ultima = $derived(index === total - 1);
   function choose(sort: number) {
     if (pick !== null && pick !== sort) t.changes++;
     pick = sort; onanswer(item.key, sort);
+    clearTimeout(avance);
+    if (!ultima) avance = setTimeout(() => { if (!paused && !ended) finish('next'); }, 550);
   }
   function listen() {
     if (!('speechSynthesis' in window)) return;
@@ -41,7 +46,7 @@
     speaking = true;
     speechSynthesis.speak(u);
   }
-  function pause() { stop(); paused = true; t.pauses++; speechSynthesis?.cancel(); }
+  function pause() { clearTimeout(avance); stop(); paused = true; t.pauses++; speechSynthesis?.cancel(); }
   function resume() { paused = false; since = performance.now(); }
   function finish(dir: 'next' | 'prev') {
     stop(); ended = true; // evita contar dos veces
@@ -49,7 +54,7 @@
     ontelemetry(item.key, { ...t });
     if (dir === 'next') onnext(); else onprev();
   }
-  onDestroy(() => speechSynthesis?.cancel());
+  onDestroy(() => { clearTimeout(avance); speechSynthesis?.cancel(); });
 
   // 2 opciones → 2 columnas · 3 → 3 · 4 → cuadrícula 2 × 2 (en pantallas estrechas, una columna)
   const cols = $derived(options.length === 3 ? 3 : 2);
@@ -70,11 +75,11 @@
 </header>
 
 <main class="cuerpo">
-  <span class="chip" style="font-size:15px;font-weight:700">{item.category_label}</span>
+  <span class="chip dim" style="font-size:15px;font-weight:700">{item.category_label}</span>
   <h1>{item.prompt}</h1>
   <div class="opciones" style:--cols={cols}>
     {#each options as o (o.sort)}
-      <button type="button" class="opcion" aria-pressed={pick === o.sort} onclick={() => choose(o.sort)}>
+      <button type="button" class="opcion" data-orden={o.sort} aria-pressed={pick === o.sort} onclick={() => choose(o.sort)}>
         {#if o.label}<span style="font-size:17px;font-weight:700;color:var(--gris-2)">{o.label}</span>{/if}
         {#if o.steps}
           <span style="display:flex;flex-direction:column;gap:10px;font-size:22px">
@@ -94,8 +99,11 @@
 
 <footer class="pie">
   {#if index > 0}<button type="button" class="btn secundario" onclick={() => finish('prev')}>← Anterior</button>{:else}<span></span>{/if}
-  <button type="button" class="btn" style:background={pick !== null ? 'var(--hoja)' : '#9AA0B4'} style:color="#FFF" disabled={pick === null} onclick={() => finish('next')}>
-    {index === total - 1 ? 'Terminar' : 'Siguiente →'}</button>
+  {#if ultima}
+    <button type="button" class="btn" style:background={pick !== null ? 'var(--hoja)' : '#9AA0B4'} style:color="#FFF" disabled={pick === null} onclick={() => finish('next')}>Terminar</button>
+  {:else if pick !== null}
+    <button type="button" class="btn secundario" onclick={() => { clearTimeout(avance); finish('next'); }}>Siguiente →</button>
+  {:else}<span class="muted pista">Al elegir, pasa sola a la siguiente</span>{/if}
 </footer>
 
 {#if paused}
@@ -122,6 +130,9 @@
   @media (max-width: 700px) { .opciones { grid-template-columns: 1fr; } }
   .nolose { font: inherit; font-size: 20px; font-weight: 700; min-height: 56px; padding: 0 26px; border-radius: 999px; background: #FFF; border: 3px solid #D5D9E8; cursor: pointer; }
   .nolose[aria-pressed="true"] { border-color: var(--azul); }
+  .dim { background: color-mix(in srgb, var(--dim, var(--azul)) 16%, #FFF); color: color-mix(in srgb, var(--dim, var(--azul)) 70%, #1A1F33); transition: background-color .8s, color .8s; }
+  .opciones :global(.opcion[aria-pressed="true"]) { border-color: color-mix(in srgb, var(--dim, var(--azul)) 75%, #1C2A50); }
+  .pista { align-self: center; font-size: 16px; }
   .pie { display: flex; justify-content: space-between; padding: 0 24px 20px; gap: 12px; }
   .pausa { position: fixed; inset: 0; background: rgba(244,246,252,.97); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; z-index: 10; padding: 24px; text-align: center; }
 </style>

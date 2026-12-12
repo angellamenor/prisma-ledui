@@ -1,7 +1,7 @@
 <script lang="ts">
   // Avatar del alumno en la prueba en directo, al estilo de los personajes de #Inclusiónerestú:
   // una figura geométrica con cara. Forma y color salen del número de lista (cada alumno, el suyo).
-  //   sin empezar → gris y dormido · respondiendo → amarillo, concentrado, con su progreso · terminado → verde, feliz, con un corazón
+  //   sin empezar → gris y dormido · respondiendo → amarillo, concentrado, con su progreso · terminado → verde, feliz, con el pulgar arriba
   //   retrato → con su propio color y sonriente (para ilustrar, sin estado)
   let { num, estado, progreso = 0, retrato = false }: { num: number; estado: 'espera' | 'curso' | 'fin'; progreso?: number; retrato?: boolean } = $props();
 
@@ -12,7 +12,7 @@
     const a = (-90 + 60 * i) * Math.PI / 180;
     return `${(32 + 25 * Math.cos(a)).toFixed(1)},${(35 + 25 * Math.sin(a)).toFixed(1)}`;
   }).join(' ');
-  // Dónde van la cara y el corazón en cada forma (el rectángulo ancho lleva el corazón a un lado, como los "inclus")
+  // Dónde van la cara y la mano en cada forma (en el rectángulo ancho, la mano va a un lado)
   const ANCLAS = [
     { fx: 32, fy: 21, hx: 32, hy: 42 },  // rectángulo alto
     { fx: 19, fy: 33, hx: 44, hy: 39 },  // rectángulo ancho
@@ -54,10 +54,11 @@
   {/if}
 
   {#if estado === 'fin'}
-    <!-- Abraza un corazón -->
-    <g transform={`translate(${k.hx} ${k.hy})`}>
-      <path d="M0 7 C-10 0 -9 -8 -4 -8 C-1.8 -8 0 -6.3 0 -4.5 C0 -6.3 1.8 -8 4 -8 C9 -8 10 0 0 7 Z" fill="#FFFFFF" fill-opacity=".6" stroke="#1C2A50" stroke-width="1.6" stroke-linejoin="round" />
-      <path d="M-11 -7 q-2 8 5 10 M11 -7 q2 8 -5 10" fill="none" stroke="#1C2A50" stroke-width="2" stroke-linecap="round" />
+    <!-- Pulgar arriba: "¡hecho!" -->
+    <g class="pulgar" transform={`translate(${k.hx} ${k.hy})`} stroke="#1C2A50" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M-5.5 -1.5 L-2.2 -9.5 C-1.6 -11 0.8 -10.6 0.8 -8.8 L0.3 -4 H6.2 C7.8 -4 8.8 -2.6 8.4 -1.1 L6.6 6.2 C6.3 7.4 5.3 8 4.2 8 H-5.5 Z" fill="#FFFFFF" />
+      <rect x="-10" y="-2.5" width="4.5" height="11" rx="1.3" fill="#FFFFFF" />
+      <path d="M1.5 0 H7.8 M1.2 3.3 H7.1" fill="none" stroke-width="1.3" />
     </g>
   {/if}
 
@@ -73,9 +74,11 @@
   .cuerpo > * { stroke: #1C2A50; stroke-width: 2.4; paint-order: stroke; filter: drop-shadow(0 0 0 #FFF); transition: fill .4s; }
   .z { font: 700 11px/1 Roboto, sans-serif; animation: flota 2.4s ease-in-out infinite; }
   .z2 { font-size: 8px; animation-delay: .6s; }
+  .pulgar { animation: pulgar .7s cubic-bezier(.3,1.6,.5,1) .15s both; transform-box: fill-box; transform-origin: 50% 100%; }
   .fin .cuerpo { animation: salto .6s cubic-bezier(.3,1.6,.5,1) both; transform-origin: 32px 58px; }
   .barra { transition: width .4s; }
   @keyframes flota { 0%, 100% { opacity: .2; transform: translateY(2px); } 50% { opacity: 1; transform: translateY(-2px); } }
+  @keyframes pulgar { from { opacity: 0; transform: scale(.4) rotate(-20deg); } to { opacity: 1; transform: none; } }
   @keyframes salto { from { transform: scale(.85); } to { transform: scale(1); } }
-  @media (prefers-reduced-motion: reduce) { .z, .fin .cuerpo { animation: none; } .barra, .cuerpo > * { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .z, .fin .cuerpo, .pulgar { animation: none; } .barra, .cuerpo > * { transition: none; } }
 </style>
