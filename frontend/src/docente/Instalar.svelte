@@ -3,19 +3,24 @@
   // cabecera blanca, franja marino, banda azul con el título y el logo, y contenido a dos columnas.
   import Prisma from '../lib/Prisma.svelte';
   import Creditos from '../lib/Creditos.svelte';
-  import AvatarAlumno from './AvatarAlumno.svelte';
-  import { colorDim } from './colores';
+  import RetratoInicio from './RetratoInicio.svelte';
+  import DuaMapa from './DuaMapa.svelte';
   import { install, promptInstall } from '../lib/install.svelte';
 
-  // ¿Te suena esta situación? Dos alumnos con TEA y necesidades distintas, y uno sin informe.
-  // (el número de lista da al avatar el color de su barrera)
+  // ¿Te suena esta situación? Tres alumnos, tres formas de ayudar (dos con TEA y necesidades distintas, uno sin informe)
   const CASOS = [
-    { num: 10, nombre: 'Pedro', informe: 'TEA', dim: 1, barrera: 'Lingüística',
-      observa: 'Entiende los enunciados al pie de la letra. Las frases hechas y las instrucciones implícitas le bloquean.' },
-    { num: 8, nombre: 'Prado', informe: 'TEA', dim: 3, barrera: 'Regulación emocional y sensorial',
-      observa: 'Los cambios imprevistos y el ruido la desbordan. Cuando se agobia, deja de trabajar.' },
-    { num: 9, nombre: 'José', informe: 'Sin informe', dim: 2, barrera: 'Estructura y autonomía',
-      observa: 'No sabe por dónde empezar una tarea larga ni qué viene después. Se queda parado.' },
+    { nombre: 'Pedro', informe: 'Con diagnóstico TEA', retrato: { piel: '#F6C9A0', pelo: '#3B2A20', camiseta: '#3D5AD6', tipo: 'corto' as const },
+      titulo: 'Entiende cada palabra al pie de la letra',
+      texto: '"Échale un ojo al ejercicio" le desconcierta. Si el enunciado no le dice por dónde empezar, no empieza.',
+      necesita: 'Necesita apoyo en el lenguaje y en la estructura de la tarea.' },
+    { nombre: 'Prado', informe: 'Con diagnóstico TEA', retrato: { piel: '#F6C9A0', pelo: '#7A4A2A', camiseta: '#F590AE', tipo: 'largo' as const },
+      titulo: 'Comprende las instrucciones sin dificultad',
+      texto: 'Pero el ruido del aula la desborda, el trabajo en grupo la bloquea y un error inesperado acaba con su sesión.',
+      necesita: 'Necesita apoyo en la regulación emocional y sensorial, y en lo social.' },
+    { nombre: 'José', informe: 'Sin informe', retrato: { piel: '#C98B5E', pelo: '#1E1A18', camiseta: '#4CAF6A', tipo: 'rizado' as const, gafas: true },
+      titulo: 'Nadie lo ha valorado',
+      texto: 'Su tutora ve que, como Pedro, se pierde con las instrucciones abiertas y no sabe por dónde empezar.',
+      necesita: 'Necesita apoyo en la estructura de la tarea, aunque no tenga informe.' },
   ];
 
   const CLAVES = [
@@ -65,28 +70,41 @@
   </section>
 
   <main class="cont cuerpo">
-    <section class="dos por-que">
+    <section>
+     <h2>¿Por qué utilizar Prisma LEdui?</h2>
+     <div class="dos por-que">
       <div class="texto">
-        <h2>¿Por qué utilizar Prisma LEdui?</h2>
         <p class="destacado">Porque un mismo diagnóstico no implica las mismas necesidades y no tener un diagnóstico no significa no necesitar apoyo.</p>
+      </div>
+      <div class="texto">
         <p>Cada alumno experimenta el aprendizaje de una manera diferente. Mientras algunos pueden encontrar barreras en la comprensión del lenguaje, otros pueden necesitar apoyo para gestionar los cambios, regular sus emociones o estructurar las tareas.</p>
         <p>Prisma LEdui ayuda a identificar estas barreras a partir de la información aportada por el propio alumnado y de la observación docente, favoreciendo la coordinación con el orientador para construir una respuesta educativa compartida y ajustada a cada situación.</p>
       </div>
-      <aside class="suena">
-        <h3>¿Te suena esta situación?</h3>
-        <ul>
-          {#each CASOS as c (c.num)}
-            <li style:--c={colorDim(c.dim)}>
-              <span class="av"><AvatarAlumno num={c.num} estado="curso" retrato /></span>
-              <div>
-                <span class="quien"><strong>{c.nombre}</strong> · {c.informe}</span>
-                <span class="observa">{c.observa}</span>
-                <span class="barrera">{c.barrera}</span>
-              </div>
-            </li>
-          {/each}
-        </ul>
-      </aside>
+     </div>
+    </section>
+
+    <section class="suena">
+      <span class="ante">¿Te suena esta situación?</span>
+      <h3>Tres alumnos, tres formas de ayudar</h3>
+      <ul>
+        {#each CASOS as c (c.nombre)}
+          <li>
+            <div class="quien">
+              <RetratoInicio {...c.retrato} />
+              <span><strong>{c.nombre}</strong><small>{c.informe}</small></span>
+            </div>
+            <b class="titulo">{c.titulo}</b>
+            <span class="texto-caso">{c.texto}</span>
+            <span class="necesita">{c.necesita}</span>
+          </li>
+        {/each}
+      </ul>
+    </section>
+
+    <section>
+      <span class="ante azul">LEdui aterriza el DUA: lo vuelve operativo y aplicable en el aula</span>
+      <h2>Todo nace del <b>DUA</b></h2>
+      <DuaMapa />
     </section>
 
     <section>
@@ -162,20 +180,24 @@
   .cuerpo { flex: 1; padding-top: 48px; padding-bottom: 56px; display: flex; flex-direction: column; gap: 52px; }
   .cuerpo h2 { font-size: 26px; font-weight: 500; color: var(--marino); margin-bottom: 16px; }
   .por-que { align-items: start; }
+  .por-que .texto p:last-child { margin-bottom: 0; }
   .texto p { margin: 0 0 14px; font-size: 16px; line-height: 1.65; color: var(--gris); }
   .texto .destacado { font-size: 19px; line-height: 1.5; font-weight: 500; color: var(--marino); border-left: 5px solid var(--jccm); padding-left: 16px; }
 
-  .suena { background: var(--jccm-marino); padding: 24px 24px 26px; border-radius: 8px; box-shadow: 0 18px 40px rgba(20,30,70,.22); }
-  .suena h3 { margin: 0 0 16px; font-size: 22px; font-weight: 500; color: #FFF; }
-  .suena ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
-  .suena li { display: flex; align-items: center; gap: 16px; background: #FFF; padding: 14px 16px; border-radius: 6px; border-left: 7px solid var(--c); }
-  .av { width: 66px; height: 68px; flex-shrink: 0; }
-  .suena li > div { display: flex; flex-direction: column; gap: 4px; }
-  .quien { font-size: 14px; color: var(--gris-2); }
-  .quien strong { color: var(--marino); font-size: 18px; }
-  .observa { font-size: 14.5px; line-height: 1.45; color: var(--tinta); }
-  .barrera { align-self: flex-start; font-size: 12.5px; font-weight: 500; padding: 2px 10px; border-radius: 999px;
-    background: color-mix(in srgb, var(--c) 15%, #FFF); color: color-mix(in srgb, var(--c) 70%, #1A1F33); }
+  .suena { background: var(--jccm-marino); padding: 30px 32px 34px; border-radius: 8px; box-shadow: 0 18px 40px rgba(20,30,70,.22); }
+  .ante { display: block; font-size: 13px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: #9FB0F0; margin-bottom: 6px; }
+  .ante.azul { color: var(--jccm); }
+  .suena h3 { margin: 0 0 20px; font-size: 30px; font-weight: 500; color: #FFF; }
+  .suena ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .suena li { display: flex; flex-direction: column; gap: 8px; background: #363D74; padding: 18px 20px; border-radius: 8px; color: #FFF; }
+  .quien { display: flex; align-items: center; gap: 14px; }
+  .quien strong { display: block; font-size: 20px; font-weight: 500; }
+  .quien small { font-size: 14px; color: #9FB0F0; }
+  .titulo { font-size: 18px; font-weight: 500; line-height: 1.3; }
+  .texto-caso { font-size: 14.5px; line-height: 1.5; color: #D5DAF0; }
+  .necesita { font-size: 14.5px; line-height: 1.45; font-weight: 700; }
+  .cuerpo h2 b { color: var(--marino); font-weight: 700; }
+  .cuerpo h2:has(b) { color: var(--jccm); font-size: 34px; }
 
   .claves { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
   .claves li { display: flex; gap: 18px; align-items: flex-start; background: #F2F3F5; padding: 22px 24px; border-top: 4px solid var(--jccm); }
@@ -192,7 +214,9 @@
   ol { margin: 8px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; line-height: 1.5; }
 
   @media (max-width: 860px) {
-    .dos, .claves { grid-template-columns: 1fr; gap: 28px; }
+    .dos, .claves, .suena ul { grid-template-columns: 1fr; gap: 20px; }
+    .suena { padding: 22px 18px; }
+    .suena h3 { font-size: 24px; }
     .cont { padding-left: 18px; padding-right: 18px; }
     .cuerpo { padding-top: 32px; gap: 40px; }
     .banda { padding: 30px 0; }
