@@ -76,12 +76,9 @@ export function alumnadoConPrueba(pack: FullPack, group: Group): Student[] {
 
 /** Estado de un grupo: terminado cuando todo el alumnado tiene su prueba (si la etapa la tiene) y la observación del tutor. */
 export async function estadoGrupo(pack: FullPack, group: Group): Promise<{ terminado: boolean; hechos: number; total: number }> {
-  const conPrueba = alumnadoConPrueba(pack, group).length > 0;
+  // Terminado = observación del docente hecha para todo el grupo (el test del alumnado es opcional)
   let hechos = 0;
-  for (const s of group.students) {
-    const ok = !!(await db.observation(group.id, s.num)) && (!conPrueba || !!(await db.result(group.id, s.num)));
-    if (ok) hechos++;
-  }
+  for (const s of group.students) if (await db.observation(group.id, s.num)) hechos++;
   const total = group.students.length;
   return { terminado: total > 0 && hechos === total, hechos, total };
 }

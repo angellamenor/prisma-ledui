@@ -3,21 +3,22 @@
 // Formato: párrafos separados por una línea en blanco; líneas que empiezan por "- " = lista;
 // una línea que empieza por "## " = subtítulo.
 
-export type HelpKey = 'grupos' | 'grupo_nuevo' | 'grupo' | 'sesion' | 'observacion' | 'perfil' | 'plan' | 'centro' | 'mi_perfil' | 'grupo_alumnos';
+export type HelpKey = 'grupos' | 'grupo_nuevo' | 'grupo' | 'sesion' | 'observacion' | 'perfil' | 'plan' | 'centro' | 'mi_perfil' | 'grupo_alumnos' | 'papel';
 
 export const HELP_TITLES: Record<HelpKey, string> = {
   centro: 'Qué es Prisma LEdui', grupos: 'Mis grupos', grupo_nuevo: 'Crear un grupo', grupo: 'El grupo',
   sesion: 'Test', observacion: 'Observación del tutor', perfil: 'Perfil del alumno', plan: 'Plan para toda la clase',
-  mi_perfil: 'Mi perfil', grupo_alumnos: 'Editar el grupo',
+  mi_perfil: 'Mi perfil', grupo_alumnos: 'Editar el grupo', papel: 'Test en papel',
 };
 
 export const HELP_DEFAULT: Record<HelpKey, string> = {
-  centro: `Prisma LEdui detecta las barreras de aprendizaje de tu alumnado y te propone medidas para aplicar directamente en tus clases: unas sin IA, para el aula, y otras con IA, para adaptar tus materiales.
+  centro: `Prisma LEdui te ayuda a detectar barreras de aprendizaje en todo tu alumnado y te propone apoyos para el aula. No diagnostica ni sustituye la valoración de orientación.
 
-## Funciona en tres pasos
+## Cómo funciona
 1. Crea el grupo con la lista de clase.
-2. Pasa la prueba: es el momento del alumnado. Cada uno cuenta cómo se siente en clase y qué le ayuda, también lo que quizá no siempre se atreve a decir en voz alta. Tú completas tu observación, y así las dos miradas cuentan.
-3. Lee las adaptaciones: perfil de cada alumno y plan para toda la clase.
+2. Haz tu observación de cada alumno, con lo que ves en clase y lo que te informa orientación.
+3. Si quieres, da voz al alumnado: un test breve en el aula o en papel. Complementa tu observación.
+4. Lee el perfil y los apoyos, y adapta tus materiales con Copilot.
 
 ## Tus datos no salen de este equipo
 Todo se ejecuta en tu navegador y se guarda solo aquí: nombres, respuestas, perfiles y tus datos. No hay ninguna base de datos con información del alumnado.
@@ -62,16 +63,14 @@ El alumnado entra en la prueba solo con su número de lista. Puedes numerar por 
 Responden el alumno y tú. Si un alumno no hace su parte, cuenta solo tu observación. En Infantil no hay prueba del alumno: solo respondes tú.`,
 
   grupo: `## Paso a paso
-1. Pulsa "Realizar la prueba al grupo" y proyecta la pantalla.
-2. Todo el grupo hace la prueba a la vez (12–15 minutos). Así nadie queda señalado.
-3. Cierra la sesión cuando terminen.
-4. Completa la observación de cada alumno cuando te venga bien (unos 5 minutos).
-5. Consulta el perfil de cada alumno y, cuando haya datos de bastante alumnado, el plan para toda la clase.
+1. Tu observación: responde por cada alumno con lo que ves en clase y lo que te informa orientación (unos 5 minutos).
+2. Voz del alumnado (opcional): el test en el aula, con dispositivos, o en papel. Complementa tu observación, no la sustituye.
+3. Perfil y apoyos: se abre cuando la observación está hecha. Desde ahí, adapta tus materiales con Copilot.
 
 ## Estado de cada alumno
-- En rojo, lo que queda por hacer: prueba pendiente u observación por completar.
-- En verde, lo terminado: prueba recibida y observación hecha.
-- El perfil se puede ver en cuanto hay prueba u observación.
+- En rojo, tu observación pendiente.
+- En verde, lo terminado.
+- El test del alumnado es opcional: si no lo hace, el perfil se basa en tu observación.
 
 ## Plan para toda la clase
 Se activa cuando hay perfil del 60 % del grupo. Con menos, describiría a unos pocos alumnos y no al grupo.
@@ -79,6 +78,16 @@ Se activa cuando hay perfil del 60 % del grupo. Con menos, describiría a unos p
 ## Editar o borrar el grupo
 Desde Mis grupos.`,
 
+  papel: `Para centros donde no se usan dispositivos en el aula.
+
+## 1. Imprime
+Cada alumno tiene su hoja, con su número de lista y las preguntas en un orden distinto. Imprime o guarda como PDF.
+
+## 2. Pasa las respuestas
+- A mano: elige el número y marca la letra de cada pregunta.
+- Con Copilot: copia la indicación, adjunta las hojas escaneadas y pega aquí lo que te devuelva. Revisa la vista previa antes de guardar.
+
+Las hojas llevan solo el número de lista, no el nombre.`,
   sesion: `Mientras esta pantalla esté abierta, las respuestas del alumnado llegan directamente a este equipo.
 
 ## Cómo se conecta el alumnado

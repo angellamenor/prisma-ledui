@@ -9,14 +9,17 @@
   let { id, pack }: { id: string; pack: FullPack } = $props();
 
   let group = $state<Group | null | undefined>(undefined);
-  let status = $state<Record<number, { test: boolean; obs: boolean }>>({});
+  let status = $state<Record<number, { test: boolean; obs: boolean; papel: boolean }>>({});
   let history = $state<SessionLog[]>([]);
   let orientar = $state(new Set<number>());
 
   async function load() {
     group = (await db.groups()).find(g => g.id === id) ?? null;
-    const s: Record<number, { test: boolean; obs: boolean }> = {};
-    for (const st of group?.students ?? []) s[st.num] = { test: !!(await db.result(id, st.num)), obs: !!(await db.observation(id, st.num)) };
+    const s: Record<number, { test: boolean; obs: boolean; papel: boolean }> = {};
+    for (const st of group?.students ?? []) {
+      const r = await db.result(id, st.num);
+      s[st.num] = { test: !!r, papel: r?.origen === 'papel', obs: !!(await db.observation(id, st.num)) };
+    }
     status = s;
     history = await db.history(id);
     // Registra los niveles del momento actual y evalúa la regla "valorar con orientación"
@@ -26,7 +29,11 @@
 
   const withTest = $derived(group ? alumnadoConPrueba(pack, group) : []);
   const sessionHere = $derived(live.session?.groupId === id);
-  const withData = $derived(Object.values(status).filter(x => x.test || x.obs).length);
+  // El perfil parte de la observación del docente; el test del alumnado la complementa
+  const withData = $derived(Object.values(status).filter(x => x.obs).length);
+  const obsHechas = $derived(withData);
+  const testsHechos = $derived(Object.values(status).filter(x => x.test).length);
+  const siguienteObs = $derived(group?.students.find(st => !status[st.num]?.obs)?.num ?? null);
   const gate = $derived(planGate(pack, group?.students.length ?? 0, withData));
   const durMin = (e: SessionLog) => e.closedAt ? Math.max(1, Math.round((+new Date(e.closedAt) - +new Date(e.openedAt)) / 60000)) : null;
 
@@ -46,46 +53,65 @@
   <div>
     <a href="#/">← Mis grupos</a>
     <h1>{group.name}</h1>
-    <span class="muted">{pack.stages.find(s => s.code === group!.stage)?.name ?? group.stage} · {group.students.length} alumnos{withTest.length ? '' : ' · sin prueba del alumno: solo tu observación'}</span>
+    <span class="muted">{pack.stages.find(s => s.code === group!.stage)?.name ?? group.stage} · {group.students.length} alumnos</span>
   </div>
 
-  <section class="panel">
-    <h2>Cómo se hace</h2>
-    <ol class="pasos">
-      {#if withTest.length}
-        <li><strong>Realiza la prueba al grupo y proyecta la pantalla.</strong> Todos responden a la vez (12–15 min) con su número de lista.</li>
-      {/if}
-      <li><strong>Completa tu observación</strong> de cada alumno cuando te venga bien.</li>
-      <li><strong>Consulta el perfil</strong> de cada alumno y el plan para toda la clase.</li>
-    </ol>
-    {#if withTest.length}
-      <div class="botonera">
-        <button type="button" class="btn primario grande" onclick={() => (sessionHere ? go('/sesion') : start())}>{sessionHere ? 'Volver a la prueba en curso' : 'Realizar la prueba al grupo'}</button>
+  <p class="marco-centro">Prisma no diagnostica: ayuda a detectar barreras de aprendizaje en todo el alumnado, como medida de centro. Acordadlo en el equipo docente con orientación.</p>
+
+  <ol class="fases">
+    <li class="fase" style:--c="var(--azul-jccm)">
+      <span class="n">1</span>
+      <div>
+        <h2>Tu observación</h2>
+        <p>Responde por cada alumno con lo que observas en clase y lo que te informa orientación.</p>
+        <span class="progreso">{obsHechas} de {group.students.length} hechas</span>
       </div>
+      {#if siguienteObs}
+        <a class="btn primario" href={`#/observacion/${id}/${siguienteObs}`}>{obsHechas ? 'Seguir con la siguiente' : 'Empezar'}</a>
+      {:else}<span class="hecho">✓ Completa</span>{/if}
+    </li>
+    {#if withTest.length}
+      <li class="fase" style:--c="var(--naranja)">
+        <span class="n">2</span>
+        <div>
+          <h2>Dar voz al alumnado <small>opcional</small></h2>
+          <p>Muchos alumnos nunca han podido decir qué les cuesta. Su test (12–15 min) complementa tu observación; no la sustituye.</p>
+          <span class="progreso">{testsHechos} de {group.students.length} recibidos</span>
+        </div>
+        <div class="botones">
+          <button type="button" class="btn secundario" onclick={() => (sessionHere ? go('/sesion') : start())}>{sessionHere ? 'Volver al test en curso' : 'En el aula, con dispositivos'}</button>
+          <a class="btn secundario" href={`#/papel/${id}`}>En papel</a>
+        </div>
+      </li>
     {/if}
-  </section>
+    <li class="fase" style:--c="var(--lima)">
+      <span class="n">{withTest.length ? 3 : 2}</span>
+      <div>
+        <h2>Perfil y apoyos</h2>
+        <p>Con tu observación, Prisma propone apoyos para cada alumno. Adapta tus materiales con Copilot, la herramienta oficial de la Consejería.</p>
+      </div>
+    </li>
+  </ol>
 
   <div class="scroll-x">
     <table class="tabla">
-      <thead><tr><th>Nº</th><th>Apellidos, nombre</th><th>Prueba</th><th>Observación</th><th>Perfil</th></tr></thead>
+      <thead><tr><th>Nº</th><th>Apellidos, nombre</th><th>Tu observación</th>{#if withTest.length}<th>Voz del alumno</th>{/if}<th>Perfil</th></tr></thead>
       <tbody>
         {#each group.students as s (s.num)}
           {@const st = status[s.num]}
-          {@const listo = !!st?.obs && (!withTest.length || !!st?.test)}
+          {@const listo = !!st?.obs}
           <tr class:listo>
             <td class="mono">{s.num}</td>
             <td>{s.nombre}</td>
             <td>
-              {#if !withTest.length}<span class="chip gris">Sin prueba</span>
-              {:else if st?.test}<span class="estado-ok">✓ Recibida</span>
-              {:else}<span class="estado-falta">Pendiente</span>{/if}
-            </td>
-            <td>
               {#if st?.obs}<a class="btn peq obs-ok" href={`#/observacion/${id}/${s.num}`} title="Revisar la observación">✓ Hecha</a>
               {:else}<a class="btn peq obs-falta" href={`#/observacion/${id}/${s.num}`}>Completar</a>{/if}
             </td>
+            {#if withTest.length}
+              <td>{#if st?.test}<span class="estado-ok">✓ {st.papel ? 'En papel' : 'Recibido'}</span>{:else}<span class="muted">—</span>{/if}</td>
+            {/if}
             <td>
-              {#if st?.obs || st?.test}<a class="btn peq ver" class:listo href={`#/perfil/${id}/${s.num}`}>Ver perfil</a>{:else}<span class="muted">—</span>{/if}
+              {#if st?.obs}<a class="btn peq ver listo" href={`#/perfil/${id}/${s.num}`}>Ver perfil</a>{:else}<span class="muted" title="El perfil se abre con tu observación">Falta tu observación</span>{/if}
               {#if orientar.has(s.num)}<span class="chip revisar" title="Barreras persistentes en varias áreas en los dos momentos del curso">Valorar con orientación</span>{/if}
             </td>
           </tr>
@@ -95,9 +121,9 @@
   </div>
 
   <details class="historial">
-    <summary><h2>Historial de sesiones</h2><span class="muted">{history.length === 0 ? 'ninguna todavía' : history.length === 1 ? '1 sesión' : `${history.length} sesiones`}</span></summary>
+    <summary><h2>Historial del test en el aula</h2><span class="muted">{history.length === 0 ? 'ninguna todavía' : history.length === 1 ? '1 sesión' : `${history.length} sesiones`}</span></summary>
     {#if history.length === 0}
-      <p class="muted" style="margin:0">Aún no se ha realizado la prueba con este grupo.</p>
+      <p class="muted" style="margin:0">Aún no se ha hecho el test en el aula con este grupo.</p>
     {:else}
       <div class="scroll-x">
         <table class="tabla">
@@ -143,10 +169,19 @@
 {/if}
 
 <style>
-  .pasos { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; line-height: 1.5; }
-  .estado-ok, .estado-falta { display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 500; }
+  .marco-centro { margin: 0; font-size: 14px; color: var(--gris); background: #F4F6FC; border-left: 4px solid var(--azul-jccm); padding: 10px 14px; }
+  .fases { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .fase { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; background: #FFF; border: 1px solid var(--linea); border-left: 6px solid var(--c); border-radius: 12px; padding: 16px 20px; }
+  .fase > div:first-of-type { flex: 1 1 340px; min-width: 0; }
+  .fase .n { width: 40px; height: 40px; border-radius: 50%; background: var(--c); color: #FFF; display: inline-flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 700; flex-shrink: 0; }
+  .fase h2 { font-size: 20px; margin: 0 0 4px; }
+  .fase h2 small { font-size: 13px; font-weight: 500; color: var(--gris-2); background: #F1F2F6; padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: middle; }
+  .fase p { margin: 0 0 4px; color: var(--gris); font-size: 15px; }
+  .progreso { font-size: 13px; color: var(--gris-2); }
+  .fase .botones { display: flex; gap: 8px; flex-wrap: wrap; }
+  .fase .hecho { color: #146B32; font-weight: 500; }
+  .estado-ok { display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 500; }
   .estado-ok { background: #C9F2D3; color: #146B32; }
-  .estado-falta { background: #FDE4E1; color: #A3261C; }
   .obs-falta { background: #FFF; color: #B3261E; border: 2px solid #E7847B; }
   .obs-falta:hover { background: #FDE4E1; }
   .obs-ok { background: #C9F2D3; color: #146B32; border: 2px solid #C9F2D3; font-weight: 500; }
@@ -169,7 +204,6 @@
   .plan.abierto h2 { color: #FFF; }
   .plan.abierto .nota { color: #D5DCF5; }
   .plan.abierto .ir { background: #FFF; color: var(--azul-osc); font-weight: 500; }
-  .grande { min-height: 54px; padding: 0 30px; font-size: 17px; font-weight: 500; }
   .historial { background: var(--panel); border-radius: 14px; padding: 16px 24px; }
   .historial summary { cursor: pointer; display: flex; align-items: baseline; gap: 12px; list-style: none; }
   .historial summary::-webkit-details-marker { display: none; }
@@ -177,5 +211,4 @@
   .historial[open] summary::before { transform: rotate(90deg); }
   .historial[open] summary { margin-bottom: 14px; }
   .historial h2 { font-size: 22px; }
-  .pasos li::marker { color: var(--azul); font-weight: 700; }
 </style>

@@ -4,6 +4,8 @@
   // avisa para que se seleccione el texto a mano. La confirmación desaparece a los 4 segundos.
   let { texto, alCopiar, grande = false }: { texto: string; alCopiar?: () => void; grande?: boolean } = $props();
 
+  // Copilot es la herramienta de IA oficial de la Consejería (con la cuenta educativa)
+  const COPILOT = 'https://m365.cloud.microsoft/chat';
   let estado = $state<'' | 'ok' | 'error'>('');
   let reloj: ReturnType<typeof setTimeout> | undefined;
 
@@ -36,16 +38,17 @@
 
 <span class="copiar no-print">
   <button type="button" class="btn peq" class:primario={estado !== 'ok'} class:secundario={estado === 'ok'} class:grande
-    onclick={copiar} aria-label={estado === 'ok' ? 'Indicación copiada' : 'Copiar la indicación'}>
+    onclick={copiar} aria-label={estado === 'ok' ? 'Indicación copiada' : 'Copiar la indicación para Copilot'}>
     {#if estado === 'ok'}
       ✓ Copiada
     {:else}
       <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-      Copiar
+      Copiar para Copilot
     {/if}
   </button>
+  <a class="btn peq secundario" href={COPILOT} target="_blank" rel="noopener">Abrir Copilot ↗</a>
   <span class="aviso-copia" role="status">
-    {#if estado === 'ok'}Pégala en tu IA (Ctrl+V) y cambia lo que va entre corchetes.{:else if estado === 'error'}No se ha podido copiar: abre "Ver la indicación", selecciona el texto y cópialo.{/if}
+    {#if estado === 'ok'}Ábrela en Copilot, pega (Ctrl+V) y cambia lo que va entre corchetes.{:else if estado === 'error'}No se ha podido copiar: abre "Ver la indicación", selecciona el texto y cópialo.{/if}
   </span>
 </span>
 

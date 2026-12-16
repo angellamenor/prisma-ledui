@@ -14,6 +14,7 @@
   const ampliaciones = $derived(grupo('ampliacion'));
 </script>
 
+<p class="copilot">Adapta tus materiales con <b>Copilot</b>, la herramienta oficial de la Consejería: copia la indicación, abre Copilot con tu cuenta educativa y pégala.</p>
 {#if mejoras.length}
   <div class="grupo">
     <span class="gtit">Mejora tus materiales</span>
@@ -30,6 +31,7 @@
 {/if}
 
 <style>
+  .copilot { margin: 0 0 6px; font-size: 14px; background: #EEF1FD; border-left: 4px solid var(--azul-jccm); padding: 8px 12px; color: var(--marino); }
   .grupo { display: flex; flex-direction: column; gap: 8px; }
   .grupo + .grupo { margin-top: 6px; }
   .gtit { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--azul-osc); }

@@ -64,8 +64,8 @@ with sync_playwright() as p:
     expect(doc.get_by_text('3 alumnos detectados')).to_be_visible()
     doc.screenshot(path=f'{SHOTS}/1-docente-crear-grupo.png', full_page=True)
     doc.get_by_role('button', name='Crear grupo').click()
-    expect(doc.locator('.pasos-app [aria-current=step]')).to_contain_text('Pasa la prueba')
-    doc.get_by_role('button', name='Realizar la prueba al grupo').click()
+    expect(doc.locator('.pasos-app [aria-current=step]')).to_contain_text('Tu observación')
+    doc.get_by_role('button', name='En el aula, con dispositivos').click()
     code = re.sub(r'[\s·]', '', doc.locator('.codigo .grande').inner_text())
     assert re.fullmatch(r'[A-Z0-9]{8}', code), code
     expect(doc.get_by_text('Sesión abierta')).to_be_visible()
@@ -102,7 +102,7 @@ with sync_playwright() as p:
         if i == 3:   # la pausa
             alu.get_by_role('button', name='Pausa').click()
             expect(alu.get_by_role('dialog', name='En pausa')).to_be_visible()
-            alu.get_by_role('button', name='Seguir').click()
+            alu.get_by_role('button', name='Seguir', exact=True).last.click()
         opciones.nth(elegido).click()
         if i == 4:
             expect(doc.locator('.avatar.curso')).to_have_count(1)
@@ -152,9 +152,10 @@ with sync_playwright() as p:
     assert niveles == ['3', '3', '1', '1', '1', '1'], niveles
     expect(doc.get_by_text(re.compile('Revisar con orientación · Nivel 3 en Lingüística'))).to_be_visible()
     expect(doc.get_by_text(re.compile('usó "Escuchar"'))).to_be_visible()
-    doc.get_by_role('button', name='Copiar la indicación').first.click()
+    doc.get_by_role('button', name='Copiar la indicación para Copilot').first.click()
     expect(doc.get_by_role('button', name='Indicación copiada')).to_be_visible()
-    expect(doc.get_by_text('Pégala en tu IA (Ctrl+V)').first).to_be_visible()
+    expect(doc.get_by_text('Ábrela en Copilot, pega (Ctrl+V)').first).to_be_visible()
+    expect(doc.get_by_role('link', name='Abrir Copilot ↗').first).to_have_attribute('href', 'https://m365.cloud.microsoft/chat')
     assert '[Pega aquí' in doc.evaluate('navigator.clipboard.readText()'), 'el portapapeles no tiene la indicación'
     # También se puede copiar desde la indicación desplegada
     doc.get_by_text('Ver la indicación').first.click()
@@ -185,9 +186,24 @@ with sync_playwright() as p:
     doc.get_by_role('button', name='Validar').click()
     expect(doc.get_by_role('link', name='Ver el plan de aula')).to_be_visible()
     doc.screenshot(path=f'{SHOTS}/5c-docente-grupo-plan-disponible.png')
+    # ---- Test en papel: lo que devuelve Copilot con las hojas escaneadas del nº 3
+    doc.get_by_role('link', name='En papel', exact=True).click()
+    expect(doc.get_by_role('heading', level=1, name='Test en papel')).to_be_visible()
+    expect(doc.locator('.hojas .hoja')).to_have_count(3)                       # una hoja por alumno, para imprimir
+    doc.get_by_label('Respuesta de Copilot').fill('3: 1A 2B 3A 4X')
+    expect(doc.locator('.vista')).to_contain_text('Nº 3')
+    expect(doc.locator('.vista')).to_contain_text('3 respuestas')
+    doc.screenshot(path=f'{SHOTS}/5d-docente-papel.png', full_page=True)
+    doc.emulate_media(media='print')
+    doc.pdf(path=f'{SHOTS}/5d-hojas-papel.pdf', format='A4')   # lo que sale al imprimir o guardar en PDF
+    doc.emulate_media(media='screen')
+    doc.get_by_role('button', name='Guardar 1 alumno').click()
+    expect(doc.get_by_text('Guardadas las respuestas de 1 alumno.')).to_be_visible()
+    doc.get_by_role('link', name='← 5.º A · Prueba').click()
+    expect(doc.locator('table.tabla').first).to_contain_text('En papel')
     # ---- Editar el alumnado desde Mis grupos: se va el nº 3 y llega uno nuevo (nº 4)
     doc.get_by_role('link', name='Prisma LEdui').first.click()
-    expect(doc.get_by_text('1 de 3 terminados')).to_be_visible()
+    expect(doc.get_by_text('2 de 3 terminados')).to_be_visible()
     doc.screenshot(path=f'{SHOTS}/5d-mis-grupos.png')
     doc.get_by_role('link', name='Editar el alumnado de 5.º A · Prueba').click()
     doc.get_by_role('button', name='Quitar').nth(2).click()

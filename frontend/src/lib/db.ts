@@ -18,6 +18,8 @@ export interface TestResult {
   answers: StudentAnswers;
   telemetry: Record<string, ItemTelemetry>;
   receivedAt: string;
+  /** 'papel': respuestas pasadas por el docente desde la hoja impresa */
+  origen?: 'aula' | 'papel';
 }
 export interface Observation { answers: TeacherAnswers; updatedAt: string }
 export interface Adjustments {

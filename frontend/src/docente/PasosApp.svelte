@@ -1,9 +1,10 @@
 <script lang="ts" module>
-  export type Paso = 1 | 2 | 3;
+  export type Paso = 1 | 2 | 3 | 4;
   export const PASOS: { n: Paso; titulo: string; detalle: string; color: string }[] = [
     { n: 1, titulo: 'Crea el grupo', detalle: 'Pega la lista de clase', color: 'var(--magenta)' },
-    { n: 2, titulo: 'Pasa la prueba', detalle: 'Test del grupo y tu observación', color: 'var(--azul-jccm)' },
-    { n: 3, titulo: 'Lee las adaptaciones', detalle: 'Perfiles y plan de aula', color: 'var(--lima)' },
+    { n: 2, titulo: 'Tu observación', detalle: 'Con lo que te informa orientación', color: 'var(--azul-jccm)' },
+    { n: 3, titulo: 'Voz del alumnado', detalle: 'Opcional: en el aula o en papel', color: 'var(--naranja)' },
+    { n: 4, titulo: 'Perfil y apoyos', detalle: 'Y adapta con Copilot', color: 'var(--lima)' },
   ];
 </script>
 
@@ -30,7 +31,7 @@
 
 <style>
   .pasos-app { background: #FFF; border-bottom: 1px solid var(--linea); padding: 14px 24px 10px; }
-  ol { list-style: none; margin: 0 auto; padding: 0; max-width: 1192px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  ol { list-style: none; margin: 0 auto; padding: 0; max-width: 1192px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
   li { position: relative; }
   a, .etapa { display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 999px; text-decoration: none; color: var(--gris-2); border: 2px solid transparent; height: 100%; }
   a:hover { background: #F4F5FA; color: var(--tinta); }

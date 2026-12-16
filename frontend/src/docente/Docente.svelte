@@ -16,6 +16,7 @@
   import GrupoAlumnos from './GrupoAlumnos.svelte';
   import Presentacion from './Presentacion.svelte';
   import Sesion from './Sesion.svelte';
+  import TestPapel from './TestPapel.svelte';
   import Observacion from './Observacion.svelte';
   import Perfil from './Perfil.svelte';
   import Plan from './Plan.svelte';
@@ -55,14 +56,14 @@
     route.path;
     return {
       nuevo: match('/grupo/nuevo'), grupo: match('/grupo/:id'), alumnos: match('/grupo/:id/alumnos'), sesion: match('/sesion'),
-      obs: match('/observacion/:id/:num'), perfil: match('/perfil/:id/:num'), plan: match('/plan/:id'),
+      obs: match('/observacion/:id/:num'), papel: match('/papel/:id'), perfil: match('/perfil/:id/:num'), plan: match('/plan/:id'),
       ajustes: match('/mi-perfil') ?? match('/ajustes'),
     };
   });
   // Paso en el que está el docente (barra superior) y grupo con el que trabaja
-  const paso = $derived<Paso | null>(p.ajustes ? null : p.alumnos ? 1 : p.perfil || p.plan ? 3 : p.grupo && !p.nuevo || p.sesion || p.obs ? 2 : 1);
-  const grupoActual = $derived(p.nuevo ? null : (p.grupo ?? p.alumnos ?? p.obs ?? p.perfil ?? p.plan)?.id ?? (p.sesion ? live.session?.groupId : null) ?? null);
-  const helpKey = $derived<HelpKey>(setup ? 'centro' : p.ajustes ? 'mi_perfil' : p.nuevo ? 'grupo_nuevo' : p.alumnos ? 'grupo_alumnos' : p.grupo ? 'grupo' : p.sesion ? 'sesion'
+  const paso = $derived<Paso | null>(p.ajustes ? null : p.alumnos ? 1 : p.perfil || p.plan ? 4 : p.sesion || p.papel ? 3 : p.grupo && !p.nuevo || p.obs ? 2 : 1);
+  const grupoActual = $derived(p.nuevo ? null : (p.grupo ?? p.alumnos ?? p.obs ?? p.perfil ?? p.plan ?? p.papel)?.id ?? (p.sesion ? live.session?.groupId : null) ?? null);
+  const helpKey = $derived<HelpKey>(setup ? 'centro' : p.ajustes ? 'mi_perfil' : p.nuevo ? 'grupo_nuevo' : p.alumnos ? 'grupo_alumnos' : p.grupo ? 'grupo' : p.sesion ? 'sesion' : p.papel ? 'papel'
     : p.obs ? 'observacion' : p.perfil ? 'perfil' : p.plan ? 'plan' : 'grupos');
 </script>
 
@@ -110,6 +111,7 @@
             {:else if p.alumnos}<GrupoAlumnos id={p.alumnos.id!} />
             {:else if p.plan}<Plan id={p.plan.id!} {pack} />
             {:else if p.grupo}<GrupoDetalle id={p.grupo.id!} {pack} />
+            {:else if p.papel}<TestPapel id={p.papel.id!} {pack} />
             {:else if p.sesion}<Sesion {pack} />
             {:else if p.obs}<Observacion id={p.obs.id!} num={Number(p.obs.num)} {pack} />
             {:else if p.perfil}<Perfil id={p.perfil.id!} num={Number(p.perfil.num)} {pack} />

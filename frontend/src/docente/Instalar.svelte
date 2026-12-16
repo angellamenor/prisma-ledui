@@ -34,8 +34,24 @@
       i: 'M8 8a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM16 8a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM2 20c0-3.3 2.7-6 6-6 1.5 0 2.9.6 4 1.5 1.1-.9 2.5-1.5 4-1.5 3.3 0 6 2.7 6 6' },
   ];
 
-  let cajaInstalar: HTMLElement | undefined = $state();
-  const verInstalar = () => cajaInstalar?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // Menú de la pantalla inicial: cada apartado en su sitio
+  type Tab = 'que' | 'como' | 'familias' | 'instalar';
+  const TABS: [Tab, string][] = [['que', 'Qué es'], ['como', 'Cómo funciona'], ['familias', 'Familias y normativa'], ['instalar', 'Instalar']];
+  let tab = $state<Tab>('que');
+  function ir(t: Tab) { tab = t; window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  const verInstalar = () => ir('instalar');
+
+  const FASES = [
+    { n: 1, t: 'Tu observación', d: 'Cada docente responde por cada alumno con lo que observa en clase y lo que le informa orientación.', c: 'var(--azul-jccm)' },
+    { n: 2, t: 'Voz del alumnado (opcional)', d: 'Un test breve, en el aula con dispositivos o en papel. Complementa la mirada docente; no la sustituye.', c: 'var(--naranja)' },
+    { n: 3, t: 'Perfil y apoyos', d: 'Prisma propone medidas para el aula y orientaciones para adaptar tus materiales con Copilot.', c: 'var(--lima)' },
+  ];
+
+  const TEXTO_FAMILIAS = `El centro utiliza Prisma LEdui, una herramienta de la Consejería de Educación, Cultura y Deportes para detectar barreras de aprendizaje en todo el alumnado y adaptar la enseñanza en el aula. Es una medida de inclusión a nivel de centro (Decreto 85/2018). No es un diagnóstico ni una valoración psicopedagógica. Los datos se guardan solo en el equipo del docente y no incluyen información clínica.`;
+  let copiado = $state(false);
+  async function copiarFamilias() {
+    try { await navigator.clipboard.writeText(TEXTO_FAMILIAS); copiado = true; setTimeout(() => (copiado = false), 3000); } catch { copiado = false; }
+  }
 </script>
 
 <div class="instalar">
@@ -43,13 +59,16 @@
     <div class="cont fila">
       <!-- Logo de la Junta: sustituir public/logo-castilla-la-mancha.png por el archivo oficial en alta resolución -->
       <img class="jccm-logo" src="logo-castilla-la-mancha.png" alt="Castilla-La Mancha" width="104" height="68">
-      {#if !install.installed}
-        <button type="button" class="btn primario" onclick={install.canPrompt ? promptInstall : verInstalar}>Instalar</button>
-      {/if}
+      <nav class="menu" aria-label="Apartados">
+        {#each TABS as [t, nombre] (t)}
+          <button type="button" class:activo={tab === t} aria-current={tab === t ? 'page' : undefined} onclick={() => ir(t)}>{nombre}</button>
+        {/each}
+      </nav>
     </div>
   </header>
-  <div class="miga"><div class="cont">Consejería de Educación, Cultura y Deportes<span class="sep"></span>Prisma LEdui</div></div>
+  <div class="miga"><div class="cont">Consejería de Educación, Cultura y Deportes<span class="sep"></span>Prisma LEdui<span class="sep"></span>{TABS.find(([t]) => t === tab)?.[1]}</div></div>
 
+  {#if tab === 'que'}
   <section class="banda">
     <div class="cont dos">
       <div class="lema">
@@ -101,6 +120,19 @@
       </ul>
     </section>
 
+    <div class="ir-como"><button type="button" class="btn primario" onclick={() => ir('como')}>Cómo funciona →</button></div>
+  </main>
+  {:else if tab === 'como'}
+  <main class="cont cuerpo">
+    <section>
+      <h2>Cómo funciona</h2>
+      <p class="intro-txt">Es un acuerdo de centro: equipo docente y orientación deciden juntos cuándo y cómo usarlo.</p>
+      <ol class="fases">
+        {#each FASES as f (f.n)}
+          <li style:--c={f.c}><span class="n">{f.n}</span><div><b>{f.t}</b><span>{f.d}</span></div></li>
+        {/each}
+      </ol>
+    </section>
     <section>
       <span class="ante azul">LEdui aterriza el DUA: lo vuelve operativo y aplicable en el aula</span>
       <h2>Todo nace del <b>DUA</b></h2>
@@ -119,7 +151,33 @@
       </ul>
     </section>
 
-    <section class="caja-instalar" bind:this={cajaInstalar}>
+  </main>
+  {:else if tab === 'familias'}
+  <main class="cont cuerpo estrecho">
+    <section>
+      <h2>Familias y normativa</h2>
+      <dl class="normas">
+        <dt>Una medida de centro</dt>
+        <dd>Se enmarca en las medidas de inclusión educativa a nivel de centro del Decreto 85/2018 de inclusión educativa de Castilla-La Mancha (art. 6). Se actualizará cuando se publique el nuevo decreto.</dd>
+        <dt>No es una valoración psicopedagógica</dt>
+        <dd>No diagnostica ni sustituye la evaluación psicopedagógica de orientación, que es la que permite adoptar medidas extraordinarias (art. 9.3).</dd>
+        <dt>Para todo el alumnado</dt>
+        <dd>Su finalidad es detectar barreras de aprendizaje en todo el alumnado, no solo en quien tiene un diagnóstico, y actuar de forma preventiva desde el aula (art. 4.5).</dd>
+        <dt>Un acuerdo de centro</dt>
+        <dd>Equipo directivo, equipo docente y orientación acuerdan cómo usarlo e informan a las familias.</dd>
+        <dt>Privacidad</dt>
+        <dd>Los datos del alumnado se guardan solo en el equipo del docente. No se recogen diagnósticos ni datos clínicos.</dd>
+      </dl>
+    </section>
+    <section class="modelo">
+      <h3>Texto para informar a las familias</h3>
+      <p>{TEXTO_FAMILIAS}</p>
+      <button type="button" class="btn secundario" onclick={copiarFamilias}>{copiado ? '✓ Copiado' : 'Copiar el texto'}</button>
+    </section>
+  </main>
+  {:else}
+  <main class="cont cuerpo">
+    <section class="caja-instalar">
       <div class="dos">
         <div>
           <h2>Instálala en tu equipo</h2>
@@ -152,6 +210,7 @@
       </div>
     </section>
   </main>
+  {/if}
   <Creditos />
 </div>
 
@@ -163,7 +222,25 @@
   .inst { background: #FFF; }
   .fila { display: flex; align-items: center; justify-content: space-between; min-height: 86px; }
   .jccm-logo { display: block; height: 62px; width: auto; }
-  .inst .btn { border-radius: 4px; min-height: 40px; padding: 0 20px; background: var(--jccm); }
+  .menu { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+  .menu button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 14px; font: inherit; font-size: 14px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--marino); cursor: pointer; }
+  .menu button:hover { color: var(--jccm); }
+  .menu button.activo { border-bottom-color: var(--jccm); color: var(--jccm); }
+  .ir-como { display: flex; justify-content: center; }
+  .intro-txt { margin: -6px 0 18px; color: var(--gris); }
+  .fases { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .fases li { display: flex; gap: 14px; align-items: flex-start; background: #F2F3F5; padding: 20px 22px; border-top: 4px solid var(--c); }
+  .fases .n { flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; background: var(--c); color: #FFF; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+  .fases div { display: flex; flex-direction: column; gap: 6px; }
+  .fases b { font-size: 17px; font-weight: 500; color: var(--marino); }
+  .fases span:not(.n) { font-size: 14.5px; line-height: 1.55; color: var(--gris); }
+  .estrecho { max-width: 860px; }
+  .normas { margin: 0; display: grid; grid-template-columns: 240px 1fr; gap: 14px 24px; }
+  .normas dt { font-weight: 500; color: var(--marino); font-size: 17px; }
+  .normas dd { margin: 0; color: var(--gris); line-height: 1.6; }
+  .modelo { background: #F2F3F5; padding: 22px 24px; border-left: 5px solid var(--jccm); }
+  .modelo h3 { margin: 0 0 8px; font-size: 18px; font-weight: 500; color: var(--marino); }
+  .modelo p { margin: 0 0 14px; line-height: 1.6; color: var(--tinta); }
   .miga { background: var(--jccm-marino); color: #FFF; font-size: 13px; }
   .miga .cont { min-height: 42px; display: flex; align-items: center; }
   .sep { width: 1px; height: 16px; background: rgba(255,255,255,.45); margin: 0 12px; }
@@ -214,7 +291,10 @@
   ol { margin: 8px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; line-height: 1.5; }
 
   @media (max-width: 860px) {
-    .dos, .claves, .suena ul { grid-template-columns: 1fr; gap: 20px; }
+    .dos, .claves, .suena ul, .fases, .normas { grid-template-columns: 1fr; gap: 20px; }
+    .normas { gap: 4px; } .normas dd { margin-bottom: 10px; }
+    .fila { flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 0; }
+    .menu { justify-content: flex-start; } .menu button { padding: 8px 10px; font-size: 12.5px; }
     .suena { padding: 22px 18px; }
     .suena h3 { font-size: 24px; }
     .cont { padding-left: 18px; padding-right: 18px; }

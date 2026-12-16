@@ -140,7 +140,7 @@
           {#if m}
             <div class="bloque"><span class="etq ok">En el aula</span><span>{m.classroom}</span></div>
             {#if pr}
-              <div class="bloque"><span class="etq">Con IA</span>
+              <div class="bloque"><span class="etq">Con Copilot</span>
                 <span style="flex:1;min-width:0"><TarjetaIndicacion prompt={pr} stage={group.stage} alCopiar={() => copiada(pr.key)} /></span>
               </div>
             {/if}
