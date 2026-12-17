@@ -20,6 +20,17 @@
   db.groups().then(gs => (group = gs.find(g => g.id === id) ?? null));
   // svelte-ignore state_referenced_locally
   db.observation(id, num).then(o => { if (o) { answers = { ...o.answers }; wasComplete = true; } });
+  // Próximo alumno sin observación (después de este, y si no, desde el principio): para hacerlas una a una
+  let proximo = $state<number | null>(null);
+  $effect(() => {
+    const g = group;
+    if (!g) return;
+    (async () => {
+      const sin: number[] = [];
+      for (const s of g.students) if (s.num !== num && !(await db.observation(id, s.num))) sin.push(s.num);
+      proximo = sin.find(n => n > num) ?? sin[0] ?? null;
+    })();
+  });
 
   const student = $derived(group?.students.find(s => s.num === num));
   const items = $derived(group ? observationItems(pack, group.stage) : []);
@@ -31,7 +42,7 @@
 
   function pick(key: string, v: 0 | 1 | 2 | 3) { answers[key] = v; }
 
-  async function validar() {
+  async function validar(seguir = false) {
     if (!group || guardando) return;
     guardando = true;
     // Antes de sobrescribir, los niveles con la observación anterior quedan guardados en su momento del curso
@@ -40,7 +51,7 @@
     for (const it of items) completas[it.key] = valor(it.key);
     await db.saveObservation(id, num, { answers: completas, updatedAt: new Date().toISOString() });
     if (!wasComplete) void track('observation_done', { stage: group.stage, version: pack.version });
-    go(`/grupo/${id}`);
+    go(seguir && proximo !== null ? `/observacion/${id}/${proximo}` : `/grupo/${id}`);
   }
 </script>
 
@@ -73,15 +84,22 @@
   {/each}
 
   <div class="botonera">
-    <button type="button" class="btn fuerte validar" disabled={guardando} onclick={validar}>
+    <button type="button" class="btn fuerte validar" disabled={guardando} onclick={() => validar()}>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
       Validar</button>
+    {#if proximo !== null}
+      {@const sig = group.students.find(s => s.num === proximo)}
+      <button type="button" class="btn primario validar" disabled={guardando} onclick={() => validar(true)}>
+        Validar y próximo alumno
+        <small class="sig">nº {proximo}{sig ? ` · ${sig.nombre.split(',')[1]?.trim() ?? sig.nombre}` : ''}</small> →</button>
+    {/if}
   </div>
 {:else}
   <p class="muted">Cargando…</p>
 {/if}
 
 <style>
+  .sig { font-weight: 400; opacity: .85; font-size: 13px; }
   .titular { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
   .retrato { width: 64px; height: 68px; flex-shrink: 0; }
   .dim { border-top: 6px solid var(--c); }

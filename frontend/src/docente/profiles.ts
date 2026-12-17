@@ -83,10 +83,8 @@ export async function estadoGrupo(pack: FullPack, group: Group): Promise<{ termi
   return { terminado: total > 0 && hechos === total, hechos, total };
 }
 
-/** ¿Hay datos de bastante alumnado para que el plan para toda la clase represente al grupo? */
-export interface PlanGate { withData: number; total: number; needed: number; ratio: number; open: boolean }
-export function planGate(pack: FullPack, total: number, withData: number): PlanGate {
-  const ratio = Number(pack.scoring?.plan_min_ratio ?? 0.6);
-  const needed = Math.max(1, Math.ceil(total * ratio - 1e-9));
-  return { withData, total, needed, ratio, open: total > 0 && withData >= needed };
+/** El plan para toda la clase se abre cuando el docente ha hecho la observación de todo el grupo */
+export interface PlanGate { observados: number; total: number; open: boolean }
+export function planGate(total: number, observados: number): PlanGate {
+  return { observados, total, open: total > 0 && observados >= total };
 }

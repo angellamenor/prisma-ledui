@@ -80,7 +80,7 @@
     void track('prompt_copied', { stage: group?.stage, version: pack!.version, ref: key });
   }
 
-  const reasonText = { level3: 'Nivel 3', discrepancy: 'el alumno marca mucho más de lo que observas', possible_l4: 'posible nivel 4' } as const;
+  const reasonText = { level3: 'Nivel 3', discrepancy: 'el alumno informa de necesidades no observadas', possible_l4: 'posible nivel 4' } as const;
   const fmt = (ms: number) => (ms < 60000 ? `${Math.round(ms / 1000)} s` : `${Math.round(ms / 60000)} min`);
   const totalMs = $derived(result ? Object.values(result.telemetry ?? {}).reduce((a, t) => a + t.ms, 0) : 0);
   const listens = $derived(result ? Object.values(result.telemetry ?? {}).filter(t => t.listens > 0).length : 0);
@@ -107,7 +107,7 @@
       <button type="button" class="btn secundario peq" onclick={() => print()}>Imprimir el perfil</button>
     </div>
     <div class="botonera"><span class="retrato no-print"><AvatarAlumno num={student.num} estado="curso" retrato /></span><h1><span class="no-print">{student.nombre}</span><span class="solo-print">Perfil de {nombreCorto(student.nombre)}</span></h1>
-      {#each profile.review as r (r.reason + r.dim)}<span class="chip revisar">Revisar caso · {dimName(pack, r.dim)}: {reasonText[r.reason]}</span>{/each}
+      {#each profile.review as r (r.reason + r.dim)}<span class="chip revisar">Revisar · {dimName(pack, r.dim)}: {reasonText[r.reason]}</span>{/each}
     </div>
     <span class="muted">{result ? 'prueba recibida' : 'sin prueba del alumno: cuenta solo tu observación'} · {obs ? 'observación hecha' : 'observación pendiente'} · contenido {pack.version}</span>
   </div>
@@ -150,7 +150,7 @@
                 <button type="button" class="btn secundario peq" aria-label="Bajar nivel" disabled={lvl <= 1} onclick={() => setLevel(d.dim, (lvl - 1) as Level)}>−</button>
                 <button type="button" class="btn secundario peq" aria-label="Subir nivel" disabled={lvl >= (pack.dimensions.find(x => x.num === d.dim)?.kind === 'enhancer' ? 3 : 4)} onclick={() => setLevel(d.dim, (lvl + 1) as Level)}>+</button>
                 {#if profile.review.some(r => r.dim === d.dim)}
-                  <button type="button" class="btn secundario peq" onclick={() => reviewed(d.dim)}>Revisado</button>
+                  <button type="button" class="revisado" onclick={() => reviewed(d.dim)}>¿Revisado?</button>
                 {/if}
               </td>
             </tr>
@@ -239,4 +239,6 @@
   .fichas { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
   .bloque { background: #FFF; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
   .bloque ol, .bloque ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+  .revisado { font: inherit; font-size: 12px; padding: 2px 10px; border-radius: 999px; border: 1px solid #E0A93A; background: #FFF; color: #8A5A00; cursor: pointer; }
+  .revisado:hover { background: #FFF6E5; }
 </style>

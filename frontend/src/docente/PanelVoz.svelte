@@ -15,11 +15,13 @@
   const pct = (n: number) => (students.length ? (n / students.length) * 100 : 0);
   // El QR solo abre la aplicación en modo alumnado: el código de clase se escribe después (paso 2)
   // Dirección pública de la app (VITE_PUBLIC_URL) o la de esta página. Sin "#", para que el móvil la reconozca como enlace.
-  const base = ((import.meta.env.VITE_PUBLIC_URL as string | undefined) || `${location.origin}${location.pathname}`).replace(/\/+$/, '');
-  const joinUrl = $derived(live.session ? `${base}/?unirse` : '');
+  // Siempre con https:// delante y con un valor en el parámetro: algunos lectores solo ofrecen abrirla así
+  const conEsquema = (u: string) => (/^https?:\/\//i.test(u) ? u : `https://${u}`);
+  const base = conEsquema(((import.meta.env.VITE_PUBLIC_URL as string | undefined) || `${location.origin}${location.pathname}`).replace(/\/(index\.html)?$/, '').replace(/\/+$/, ''));
+  const joinUrl = $derived(live.session ? `${base}/?unirse=1` : '');
   let qr = $state('');
   $effect(() => {
-    if (joinUrl) QRCode.toString(joinUrl, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#1C2A50', light: '#FFFFFF' } }).then(s => (qr = s));
+    if (joinUrl) QRCode.toString(joinUrl, { type: 'svg', margin: 4, errorCorrectionLevel: 'M', color: { dark: '#000000', light: '#FFFFFF' } }).then(s => (qr = s));
   });
 
   async function finish() {
@@ -46,8 +48,7 @@
     <div class="codigo">
       <ol class="tres-pasos">
         <li style:--c="var(--magenta)"><span class="n">1</span><span class="que">Escanea el QR</span>
-          <a class="qr" href={joinUrl} target="_blank" rel="noopener" aria-label="Código QR para abrir el test (también es un enlace)">{@html qr}</a>
-          <a class="enlace" href={joinUrl} target="_blank" rel="noopener">{joinUrl.replace(/^https?:\/\//, '')}</a></li>
+          <a class="qr" href={joinUrl} target="_blank" rel="noopener" aria-label="Código QR para abrir el test (también es un enlace)">{@html qr}</a></li>
         <li style:--c="var(--cian)"><span class="n">2</span><span class="que">Escribe el código</span>
           <span class="mono grande" aria-label={showCode(live.session.room)}>{#each showCode(live.session.room).split(' · ') as parte (parte)}<span class="linea">{parte}</span>{/each}</span></li>
         <li style:--c="var(--lima)"><span class="n">3</span><span class="que">Escribe tu número de lista</span>
@@ -89,7 +90,6 @@
   .papel { color: #FFF; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
   .cerrar { margin-left: auto; background: transparent; color: #FFF; border: 2px solid rgba(255,255,255,.7); min-height: 44px; }
   .cerrar:hover { background: rgba(255,255,255,.1); }
-  .enlace { color: #D5DCF5; font-size: 12px; word-break: break-all; }
   a.qr { display: block; cursor: pointer; transition: transform .15s; }
   a.qr:hover { transform: scale(1.04); }
   .abierta { display: inline-flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 700; color: var(--marino); background: var(--lima); padding: 8px 24px 8px 18px; border-radius: 999px; animation: brillo 2s ease-in-out infinite; }

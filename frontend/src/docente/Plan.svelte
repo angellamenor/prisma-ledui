@@ -36,7 +36,7 @@
   const ranked = $derived(rankMeasures(summary));
   const coverage = $derived(planCoverage(profiles, chosen));
   const review = $derived(rows.filter(r => r.profile && (r.profile.review.length || r.orientacion.activa)));
-  const gate = $derived(planGate(pack, group?.students.length ?? 0, profiles.length));
+  const gate = $derived(planGate(group?.students.length ?? 0, rows.filter(r => r.hasObs).length));
   // Fecha de los datos: la más reciente de los tests y observaciones del grupo
   let lastData = $state<string | null>(null);
   $effect(() => {
@@ -85,8 +85,8 @@
   <div class="aviso">Toda adaptación es útil para toda la clase. Las medidas de este plan se aplican a todo el grupo: nadie queda señalado y se benefician también quienes no tienen ninguna necesidad reconocida.</div>
 
   {#if !gate.open}
-    <section class="panel"><h2>Aún no hay datos suficientes</h2>
-      <p style="margin:0">El plan para toda la clase necesita el perfil de al menos {gate.needed} de {gate.total} alumnos ({Math.round(gate.ratio * 100)} %) para representar al grupo. Ahora hay {gate.withData}.</p>
+    <section class="panel"><h2>Falta tu observación de algún alumno</h2>
+      <p style="margin:0">El plan para toda la clase estará disponible cuando hayas hecho la observación docente de todo el grupo. Llevas {gate.observados} de {gate.total}.</p>
       <div><a class="btn primario" href={`#/grupo/${id}`}>Volver al grupo</a></div></section>
   {:else}
     <CabeceraImpresion titulo="Plan para toda la clase" {archivo} filas={[

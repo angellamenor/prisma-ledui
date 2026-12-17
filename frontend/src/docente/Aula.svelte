@@ -2,7 +2,7 @@
   export interface EstadoFicha {
     obs: boolean; test: boolean; papel: boolean; niveles: Record<number, number> | null;
     /** Mientras hay una sesión de voz abierta y el alumno aún no ha enviado: esperando o respondiendo */
-    voz?: 'espera' | 'habla' | null; progreso?: number;
+    voz?: 'espera' | 'habla' | null; progreso?: number; hechas?: string;
   }
 </script>
 
@@ -116,7 +116,7 @@
               {@render contenido(s.nombre, num, e)}
             </a>
           {:else}
-            <button type="button" class="ficha" class:observada={!e.test} class:convoz={e.test} class:atender={atender(e)}
+            <button type="button" class="ficha" class:observada={!e.test} class:convoz={e.test} class:respondiendo={e.voz === 'habla'} class:atender={atender(e)}
               aria-haspopup="menu" aria-expanded={menu === num} aria-label={`${nombreCorto(s.nombre)}: opciones`}
               onclick={ev => { ev.stopPropagation(); menu = menu === num ? null : num; }}>
               {@render contenido(s.nombre, num, e)}
@@ -140,6 +140,7 @@
   <span class="num">{num}</span>
   <span class="av"><HexAlumno niveles={e?.obs ? e.niveles : null} voz={e?.voz ?? null} progreso={e?.progreso ?? 0} /></span>
   <span class="nombre">{nombreCorto(nombre)}</span>
+  {#if e?.voz === 'habla' && e.hechas}<span class="hechas" title="Preguntas respondidas">{e.hechas}</span>{/if}
   <span class="estado">
     <span class="ic" class:si={e?.obs} title={e?.obs ? 'Tu observación: hecha' : 'Tu observación: pendiente'}><Iconos tipo="ojo" size={17} /></span>
     <span class="ic voz" class:si={e?.test} title={e?.test ? `Voz del alumno: recibida${e.papel ? ' (papel)' : ''}` : 'Voz del alumno: pendiente'}><Iconos tipo="voz" size={17} /></span>
@@ -164,6 +165,10 @@
   button.ficha:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(28,42,80,.12); }
   .ficha.observada { background: #EAF0FF; }
   .ficha.convoz { background: #E3F5E8; }
+  .ficha.respondiendo { background: #FFE6D3; border-color: #F5B48A; animation: late 1.6s ease-in-out infinite; }
+  @keyframes late { 50% { box-shadow: 0 0 0 4px rgba(227,108,51,.18); } }
+  .hechas { position: absolute; top: 6px; right: 8px; font-size: 12px; font-weight: 700; color: var(--naranja, #E36C33); font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { .ficha.respondiendo { animation: none; } }
   .ficha.atender { border-color: #F2C46B; }
   .menu-ficha { position: absolute; z-index: 6; top: calc(100% - 6px); left: 50%; transform: translateX(-50%); min-width: 210px; background: #FFF; border: 1px solid var(--linea); border-radius: 12px; box-shadow: 0 12px 30px rgba(28,42,80,.18); padding: 6px; display: flex; flex-direction: column; }
   .menu-ficha a { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; color: var(--tinta); text-decoration: none; font-size: 15px; font-weight: 500; }

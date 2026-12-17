@@ -32,20 +32,13 @@ describe('nombres de archivo', () => {
 });
 
 import { planGate } from '../src/docente/profiles';
-import type { FullPack } from '../src/lib/content';
 
-describe('umbral del plan para toda la clase', () => {
-  const pack = (r?: number) => ({ scoring: r === undefined ? {} : { plan_min_ratio: r } }) as unknown as FullPack;
-  it('60 % por defecto, redondeando hacia arriba', () => {
-    expect(planGate(pack(), 22, 13)).toMatchObject({ needed: 14, open: false });
-    expect(planGate(pack(), 22, 14)).toMatchObject({ needed: 14, open: true });
-    expect(planGate(pack(), 10, 6)).toMatchObject({ needed: 6, open: true });
-  });
-  it('se configura desde el contenido', () => {
-    expect(planGate(pack(0.5), 22, 11).open).toBe(true);
-    expect(planGate(pack(0.7), 3, 2)).toMatchObject({ needed: 3, open: false });
+describe('apertura del plan para toda la clase', () => {
+  it('se abre con la observación de todo el alumnado', () => {
+    expect(planGate(22, 21).open).toBe(false);
+    expect(planGate(22, 22).open).toBe(true);
   });
   it('un grupo vacío nunca abre el plan', () => {
-    expect(planGate(pack(), 0, 0).open).toBe(false);
+    expect(planGate(0, 0).open).toBe(false);
   });
 });

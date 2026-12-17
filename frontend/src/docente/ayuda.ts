@@ -76,7 +76,7 @@ Con la observación hecha, al pulsar una ficha eliges "Editar observaciones" o "
 
 ## Dar voz al alumnado
 Se abre aquí mismo: código, QR (también puedes pulsarlo, es un enlace) y "Proyectar en el aula". Si no hay dispositivos, dentro tienes la opción de hacerlo en papel.
-- Mientras esperan, los hexágonos parecen esperar; cuando un alumno se conecta, el suyo habla y se ve su progreso.
+- Mientras esperan, los hexágonos parecen esperar; cuando un alumno se conecta, su ficha se pone naranja claro, su hexágono habla y arriba ves cuántas preguntas lleva (por ejemplo, 7/18).
 - Funciona aunque los dispositivos no estén en la misma red: cada alumno envía solo su número de lista y sus respuestas, cifradas para tu equipo.
 - Si cierras la sesión antes de tiempo, lo que llegue después se recoge al volver al grupo (durante 30 días).
 
@@ -84,7 +84,7 @@ Se abre aquí mismo: código, QR (también puedes pulsarlo, es un enlace) y "Pro
 Pulsa "Organizar clase" y arrastra cada ficha a su sitio (o toca la ficha y después el sitio). Se guarda sola. La vista "Lista" muestra lo mismo en una tabla.
 
 ## Plan para toda la clase
-Aparece cuando empiezas tu observación y se activa cuando hay perfil del 60 % del grupo. Con menos, describiría a unos pocos alumnos y no al grupo.
+Aparece cuando empiezas tu observación y se activa cuando has hecho la de todo el alumnado.
 
 ## Editar o borrar el grupo
 Desde Mis grupos.`,
@@ -123,11 +123,11 @@ Cada sector es una dimensión. Cuanto más relleno e intenso, más apoyo necesit
 ## Ajustar un nivel
 Puedes subir o bajar cualquier nivel con − y +. Se conservan el nivel medido y el tuyo.
 
-## Casos para revisar
-- Nivel 3 en una dimensión de apoyo.
-- Alumno y tutor difieren dos niveles o más: se muestra el más alto como provisional (borde discontinuo).
+## Revisar
+- "El alumno informa de necesidades no observadas": el alumno marca un nivel alto (3 o más) y bastante por encima de lo que tú observas. Se muestra su nivel como provisional (borde discontinuo) para que lo habléis con orientación.
+- Si eres tú quien ve más de lo que el alumno cuenta, manda tu observación y no hay aviso.
 - Posible nivel 4: ambos coinciden en valores extremos.
-Pulsa "Revisado" cuando lo hayáis hablado.
+Pulsa "¿Revisado?" cuando lo hayáis hablado.
 
 ## Seguimiento del curso
 La herramienta se aplica dos veces por curso: de septiembre a diciembre y de enero a junio. De cada aplicación se guardan solo los niveles.
@@ -165,7 +165,7 @@ Con "Imprimir el perfil". La hoja lleva el nombre del alumno con las iniciales d
 - "Adaptaciones que no hace falta preparar por separado": cuántas adaptaciones individuales quedan cubiertas por las medidas elegidas.
 
 ## Cuándo está disponible
-Cuando hay perfil de al menos el 60 % del grupo. Arriba se indica con cuántos alumnos se ha calculado.
+Cuando has hecho la observación docente de todo el alumnado.
 
 ## Las medidas
 Cada medida tiene una orientación "En el aula" y otra "Con IA" para adaptar tus materiales. Añade al plan las que vayas a aplicar; puedes imprimirlo. Al imprimir se incluyen el grupo, tus datos y los del centro, y el nombre de archivo propuesto ya los lleva.

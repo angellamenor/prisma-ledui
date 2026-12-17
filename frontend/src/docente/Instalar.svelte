@@ -50,6 +50,15 @@
   ];
   const NIVELES = ['Sin apoyo específico: basta el DUA para todo el grupo', 'Apoyo puntual, en momentos concretos', 'Apoyo sistemático, continuo y planificado', 'Con orientación. Nunca lo asigna el test solo'];
 
+  const FAQ = [
+    { i: '?', c: 'var(--magenta)', p: '¿Qué es Prisma LEdui?', r: 'Una herramienta de la Consejería de Educación, Cultura y Deportes que ayuda al profesorado a descubrir qué barreras encuentra cada alumno para aprender y qué apoyos le ayudan en el aula.' },
+    { i: '✚', c: 'var(--azul-jccm)', p: '¿Es un diagnóstico?', r: 'No. No diagnostica ni sustituye la evaluación psicopedagógica que realiza orientación, que es la que permite adoptar medidas extraordinarias (Decreto 85/2018, art. 9.3).' },
+    { i: '★', c: 'var(--naranja)', p: '¿Para quién es?', r: 'Para todo el alumnado de la clase, tenga o no un diagnóstico. Está pensada para el alumnado con TEA y lo que se aprende sirve a todo el grupo (art. 4.5).' },
+    { i: '⌂', c: 'var(--cian)', p: '¿Quién decide usarla?', r: 'El centro. Es una medida de inclusión a nivel de centro (art. 6), acordada entre el equipo directivo, el profesorado y orientación, que informan a las familias.' },
+    { i: '✎', c: 'var(--lima)', p: '¿Qué hace mi hijo o hija?', r: 'El profesorado observa en el aula. Después, el alumnado puede responder un test breve, en tableta o en papel, todos a la vez: nadie queda señalado y no se pone nota.' },
+    { i: '🔒', c: '#8E6CC1', p: '¿Qué pasa con los datos?', r: 'Se guardan solo en el equipo del docente. No se recogen diagnósticos ni datos clínicos. Las respuestas del test viajan cifradas y solo llevan el número de lista, nunca el nombre.' },
+    { i: '💬', c: 'var(--jccm)', p: '¿Y si tengo dudas?', r: 'Habla con el tutor o la tutora de tu hijo o hija, o con el departamento de orientación del centro.' },
+  ];
 </script>
 
 <div class="instalar">
@@ -184,27 +193,20 @@
       </ol>
     </section>
   </div>
-  <div class="cont cuerpo estrecho sin-arriba">
-    <section>
+  <div class="cont cuerpo sin-arriba">
+    <section class="faq-zona">
+      <span class="ante">Preguntas frecuentes</span>
       <h2>Para las familias y el profesorado</h2>
       <p class="intro-txt">Si tu centro utiliza Prisma LEdui, esto es lo que conviene saber.</p>
-      <dl class="normas">
-        <dt>¿Qué es?</dt>
-        <dd>Una herramienta de la Consejería de Educación, Cultura y Deportes que ayuda al profesorado a descubrir qué barreras encuentra cada alumno para aprender y qué apoyos le ayudan en el aula.</dd>
-        <dt>¿Es un diagnóstico?</dt>
-        <dd>No. No diagnostica ni sustituye la evaluación psicopedagógica que realiza orientación, que es la que permite adoptar medidas extraordinarias (Decreto 85/2018, art. 9.3).</dd>
-        <dt>¿Para quién es?</dt>
-        <dd>Para todo el alumnado de la clase, tenga o no un diagnóstico. Está pensada para el alumnado con TEA y lo que se aprende sirve a todo el grupo (art. 4.5).</dd>
-        <dt>¿Quién decide usarla?</dt>
-        <dd>El centro. Es una medida de inclusión a nivel de centro (art. 6), acordada entre el equipo directivo, el profesorado y orientación, que informan a las familias.</dd>
-        <dt>¿Qué hace mi hijo o hija?</dt>
-        <dd>El profesorado observa en el aula. Después, el alumnado puede responder un test breve, en tableta o en papel, todos a la vez: nadie queda señalado y no se pone nota.</dd>
-        <dt>¿Qué pasa con los datos?</dt>
-        <dd>Se guardan solo en el equipo del docente. No se recogen diagnósticos ni datos clínicos. Las respuestas del test viajan cifradas y solo llevan el número de lista, nunca el nombre.</dd>
-        <dt>¿Y si tengo dudas?</dt>
-        <dd>Habla con el tutor o la tutora de tu hijo o hija, o con el departamento de orientación del centro.</dd>
-      </dl>
-      <p class="muted" style="margin-top:14px;font-size:14px">Marco: Decreto 85/2018 de inclusión educativa de Castilla-La Mancha. Se actualizará cuando se publique el nuevo decreto.</p>
+      <div class="faq">
+        {#each FAQ as f, i (f.p)}
+          <details class="pregunta" style:--c={f.c} open={i < 2}>
+            <summary><span class="icono-faq" aria-hidden="true">{f.i}</span><span class="p">{f.p}</span><span class="mas" aria-hidden="true"></span></summary>
+            <p>{f.r}</p>
+          </details>
+        {/each}
+      </div>
+      <p class="muted marco-nota">Marco: Decreto 85/2018 de inclusión educativa de Castilla-La Mancha. Se actualizará cuando se publique el nuevo decreto.</p>
     </section>
   </div>
   </main>
@@ -236,6 +238,21 @@
   .sin-arriba { padding-top: 0; }
   .intro-txt { margin: -6px 0 18px; color: var(--gris); }
   .fases { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .faq-zona .ante { display: block; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--azul-jccm); font-weight: 500; margin-bottom: 6px; }
+  .faq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px; align-items: start; }
+  @media (max-width: 760px) { .faq { grid-template-columns: 1fr; } }
+  .pregunta { background: color-mix(in srgb, var(--c) 9%, #FFF); border-radius: 14px; border-left: 6px solid var(--c); box-shadow: 0 4px 14px rgba(28,42,80,.06); transition: box-shadow .2s, transform .2s; }
+  .pregunta:hover { box-shadow: 0 8px 22px rgba(28,42,80,.12); transform: translateY(-1px); }
+  .pregunta summary { list-style: none; display: flex; align-items: center; gap: 14px; padding: 16px 18px; cursor: pointer; }
+  .pregunta summary::-webkit-details-marker { display: none; }
+  .icono-faq { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; background: var(--c); color: #FFF; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; }
+  .pregunta .p { flex: 1; font-size: 18px; font-weight: 500; color: var(--marino); }
+  .mas { width: 22px; height: 22px; position: relative; flex-shrink: 0; }
+  .mas::before, .mas::after { content: ''; position: absolute; left: 3px; right: 3px; top: 10px; height: 2.5px; border-radius: 2px; background: var(--c); transition: transform .2s; }
+  .mas::after { transform: rotate(90deg); }
+  .pregunta[open] .mas::after { transform: rotate(0); }
+  .pregunta p { margin: 0; padding: 0 20px 18px 72px; font-size: 16px; line-height: 1.6; color: var(--tinta); }
+  .marco-nota { margin-top: 18px; font-size: 14px; }
   .por-que { display: flex; flex-direction: column; gap: 22px; }
   .por-que h2 { margin-bottom: 0; }
   .textos { align-items: start; gap: 28px; }
@@ -247,10 +264,6 @@
   .fases div { display: flex; flex-direction: column; gap: 6px; }
   .fases b { font-size: 17px; font-weight: 500; color: var(--marino); }
   .fases span:not(.n) { font-size: 14.5px; line-height: 1.55; color: var(--gris); }
-  .estrecho { max-width: 860px; }
-  .normas { margin: 0; display: grid; grid-template-columns: 240px 1fr; gap: 14px 24px; }
-  .normas dt { font-weight: 500; color: var(--marino); font-size: 17px; }
-  .normas dd { margin: 0; color: var(--gris); line-height: 1.6; }
   .miga { background: var(--jccm-marino); color: #FFF; font-size: 13px; }
   .miga .cont { min-height: 42px; display: flex; align-items: center; }
   .sep { width: 1px; height: 16px; background: rgba(255,255,255,.45); margin: 0 12px; }
@@ -297,8 +310,7 @@
   ol { margin: 8px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; line-height: 1.5; }
 
   @media (max-width: 860px) {
-    .dos, .suena ul, .fases, .normas, .marco, .niveles { grid-template-columns: 1fr; gap: 14px; }
-    .normas { gap: 4px; } .normas dd { margin-bottom: 10px; }
+    .dos, .suena ul, .fases, .marco, .niveles { grid-template-columns: 1fr; gap: 14px; }
     .fila { flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 0; }
     .menu { justify-content: flex-start; } .menu button { padding: 8px 10px; font-size: 12.5px; }
     .suena { padding: 22px 18px; }

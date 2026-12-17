@@ -15,7 +15,7 @@
   import Prisma from '../lib/Prisma.svelte';
   import Creditos from '../lib/Creditos.svelte';
 
-  type Fase = 'entrar' | 'cargando' | 'test' | 'enviando' | 'fin' | 'error';
+  type Fase = 'entrar' | 'cargando' | 'test' | 'confirmar' | 'enviando' | 'fin' | 'error';
   let fase = $state<Fase>('entrar');
   let codeInput = $state('');
   let numInput = $state('');
@@ -97,6 +97,9 @@
 
   async function next() {
     if (idx < items.length - 1) { idx++; sendProgress(); return; }
+    fase = 'confirmar';   // última respondida: pantalla aparte para enviar, sin tener que bajar
+  }
+  async function enviarRespuestas() {
     // Fin: cifrar lo mínimo (número de lista y respuesta por posición) y dejarlo en el buzón
     fase = 'enviando';
     const t = (k: string): [number, number, number, number] => { const x = telemetry[k]; return x ? [Math.round(x.ms), x.listens, x.changes, x.pauses] : [0, 0, 0, 0]; };
@@ -133,6 +136,15 @@
       {:else if fase === 'cargando'}
         <h1>Conectando…</h1>
 
+      {:else if fase === 'confirmar'}
+        <div class="listo-enviar">
+          <svg width="88" height="88" viewBox="0 0 24 24" fill="none" stroke="#2E8A4E" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/></svg>
+          <h1>Has respondido todas las preguntas</h1>
+          <p class="texto">¿Enviar respuestas?</p>
+          <button type="button" class="btn terminar" onclick={enviarRespuestas}>Terminar</button>
+          <button type="button" class="volver" onclick={() => (fase = 'test')}>← Volver a la última pregunta</button>
+        </div>
+
       {:else if fase === 'enviando'}
         <h1>Enviando tus respuestas…</h1>
         <p class="texto">Si no hay conexión, tus respuestas quedan guardadas y se enviarán solas. No cierres esta página.</p>
@@ -166,4 +178,8 @@
   .grande { display: flex; flex-direction: column; gap: 8px; font-size: 22px; font-weight: 700; width: 100%; max-width: 420px; text-align: left; }
   .grande input { font-size: 32px; padding: 14px 18px; border: 3px solid #C9CEEB; border-radius: 14px; text-align: center; letter-spacing: .06em; }
   .texto { font-size: 22px; max-width: 640px; margin: 0; }
+  .listo-enviar { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+  .terminar { min-height: 84px; min-width: min(440px, 88vw); font-size: 32px; font-weight: 700; border-radius: 999px; background: #2E8A4E; color: #FFF; border: 0; box-shadow: 0 10px 28px rgba(28,42,80,.22); }
+  .terminar:hover { background: #26773F; }
+  .volver { font: inherit; font-size: 17px; background: none; border: 0; color: var(--gris); text-decoration: underline; cursor: pointer; margin-top: 6px; }
 </style>

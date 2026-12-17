@@ -32,7 +32,7 @@
     if (pick !== null && pick !== sort) t.changes++;
     pick = sort; onanswer(item.key, sort);
     clearTimeout(avance);
-    if (!ultima) avance = setTimeout(() => { if (!paused && !ended) finish('next'); }, 550);
+    avance = setTimeout(() => { if (!paused && !ended) finish('next'); }, 550);   // en la última, pasa a la pantalla de enviar
   }
   function listen() {
     if (!('speechSynthesis' in window)) return;
@@ -100,19 +100,13 @@
 <footer class="pie">
   {#if index > 0}<button type="button" class="btn secundario" onclick={() => finish('prev')}>← Anterior</button>{:else}<span></span>{/if}
   {#if ultima}
-    {#if pick === null}<span class="muted pista">Elige una respuesta para terminar</span>{:else}<span></span>{/if}
+    {#if pick === null}<span class="muted pista">Elige una respuesta para terminar</span>{:else}<button type="button" class="btn" style:background="var(--hoja, #2E8A4E)" style:color="#FFF" onclick={() => finish('next')}>Siguiente →</button>{/if}
   {:else if pick !== null}
     <button type="button" class="btn secundario" onclick={() => { clearTimeout(avance); finish('next'); }}>Siguiente →</button>
   {:else}<span class="muted pista">Al elegir, pasa sola a la siguiente</span>{/if}
 </footer>
 
-{#if ultima && pick !== null && !paused}
-  <!-- Última pregunta contestada: el botón de terminar se ve siempre, sin tener que bajar -->
-  <div class="terminar-fijo">
-    <button type="button" class="btn grande-fin" onclick={() => finish('next')}>
-      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Terminar</button>
-  </div>
-{/if}
+
 
 {#if paused}
   <div class="pausa" role="dialog" aria-modal="true" aria-label="En pausa">
@@ -142,8 +136,5 @@
   .opciones :global(.opcion[aria-pressed="true"]) { border-color: color-mix(in srgb, var(--dim, var(--azul)) 75%, #1C2A50); }
   .pista { align-self: center; font-size: 16px; }
   .pie { display: flex; justify-content: space-between; padding: 0 24px 20px; gap: 12px; }
-  .terminar-fijo { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; padding: 18px 24px 26px; background: linear-gradient(transparent, rgba(244,246,252,.96) 35%); z-index: 9; animation: sube .3s ease-out; }
-  .grande-fin { min-height: 76px; min-width: min(420px, 90vw); font-size: 28px; gap: 12px; background: #2E8A4E; color: #FFF; border-radius: 999px; border: 0; box-shadow: 0 10px 28px rgba(28,42,80,.25); }
-  @keyframes sube { from { transform: translateY(30px); } to { transform: none; } }
   .pausa { position: fixed; inset: 0; background: rgba(244,246,252,.97); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; z-index: 10; padding: 24px; text-align: center; }
 </style>

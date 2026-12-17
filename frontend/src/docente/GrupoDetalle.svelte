@@ -53,7 +53,7 @@
   const obsHechas = $derived(withData);
   const testsHechos = $derived(Object.values(status).filter(x => x.test).length);
   const siguienteObs = $derived(group?.students.find(st => !status[st.num]?.obs)?.num ?? null);
-  const gate = $derived(planGate(pack, group?.students.length ?? 0, withData));
+  const gate = $derived(planGate(group?.students.length ?? 0, obsHechas));
   const todasObs = $derived(!!group && group.students.length > 0 && obsHechas === group.students.length);
   const vozCompleta = $derived(!!group && testsHechos >= group.students.length);
   const fichas = $derived(Object.fromEntries((group?.students ?? []).map(st => {
@@ -63,6 +63,7 @@
       obs: !!status[st.num]?.obs, test, papel: !!status[st.num]?.papel, niveles: niveles[st.num] ?? null,
       voz: sessionHere && !test ? (prog ? 'habla' : 'espera') : null,
       progreso: prog ? prog.done / Math.max(1, prog.total) : 0,
+      hechas: prog ? `${prog.done}/${prog.total}` : undefined,
     } satisfies EstadoFicha];
   })) as Record<number, EstadoFicha>);
   const aAtender = $derived(Object.values(fichas).filter(f => f.obs && f.niveles && Math.max(...Object.values(f.niveles)) >= 3).length);
@@ -122,7 +123,7 @@
   <div class="resumen">
     <span class="dato"><span class="ic obs"><Iconos tipo="ojo" size={15} /></span> Tu observación <b>{obsHechas}/{group.students.length}</b></span>
     {#if withTest.length}<span class="dato"><span class="ic voz"><Iconos tipo="voz" size={15} /></span> Voz del alumnado <b>{testsHechos}/{group.students.length}</b></span>{/if}
-    <span class="dato"><span class="ic atn">●</span> A atender <b>{aAtender}</b></span>
+    <span class="dato"><span class="ic atn">●</span> A ayudar <b>{aAtender}</b></span>
     <span class="vistas" role="group" aria-label="Vista">
       <button type="button" aria-pressed={vista === 'aula'} onclick={() => cambiarVista('aula')}>Aula</button>
       <button type="button" aria-pressed={vista === 'lista'} onclick={() => cambiarVista('lista')}>Lista</button>
@@ -192,12 +193,12 @@
       <h2>Plan para toda la clase</h2>
       <p>Toda mejora pensada para un alumno suele ser útil para toda la clase.</p>
       {#if !gate.open}
-        <div class="umbral" role="img" aria-label={`${gate.withData} de ${gate.needed} perfiles necesarios`}>
-          <span class="relleno" style:width={`${Math.min(100, (gate.withData / gate.needed) * 100)}%`}></span>
+        <div class="umbral" role="img" aria-label={`${gate.observados} de ${gate.total} observaciones`}>
+          <span class="relleno" style:width={`${(gate.observados / Math.max(1, gate.total)) * 100}%`}></span>
         </div>
-        <span class="nota">Disponible cuando haya perfil de al menos {gate.needed} de {gate.total} alumnos ({Math.round(gate.ratio * 100)} %). Ahora: {gate.withData}.</span>
+        <span class="nota">Disponible cuando hayas hecho la observación de todo el alumnado. Llevas {gate.observados} de {gate.total}.</span>
       {:else}
-        <span class="nota">Con perfil de {gate.withData} de {gate.total} alumnos.</span>
+        <span class="nota">Con la observación de todo el alumnado.</span>
       {/if}
     </div>
     {#if gate.open}
