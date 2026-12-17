@@ -80,7 +80,7 @@
     void track('prompt_copied', { stage: group?.stage, version: pack!.version, ref: key });
   }
 
-  const reasonText = { level3: 'Nivel 3', discrepancy: 'Alumno y tutor difieren', possible_l4: 'Posible nivel 4' } as const;
+  const reasonText = { level3: 'Nivel 3', discrepancy: 'el alumno marca mucho más de lo que observas', possible_l4: 'posible nivel 4' } as const;
   const fmt = (ms: number) => (ms < 60000 ? `${Math.round(ms / 1000)} s` : `${Math.round(ms / 60000)} min`);
   const totalMs = $derived(result ? Object.values(result.telemetry ?? {}).reduce((a, t) => a + t.ms, 0) : 0);
   const listens = $derived(result ? Object.values(result.telemetry ?? {}).filter(t => t.listens > 0).length : 0);
@@ -107,7 +107,7 @@
       <button type="button" class="btn secundario peq" onclick={() => print()}>Imprimir el perfil</button>
     </div>
     <div class="botonera"><span class="retrato no-print"><AvatarAlumno num={student.num} estado="curso" retrato /></span><h1><span class="no-print">{student.nombre}</span><span class="solo-print">Perfil de {nombreCorto(student.nombre)}</span></h1>
-      {#each profile.review as r (r.reason + r.dim)}<span class="chip revisar">Revisar con orientación · {reasonText[r.reason]} en {dimName(pack, r.dim)}</span>{/each}
+      {#each profile.review as r (r.reason + r.dim)}<span class="chip revisar">Revisar caso · {dimName(pack, r.dim)}: {reasonText[r.reason]}</span>{/each}
     </div>
     <span class="muted">{result ? 'prueba recibida' : 'sin prueba del alumno: cuenta solo tu observación'} · {obs ? 'observación hecha' : 'observación pendiente'} · contenido {pack.version}</span>
   </div>
@@ -194,7 +194,7 @@
             <div class="bloque">
               <strong>Con IA</strong>
               <Indicaciones claves={s.sheet.prompts} {pack} stage={group?.stage} alCopiar={copiada} />
-              <span class="muted" style="font-size:12px">Las indicaciones no incluyen datos del alumno: solo la etapa y la edad del grupo.</span>
+              <span class="muted" style="font-size:12px">Las orientaciones no incluyen datos del alumno: solo la etapa y la edad del grupo.</span>
             </div>
           </div>
         {:else}

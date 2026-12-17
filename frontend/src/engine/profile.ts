@@ -76,13 +76,18 @@ export function computeDimension(
     return { dim, student: s, teacher: t, combinedScore: only.score, measured: only.level, discrepancy: false, possibleL4 };
   }
 
-  // Dos fuentes
+  // Dos fuentes. La observación del docente ya recoge lo que sabe orientación, así que es la referencia.
   const possibleL4 = s.score >= cfg.possible_l4_min && t.score >= cfg.possible_l4_min;
-  if (Math.abs(s.level - t.level) >= cfg.discrepancy_levels) {
+  // "Revisar caso" solo si el alumno marca algo muy llamativo (nivel alto) que contradice al docente
+  if (s.level >= 3 && s.level - t.level >= cfg.discrepancy_levels) {
     // No se promedia: se muestran las dos lecturas y un nivel provisional según la política
     const policy = cfg.discrepancy_policy ?? 'max';
     const measured = policy === 'teacher' ? t.level : policy === 'student' ? s.level : (Math.max(s.level, t.level) as 1 | 2 | 3);
     return { dim, student: s, teacher: t, combinedScore: null, measured, discrepancy: true, possibleL4 };
+  }
+  // El docente ve mucho más de lo que el alumno cuenta: manda la observación, sin aviso
+  if (t.level - s.level >= cfg.discrepancy_levels) {
+    return { dim, student: s, teacher: t, combinedScore: t.score, measured: t.level, discrepancy: false, possibleL4 };
   }
   const w = st.weight_student;
   const combined = round(w * s.score + (1 - w) * t.score);
@@ -97,7 +102,7 @@ export function reviewReasons(
   for (const d of dims) {
     if (!support.has(d.dim)) continue; // la dimensión potenciadora no genera casos a revisar
     if (reviewed.includes(d.dim)) continue; // ya revisada con orientación
-    if (adjusted[d.dim] === 3) out.push({ reason: 'level3', dim: d.dim });
+    // El nivel 3 ya no es motivo de revisión: la observación incluye la información de orientación
     if (d.discrepancy) out.push({ reason: 'discrepancy', dim: d.dim });
     if (d.possibleL4 && adjusted[d.dim] !== 4) out.push({ reason: 'possible_l4', dim: d.dim });
   }

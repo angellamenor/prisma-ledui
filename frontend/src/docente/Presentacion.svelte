@@ -2,7 +2,6 @@
   // Presentación animada que aparece una vez, al pulsar "Empezar": explica los tres pasos.
   import { onDestroy } from 'svelte';
   import AvatarAlumno from './AvatarAlumno.svelte';
-  import { PASOS } from './PasosApp.svelte';
 
   let { onclose }: { onclose: () => void } = $props();
 
@@ -20,10 +19,15 @@
   function ir(n: number) { escena = n; t = 0; }
   const estado = (i: number) => (t > i + 2 ? 'fin' : t > i ? 'curso' : 'espera') as 'espera' | 'curso' | 'fin';
 
+  const PASOS = [
+    { titulo: 'Crea el grupo', color: 'var(--magenta)' },
+    { titulo: 'Tu observación y la voz del alumnado', color: 'var(--azul-jccm)' },
+    { titulo: 'Perfil y apoyos', color: 'var(--lima)' },
+  ];
   const TEXTOS = [
     'Pega la lista de tu clase. Los nombres se quedan en este equipo.',
-    'El alumnado responde desde su dispositivo y cuenta cómo está en clase. Tú añades tu mirada.',
-    'Cada alumno tiene su perfil con medidas para el aula, y el grupo, su plan para toda la clase.',
+    'Aportas tu observación de cada alumno. Si quieres, el alumnado da su opinión desde su dispositivo o en papel.',
+    'Cada alumno tiene su perfil con apoyos para el aula, y el grupo, su plan para toda la clase.',
   ];
   const NOMBRES = ['García López, Ana', 'Martín Ruiz, Hugo', 'Sánchez Gil, Lucía', 'Pérez Díaz, Mario'];
 </script>

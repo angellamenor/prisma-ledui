@@ -7,7 +7,13 @@ import type { DimNum, Level, Modality, StageCode, StudentAnswers, TeacherAnswers
 export type DeviceMode = 'docente' | 'alumnado';
 
 export interface Student { num: number; nombre: string; modality: Modality }
-export interface Group { id: string; name: string; stage: StageCode; createdAt: string; students: Student[] }
+export interface Group {
+  id: string; name: string; stage: StageCode; createdAt: string; students: Student[];
+  /** Colocación en la vista de aula: número de lista → sitio (0, 1, 2…, por filas) */
+  asientos?: Record<number, number>;
+  /** Columnas de la vista de aula */
+  columnas?: number;
+}
 
 /** Conducta de respuesta por ítem (D14): contexto, no puntúa en la primera versión. */
 export interface ItemTelemetry { ms: number; listens: number; changes: number; pauses: number }

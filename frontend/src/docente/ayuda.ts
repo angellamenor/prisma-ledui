@@ -62,15 +62,21 @@ El alumnado entra en la prueba solo con su número de lista. Puedes numerar por 
 ## Quién responde
 Responden el alumno y tú. Si un alumno no hace su parte, cuenta solo tu observación. En Infantil no hay prueba del alumno: solo respondes tú.`,
 
-  grupo: `## Paso a paso
-1. Tu observación: responde por cada alumno con lo que ves en clase y lo que te informa orientación (unos 5 minutos).
-2. Voz del alumnado (opcional): el test en el aula, con dispositivos, o en papel. Complementa tu observación, no la sustituye.
-3. Perfil y apoyos: se abre cuando la observación está hecha. Desde ahí, adapta tus materiales con Copilot.
+  grupo: `## El aula de un vistazo
+Cada ficha es un alumno. Pulsa en ella: sin tu observación, la abre; con ella, abre su perfil.
+- Ojo azul: tu observación hecha.
+- Bocadillo naranja: el alumno ha dado su opinión (test).
+- Prisma de colores: las dimensiones más intensas son las que conviene atender.
+- Ficha en ámbar: alguna dimensión en nivel 3 o 4.
 
-## Estado de cada alumno
-- En rojo, tu observación pendiente.
-- En verde, lo terminado.
-- El test del alumnado es opcional: si no lo hace, el perfil se basa en tu observación.
+## Colocar las fichas como en clase
+Pulsa "Organizar clase" y arrastra cada una a su sitio (o toca la ficha y después el sitio). Se guarda sola.
+
+## Los dos botones
+1. Observación docente: va al primer alumno pendiente.
+2. Dar voz al alumnado (opcional): el test en el aula, con dispositivos, o en papel.
+
+La vista "Lista" muestra lo mismo en una tabla.
 
 ## Plan para toda la clase
 Se activa cuando hay perfil del 60 % del grupo. Con menos, describiría a unos pocos alumnos y no al grupo.
@@ -85,7 +91,7 @@ Cada alumno tiene su hoja, con su número de lista y las preguntas en un orden d
 
 ## 2. Pasa las respuestas
 - A mano: elige el número y marca la letra de cada pregunta.
-- Con Copilot: copia la indicación, adjunta las hojas escaneadas y pega aquí lo que te devuelva. Revisa la vista previa antes de guardar.
+- Con Copilot: copia la orientación, adjunta las hojas escaneadas y pega aquí lo que te devuelva. Revisa la vista previa antes de guardar.
 
 Las hojas llevan solo el número de lista, no el nombre.`,
   sesion: `Mientras esta pantalla esté abierta, las respuestas del alumnado llegan directamente a este equipo.
@@ -146,17 +152,17 @@ La herramienta se aplica dos veces por curso: de septiembre a diciembre y de ene
 Es información de contexto: no cuenta en el nivel.
 
 ## Fichas
-Solo aparecen para los niveles 2 y 3. Cada ficha tiene tres orientaciones "En el aula" e indicaciones "Con IA" que no incluyen datos del alumno.
+Solo aparecen para los niveles 2 y 3. Cada ficha tiene orientaciones "En el aula" (tres) y "Con IA", que no incluyen datos del alumno.
 
-## Indicaciones con IA
+## Orientaciones con IA
 - Mejora tus materiales: la IA reescribe lo que ya tienes.
 - Amplía tus materiales: la IA crea uno nuevo que lo acompaña (un glosario, una agenda, un esquema…).
 - ★ Material clave: el más útil de esa dimensión.
 - "Úsala en" indica si sirve sobre todo para explicaciones, textos o tareas y exámenes.
 - Ya llevan la etapa y la edad de tu grupo, para que la IA ajuste el vocabulario y la extensión.
 
-## Usar una indicación con IA
-1. Pulsa "Copiar" (está debajo del título y también al final de "Ver la indicación").
+## Usar una orientación con IA
+1. Pulsa "Copiar" (está debajo del título y también al final de "Ver la orientación").
 2. Pégala en tu asistente de IA con Ctrl+V.
 3. Sustituye [Pega aquí tu material] por tu explicación, texto, tarea o examen. Nunca pongas nombres ni datos del alumno.
 
@@ -174,7 +180,7 @@ Con "Imprimir el perfil". La hoja lleva el nombre del alumno con las iniciales d
 Cuando hay perfil de al menos el 60 % del grupo. Arriba se indica con cuántos alumnos se ha calculado.
 
 ## Las medidas
-Cada medida tiene una orientación "En el aula" y una indicación "Con IA" para adaptar tus materiales. Añade al plan las que vayas a aplicar; puedes imprimirlo. Al imprimir se incluyen el grupo, tus datos y los del centro, y el nombre de archivo propuesto ya los lleva.
+Cada medida tiene una orientación "En el aula" y otra "Con IA" para adaptar tus materiales. Añade al plan las que vayas a aplicar; puedes imprimirlo. Al imprimir se incluyen el grupo, tus datos y los del centro, y el nombre de archivo propuesto ya los lleva.
 
 ## Casos individuales
 Al final aparecen los alumnos que conviene revisar con orientación, además de este plan.`,

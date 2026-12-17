@@ -38,7 +38,7 @@
 
 <span class="copiar no-print">
   <button type="button" class="btn peq" class:primario={estado !== 'ok'} class:secundario={estado === 'ok'} class:grande
-    onclick={copiar} aria-label={estado === 'ok' ? 'Indicación copiada' : 'Copiar la indicación para Copilot'}>
+    onclick={copiar} aria-label={estado === 'ok' ? 'Orientación copiada' : 'Copiar la orientación para Copilot'}>
     {#if estado === 'ok'}
       ✓ Copiada
     {:else}
@@ -48,7 +48,7 @@
   </button>
   <a class="btn peq secundario" href={COPILOT} target="_blank" rel="noopener">Abrir Copilot ↗</a>
   <span class="aviso-copia" role="status">
-    {#if estado === 'ok'}Ábrela en Copilot, pega (Ctrl+V) y cambia lo que va entre corchetes.{:else if estado === 'error'}No se ha podido copiar: abre "Ver la indicación", selecciona el texto y cópialo.{/if}
+    {#if estado === 'ok'}Ábrela en Copilot, pega (Ctrl+V) y cambia lo que va entre corchetes.{:else if estado === 'error'}No se ha podido copiar: abre "Ver la orientación", selecciona el texto y cópialo.{/if}
   </span>
 </span>
 

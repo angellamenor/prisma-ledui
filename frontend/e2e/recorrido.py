@@ -50,7 +50,6 @@ with sync_playwright() as p:
     doc.screenshot(path=f'{SHOTS}/0d-presentacion-3.png')
     doc.get_by_role('button', name='Ir a Mis grupos').click()
     expect(doc.get_by_text('Aún no tienes grupos')).to_be_visible()
-    expect(doc.locator('.pasos-app [aria-current=step]')).to_contain_text('Crea el grupo')
     # La ayuda empieza cerrada y el botón brilla con un bocadillo hasta que se pulsa por primera vez
     expect(doc.locator('.bocadillo')).to_be_visible()
     expect(doc.get_by_role('complementary', name='Ayuda')).to_have_count(0)
@@ -64,7 +63,8 @@ with sync_playwright() as p:
     expect(doc.get_by_text('3 alumnos detectados')).to_be_visible()
     doc.screenshot(path=f'{SHOTS}/1-docente-crear-grupo.png', full_page=True)
     doc.get_by_role('button', name='Crear grupo').click()
-    expect(doc.locator('.pasos-app [aria-current=step]')).to_contain_text('Tu observación')
+    expect(doc.locator('.aula .ficha')).to_have_count(3)                    # el aula: una ficha por alumno
+    doc.locator('.menu-voz summary').click()
     doc.get_by_role('button', name='En el aula, con dispositivos').click()
     code = re.sub(r'[\s·]', '', doc.locator('.codigo .grande').inner_text())
     assert re.fullmatch(r'[A-Z0-9]{8}', code), code
@@ -133,7 +133,7 @@ with sync_playwright() as p:
     expect(doc.get_by_role('button', name='Ver el plan de aula')).to_be_disabled()
     expect(doc.get_by_text(re.compile('al menos 2 de 3 alumnos'))).to_be_visible()
     doc.screenshot(path=f'{SHOTS}/4b-docente-grupo.png', full_page=True)
-    doc.get_by_role('link', name='Completar').first.click()
+    doc.get_by_role('link', name=re.compile('Observación docente')).click()   # va al primer alumno pendiente
     expect(doc.locator('fieldset').first).to_be_visible()
     for fs in doc.locator('fieldset').all():
         texto = fs.inner_text()
@@ -145,20 +145,26 @@ with sync_playwright() as p:
     doc.screenshot(path=f'{SHOTS}/4c-docente-observacion.png', full_page=True)
     doc.get_by_role('button', name='Validar').click()
     expect(doc.get_by_role('heading', level=1, name='5.º A · Prueba')).to_be_visible()
-    doc.get_by_role('link', name='Ver perfil').first.click()
+    ficha1 = doc.locator('.aula a.ficha').first
+    expect(ficha1).to_have_attribute('aria-label', re.compile('ver perfil'))
+    expect(ficha1).to_have_class(re.compile('atender'))                        # niveles 3 en Lingüística y Estructura
+    expect(ficha1.locator('.prisma svg')).to_be_visible()
+    expect(ficha1.locator('.estado svg')).to_have_count(2)                     # ojo y bocadillo
+    doc.screenshot(path=f'{SHOTS}/4d-docente-aula.png', full_page=True)
+    ficha1.click()
     expect(doc.locator('table.tabla tbody tr')).to_have_count(6)
     niveles = doc.locator('table.tabla tbody tr td:nth-child(3) .nivel').all_inner_texts()
     print('Niveles del perfil:', niveles)
     assert niveles == ['3', '3', '1', '1', '1', '1'], niveles
-    expect(doc.get_by_text(re.compile('Revisar con orientación · Nivel 3 en Lingüística'))).to_be_visible()
+    expect(doc.get_by_text('Revisar caso · Lingüística: el alumno marca mucho más de lo que observas')).to_be_visible()   # alumno alto, docente bajo
     expect(doc.get_by_text(re.compile('usó "Escuchar"'))).to_be_visible()
-    doc.get_by_role('button', name='Copiar la indicación para Copilot').first.click()
-    expect(doc.get_by_role('button', name='Indicación copiada')).to_be_visible()
+    doc.get_by_role('button', name='Copiar la orientación para Copilot').first.click()
+    expect(doc.get_by_role('button', name='Orientación copiada')).to_be_visible()
     expect(doc.get_by_text('Ábrela en Copilot, pega (Ctrl+V)').first).to_be_visible()
     expect(doc.get_by_role('link', name='Abrir Copilot ↗').first).to_have_attribute('href', 'https://m365.cloud.microsoft/chat')
-    assert '[Pega aquí' in doc.evaluate('navigator.clipboard.readText()'), 'el portapapeles no tiene la indicación'
-    # También se puede copiar desde la indicación desplegada
-    doc.get_by_text('Ver la indicación').first.click()
+    assert '[Pega aquí' in doc.evaluate('navigator.clipboard.readText()'), 'el portapapeles no tiene la orientación'
+    # También se puede copiar desde la orientación desplegada
+    doc.get_by_text('Ver la orientación').first.click()
     expect(doc.locator('details[open] button', has_text='Copiar')).to_be_visible()
     expect(doc.get_by_text('Apoyo sistemático').first).to_be_visible()
     # Cabecera de impresión y nombre de archivo
@@ -180,14 +186,15 @@ with sync_playwright() as p:
     expect(doc.get_by_text(re.compile('Ahora: 1'))).to_be_visible()
     expect(doc.get_by_role('button', name='Ver el plan de aula')).to_be_disabled()
     # Observación del alumno 2: 2 de 3 perfiles → se abre el plan
-    doc.get_by_role('link', name='Completar').first.click()
+    doc.get_by_role('link', name=re.compile('Observación docente')).click()
     expect(doc.locator('fieldset').first).to_be_visible()
     # Todo en "Nunca" (valor por defecto): basta con validar
     doc.get_by_role('button', name='Validar').click()
     expect(doc.get_by_role('link', name='Ver el plan de aula')).to_be_visible()
     doc.screenshot(path=f'{SHOTS}/5c-docente-grupo-plan-disponible.png')
     # ---- Test en papel: lo que devuelve Copilot con las hojas escaneadas del nº 3
-    doc.get_by_role('link', name='En papel', exact=True).click()
+    doc.locator('.menu-voz summary').click()
+    doc.get_by_role('link', name=re.compile('^En papel')).click()
     expect(doc.get_by_role('heading', level=1, name='Test en papel')).to_be_visible()
     expect(doc.locator('.hojas .hoja')).to_have_count(3)                       # una hoja por alumno, para imprimir
     doc.get_by_label('Respuesta de Copilot').fill('3: 1A 2B 3A 4X')
@@ -200,7 +207,17 @@ with sync_playwright() as p:
     doc.get_by_role('button', name='Guardar 1 alumno').click()
     expect(doc.get_by_text('Guardadas las respuestas de 1 alumno.')).to_be_visible()
     doc.get_by_role('link', name='← 5.º A · Prueba').click()
+    doc.get_by_role('button', name='Lista', exact=True).click()
     expect(doc.locator('table.tabla').first).to_contain_text('En papel')
+    doc.get_by_role('button', name='Aula', exact=True).click()
+    # ---- Colocar las fichas como en clase: el nº 1 pasa a un sitio libre y se guarda
+    doc.get_by_role('button', name='Organizar clase').click()
+    doc.get_by_role('button', name='Colocar a Prueba Uno, Ana').click()
+    doc.get_by_role('button', name='Sitio libre').first.click()
+    doc.get_by_role('button', name='✓ Hecho').click()
+    doc.reload()
+    expect(doc.locator('.aula a.ficha').first).to_contain_text('Luis')          # ahora el primer sitio es del nº 2
+    expect(doc.locator('.aula a.ficha')).to_have_count(3)
     # ---- Editar el alumnado desde Mis grupos: se va el nº 3 y llega uno nuevo (nº 4)
     doc.get_by_role('link', name='Prisma LEdui').first.click()
     expect(doc.get_by_text('2 de 3 terminados')).to_be_visible()
@@ -211,9 +228,11 @@ with sync_playwright() as p:
     doc.screenshot(path=f'{SHOTS}/5e-editar-grupo.png', full_page=True)
     doc.once('dialog', lambda d: d.accept())
     doc.get_by_role('button', name='Guardar cambios').click()
-    expect(doc.get_by_role('cell', name='Alumno, Pepe')).to_be_visible()
-    expect(doc.get_by_role('cell', name='4', exact=True)).to_be_visible()
-    expect(doc.get_by_text('Prueba Tres, Eva')).to_have_count(0)
+    nuevo = doc.locator('.aula a.ficha', has_text='Pepe Nuevo')               # ficha nueva, nº 4, en un sitio libre
+    expect(nuevo).to_be_visible()
+    expect(nuevo.locator('.num')).to_have_text('4')
+    expect(doc.locator('.aula a.ficha')).to_have_count(3)
+    expect(doc.get_by_text('Eva Prueba')).to_have_count(0)
     doc.get_by_role('link', name='Ver el plan de aula').click()
     expect(doc.get_by_role('heading', level=1, name='Plan para toda la clase')).to_be_visible()
     expect(doc.get_by_text('basado en 2 de 3 alumnos')).to_be_visible()
@@ -245,7 +264,7 @@ with sync_playwright() as p:
     doc.get_by_role('button', name='Cargar la copia').click()
     expect(doc.get_by_role('link', name='5.º A · Prueba', exact=True)).to_be_visible(timeout=10000)
     doc.get_by_role('link', name='5.º A · Prueba', exact=True).click()
-    expect(doc.get_by_role('link', name='Ver perfil')).to_have_count(2)
+    expect(doc.locator('.aula a.ficha[aria-label$="ver perfil"]')).to_have_count(2)
 
     assert not errores, errores
     # ---- Borrar todos los datos del equipo (desde Mi perfil): vuelve a "¿Quién eres?" y no queda nada

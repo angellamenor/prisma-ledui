@@ -56,7 +56,7 @@ const adrian = computeProfile(pack, 'primaria', 'full',
 describe('Perfiles individuales', () => {
   it('Lucía: apoyo en Lingüística y Estructura (nivel 3), Multimodal (nivel 2)', () => {
     expect(levels(lucia)).toEqual([3, 3, 1, 2, 1, 1]);
-    expect(lucia.review).toEqual([{ reason: 'level3', dim: 1 }, { reason: 'level3', dim: 2 }]);
+    expect(lucia.review).toEqual([]); // el nivel 3 ya no obliga a revisar: la observación incluye a orientación
   });
 
   it('Hugo: Regulación y Social en nivel 3, posible nivel 4 en Regulación, reto en P. crítico', () => {
@@ -66,14 +66,24 @@ describe('Perfiles individuales', () => {
     expect(hugo.review).toContainEqual({ reason: 'possible_l4', dim: 3 });
   });
 
-  it('Adrián: alumno y tutor difieren 2 niveles → no se promedia y se marca discrepancia', () => {
+  it('Adrián: el tutor ve 2 niveles más que el alumno → manda la observación, sin revisar', () => {
     const ling = adrian.dims[0]!;
     expect(ling.student?.level).toBe(1);
     expect(ling.teacher?.level).toBe(3);
+    expect(ling.discrepancy).toBe(false);
+    expect(ling.measured).toBe(3);
+    expect(adrian.review).toEqual([]);
+  });
+
+  it('Revisar caso: el alumno marca un nivel alto que contradice al tutor', () => {
+    const p = computeProfile(pack, 'primaria', 'full', student({ 1: 3 }), teacher({}));
+    const ling = p.dims[0]!;
+    expect(ling.student?.level).toBe(3);
+    expect(ling.teacher?.level).toBe(1);
     expect(ling.discrepancy).toBe(true);
     expect(ling.combinedScore).toBeNull();
-    expect(ling.measured).toBe(3); // política 'max'
-    expect(adrian.review).toContainEqual({ reason: 'discrepancy', dim: 1 });
+    expect(ling.measured).toBe(3); // política 'max', provisional
+    expect(p.review).toContainEqual({ reason: 'discrepancy', dim: 1 });
   });
 
   it('Todos parten del nivel 1', () => {
@@ -122,7 +132,7 @@ describe('Ajustes del tutor', () => {
     const p = adjustLevel(pack, lucia, 4, 3);
     expect(p.dims[3]!.measured).toBe(2);
     expect(p.adjusted[4]).toBe(3);
-    expect(p.review).toContainEqual({ reason: 'level3', dim: 4 });
+    expect(p.review).toEqual([]);
   });
 
   it('El nivel 4 exige orientación y no existe en la dimensión potenciadora', () => {
@@ -145,9 +155,11 @@ describe('Ajustes del tutor', () => {
 });
 
 describe('Decisiones del 26-11-2026', () => {
-  it('D1 · Discrepancia: nivel más alto, provisional, hasta que se revisa', () => {
-    expect(isProvisional(adrian, 1)).toBe(true);
-    const r = markReviewed(pack, adjustLevel(pack, adrian, 1, 2), 1);
+  it('D1 · Discrepancia (el alumno marca alto y el tutor no): nivel más alto, provisional, hasta que se revisa', () => {
+    const caso = computeProfile(pack, 'primaria', 'full', student({ 1: 3 }), teacher({}));
+    expect(isProvisional(caso, 1)).toBe(true);
+    expect(isProvisional(adrian, 1)).toBe(false);
+    const r = markReviewed(pack, adjustLevel(pack, caso, 1, 2), 1);
     expect(isProvisional(r, 1)).toBe(false);
     expect(r.review.some(x => x.dim === 1)).toBe(false);
     expect(r.dims[0]!.measured).toBe(3); // se conserva lo medido

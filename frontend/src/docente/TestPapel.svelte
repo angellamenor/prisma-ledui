@@ -151,7 +151,7 @@ Reglas:
       <div class="modo">
         <h3>Con Copilot, desde las hojas escaneadas</h3>
         <ol class="mini">
-          <li>Copia la indicación y pégala en Copilot.</li>
+          <li>Copia la orientación y pégala en Copilot.</li>
           <li>Adjunta las hojas escaneadas (PDF o fotos).</li>
           <li>Pega aquí lo que te devuelva y revisa antes de guardar.</li>
         </ol>

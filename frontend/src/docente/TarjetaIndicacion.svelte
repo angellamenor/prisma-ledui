@@ -35,7 +35,7 @@
     </div>
   {/if}
   <div><CopiarIndicacion {texto} {alCopiar} /></div>
-  <details class="ver-ia"><summary>Ver la indicación</summary><span class="mono texto-ia">{texto}</span>
+  <details class="ver-ia"><summary>Ver la orientación</summary><span class="mono texto-ia">{texto}</span>
     <div style="margin-top:8px"><CopiarIndicacion {texto} {alCopiar} /></div></details>
 </div>
 

@@ -22,7 +22,6 @@
   import Plan from './Plan.svelte';
   import DatosDocente from './DatosDocente.svelte';
   import MiPerfil from './MiPerfil.svelte';
-  import PasosApp, { type Paso } from './PasosApp.svelte';
   import { ui, setHelp } from './ui.svelte';
 
   const mustInstall = $derived(REQUIRE_INSTALL && !install.standalone);
@@ -60,9 +59,6 @@
       ajustes: match('/mi-perfil') ?? match('/ajustes'),
     };
   });
-  // Paso en el que está el docente (barra superior) y grupo con el que trabaja
-  const paso = $derived<Paso | null>(p.ajustes ? null : p.alumnos ? 1 : p.perfil || p.plan ? 4 : p.sesion || p.papel ? 3 : p.grupo && !p.nuevo || p.obs ? 2 : 1);
-  const grupoActual = $derived(p.nuevo ? null : (p.grupo ?? p.alumnos ?? p.obs ?? p.perfil ?? p.plan ?? p.papel)?.id ?? (p.sesion ? live.session?.groupId : null) ?? null);
   const helpKey = $derived<HelpKey>(setup ? 'centro' : p.ajustes ? 'mi_perfil' : p.nuevo ? 'grupo_nuevo' : p.alumnos ? 'grupo_alumnos' : p.grupo ? 'grupo' : p.sesion ? 'sesion' : p.papel ? 'papel'
     : p.obs ? 'observacion' : p.perfil ? 'perfil' : p.plan ? 'plan' : 'grupos');
 </script>
@@ -90,7 +86,6 @@
           {/if}
         </span>
       </header>
-      {#if !setup && center !== undefined && teacher !== undefined && !error}<PasosApp actual={paso} grupo={grupoActual} />{/if}
 
       <main class="app-main">
         {#if error}
