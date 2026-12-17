@@ -58,19 +58,61 @@ with sync_playwright() as p:
     expect(doc.locator('.bocadillo')).to_have_count(0)
     expect(doc.get_by_role('complementary', name='Ayuda')).to_be_visible()
     doc.get_by_role('link', name='Crear un grupo').click()
-    doc.get_by_label('Nombre del grupo').fill('5.º A · Prueba')
+    expect(doc.get_by_role('button', name='Crear grupo')).to_be_disabled()   # nombre, etapa y alumnado obligatorios
+    doc.get_by_label(re.compile('Nombre del grupo')).fill('5.º A · Prueba')
     doc.get_by_label(re.compile('pega aquí la lista')).fill(LISTA)
     expect(doc.get_by_text('3 alumnos detectados')).to_be_visible()
+    expect(doc.get_by_role('button', name='Crear grupo')).to_be_disabled()   # falta la etapa: no hay etapa por defecto
+    expect(doc.get_by_text('Falta la etapa.')).to_be_visible()
+    doc.get_by_label(re.compile('Etapa')).select_option(label='Primaria')
     doc.screenshot(path=f'{SHOTS}/1-docente-crear-grupo.png', full_page=True)
     doc.get_by_role('button', name='Crear grupo').click()
     expect(doc.locator('.aula .ficha')).to_have_count(3)                    # el aula: una ficha por alumno
-    doc.locator('.menu-voz summary').click()
-    doc.get_by_role('button', name='En el aula, con dispositivos').click()
+    expect(doc.locator('.aula .ficha svg.dormido')).to_have_count(3)        # sin observación: hexágonos dormidos
+    expect(doc.locator('.aula .ficha').first).to_contain_text('Ana P. U.')  # nombre e iniciales
+    expect(doc.get_by_text('Empieza por tu observación docente')).to_be_visible()
+    expect(doc.get_by_role('button', name=re.compile('Dar voz al alumnado'))).to_be_disabled()
+    expect(doc.locator('section.plan')).to_have_count(0)   # sin observaciones, sin plan
+    doc.screenshot(path=f'{SHOTS}/1b-docente-grupo-nuevo.png', full_page=True)
+
+    # ---- Observación docente de los tres: el nº 1 con necesidad en Lingüística y Estructura
+    doc.get_by_role('link', name=re.compile('Observación docente')).click()   # va al primer alumno pendiente
+    expect(doc.locator('fieldset').first).to_be_visible()
+    for fs in doc.locator('fieldset').all():
+        texto = fs.inner_text()
+        etiqueta = 'Con frecuencia' if ('Lingüística' in texto or 'Estructura' in texto) else 'Nunca'
+        expect(fs.get_by_role('button', name='Nunca')).to_have_attribute('aria-pressed', 'true')   # por defecto
+        fs.get_by_role('button', name=etiqueta).click()
+    expect(doc.get_by_role('link', name='Ver perfil')).to_have_count(0)
+    expect(doc.get_by_role('button', name=re.compile('Siguiente alumno'))).to_have_count(0)
+    doc.screenshot(path=f'{SHOTS}/4c-docente-observacion.png', full_page=True)
+    doc.get_by_role('button', name='Validar').click()
+    expect(doc.get_by_role('heading', level=1, name='5.º A · Prueba')).to_be_visible()
+    ficha1 = doc.locator('.aula .ficha').first
+    expect(ficha1).to_have_class(re.compile('observada'))                     # fondo azul claro
+    expect(ficha1.locator('svg.dormido')).to_have_count(0)                    # despierto, con sus colores
+    expect(doc.locator('section.plan')).to_be_visible()
+    expect(doc.get_by_role('button', name='Ver el plan de aula')).to_be_disabled()
+    expect(doc.get_by_text(re.compile('Ahora: 1'))).to_be_visible()
+    for _ in range(2):   # nº 2 y nº 3: todo en "Nunca" (valor por defecto), basta con validar
+        doc.get_by_role('link', name=re.compile('Observación docente')).click()
+        expect(doc.locator('fieldset').first).to_be_visible()
+        doc.get_by_role('button', name='Validar').click()
+        expect(doc.get_by_role('heading', level=1, name='5.º A · Prueba')).to_be_visible()
+    expect(doc.get_by_role('link', name='Ver el plan de aula')).to_be_visible()
+    expect(doc.get_by_text('Observación completa. Ya puedes dar voz al alumnado.')).to_be_visible()
+    doc.screenshot(path=f'{SHOTS}/4d-docente-aula.png', full_page=True)
+
+    # ---- Dar voz al alumnado: se abre en la misma página del grupo
+    doc.get_by_role('button', name=re.compile('Dar voz al alumnado')).click()
     code = re.sub(r'[\s·]', '', doc.locator('.codigo .grande').inner_text())
     assert re.fullmatch(r'[A-Z0-9]{8}', code), code
     expect(doc.get_by_text('Sesión abierta')).to_be_visible()
-    expect(doc.locator('.qr svg').first).to_be_visible()
-    expect(doc.get_by_role('button', name='Copiar código')).to_have_count(0)
+    expect(doc.locator('a.qr svg').first).to_be_visible()
+    expect(doc.locator('a.qr')).to_have_attribute('href', re.compile(r'\?unirse$'))   # el QR también es un enlace
+    expect(doc.get_by_role('link', name='¿Sin dispositivos? Hazlo en papel')).to_be_visible()
+    expect(doc.locator('.aula .ficha svg.espera')).to_have_count(3)          # esperando a que se conecten
+    expect(doc.get_by_text('Observación completa. Ya puedes dar voz')).to_have_count(0)
     doc.screenshot(path=f'{SHOTS}/3a-docente-sesion-abierta.png', full_page=True)
     doc.get_by_role('button', name='Proyectar en el aula').click()
     doc.screenshot(path=f'{SHOTS}/3c-proyeccion.png')
@@ -98,6 +140,7 @@ with sync_playwright() as p:
             if any(t in opciones.nth(k).inner_text() for t in LITERALES + ESTRUCTURA):
                 elegido = k
         if i == 0:
+            expect(alu.get_by_role('button', name='Siguiente →')).to_have_count(0)   # sin contestar no se avanza
             alu.screenshot(path=f'{SHOTS}/2b-alumno-linguistica.png')
         if i == 3:   # la pausa
             alu.get_by_role('button', name='Pausa').click()
@@ -105,53 +148,53 @@ with sync_playwright() as p:
             alu.get_by_role('button', name='Seguir', exact=True).last.click()
         opciones.nth(elegido).click()
         if i == 4:
-            expect(doc.locator('.avatar.curso')).to_have_count(1)
-            expect(doc.locator('.avatar.curso')).to_have_attribute('aria-label', re.compile(r'Ana P\. U\., número 1: Respondiendo · \d+/18'))
+            expect(ficha1.locator('svg.habla')).to_be_visible()               # se ha conectado: habla
             doc.screenshot(path=f'{SHOTS}/3b-docente-sesion-en-curso.png')
         if i < 17:   # al elegir pasa sola a la siguiente
             expect(alu.locator('.cuenta')).to_have_text(f'{i + 2} de 18')
         else:
-            alu.get_by_role('button', name='Terminar').click()
+            fin = alu.locator('.terminar-fijo').get_by_role('button', name='Terminar')
+            expect(fin).to_be_in_viewport()                                   # se ve sin bajar
+            alu.screenshot(path=f'{SHOTS}/2c-alumno-terminar.png')
+            fin.click()
     expect(alu.get_by_text('¡Terminado! Muchas gracias')).to_be_visible(timeout=10000)
     alu.screenshot(path=f'{SHOTS}/3-alumno-fin.png')
 
-    # ---- Docente: llega cifrado y descifrado
-    expect(doc.locator('.contador')).to_contain_text('1/3 han terminado')
-    expect(doc.locator('.avatar.fin')).to_have_count(1)
-    expect(doc.locator('.avatar').first).to_contain_text('Ana P. U.')
-    assert 'Prueba Uno' not in doc.locator('.avatares').inner_text()   # en la sesión no hay nombres completos
+    # ---- Docente: llega por el buzón, cifrado, y se descifra
+    expect(doc.locator('.contador')).to_contain_text('1/3 han terminado', timeout=10000)
+    expect(ficha1).to_have_class(re.compile('convoz'))                        # fondo verde: observación y voz
+    expect(ficha1).to_have_class(re.compile('atender'))                       # niveles 3 en Lingüística y Estructura
+    expect(ficha1.locator('polygon.alto')).to_have_count(2)                   # sectores resaltados
     doc.screenshot(path=f'{SHOTS}/4-docente-sesion.png', full_page=True)
 
-    # ---- Observación del alumno 1
+    # ---- Alumno n.º 2: termina después de que el docente cierre la sesión (y sin el relé en directo)
+    alu.get_by_role('button', name='Volver al inicio').click()
+    alu.get_by_label(re.compile('código')).fill(code)
+    alu.get_by_label(re.compile('número de lista')).fill('2')
+    alu.get_by_role('button', name='Empezar').click()
+    for i in range(17):
+        alu.locator('button.opcion[data-orden="1"]').click()
+        expect(alu.locator('.cuenta')).to_have_text(f'{i + 2} de 18')
     doc.once('dialog', lambda d: d.accept())
     doc.get_by_role('button', name='Cerrar la sesión').click()
-    # Historial (desplegable): una sesión, cerrada, con 1 de 3 pruebas
+    expect(doc.get_by_text('Sesión abierta')).to_have_count(0)
+    alu.locator('button.opcion[data-orden="1"]').click()
+    alu.get_by_role('button', name='Terminar').click()
+    expect(alu.get_by_text('¡Terminado! Muchas gracias')).to_be_visible(timeout=10000)
+    doc.reload()                                                              # al volver al grupo se recoge del buzón
+    expect(doc.locator('.resumen')).to_contain_text('Voz del alumnado 2/3', timeout=10000)
+
+    # Historial (desplegable): una sesión, cerrada
     doc.locator('details.historial summary').click()
-    expect(doc.locator('details.historial table')).to_contain_text('1 de 3')
+    expect(doc.locator('details.historial table')).to_contain_text('de 3')
     expect(doc.get_by_role('button', name=re.compile('Borrar grupo'))).to_have_count(0)
-    # Plan para toda la clase: bloqueado con 0 de 3 perfiles (hace falta el 60 % = 2)
-    expect(doc.get_by_role('button', name='Ver el plan de aula')).to_be_disabled()
-    expect(doc.get_by_text(re.compile('al menos 2 de 3 alumnos'))).to_be_visible()
     doc.screenshot(path=f'{SHOTS}/4b-docente-grupo.png', full_page=True)
-    doc.get_by_role('link', name=re.compile('Observación docente')).click()   # va al primer alumno pendiente
-    expect(doc.locator('fieldset').first).to_be_visible()
-    for fs in doc.locator('fieldset').all():
-        texto = fs.inner_text()
-        etiqueta = 'Con frecuencia' if ('Lingüística' in texto or 'Estructura' in texto) else 'Nunca'
-        expect(fs.get_by_role('button', name='Nunca')).to_have_attribute('aria-pressed', 'true')   # por defecto
-        fs.get_by_role('button', name=etiqueta).click()
-    expect(doc.get_by_role('link', name='Ver perfil')).to_have_count(0)
-    expect(doc.get_by_role('button', name=re.compile('Siguiente alumno'))).to_have_count(0)
-    doc.screenshot(path=f'{SHOTS}/4c-docente-observacion.png', full_page=True)
-    doc.get_by_role('button', name='Validar').click()
-    expect(doc.get_by_role('heading', level=1, name='5.º A · Prueba')).to_be_visible()
-    ficha1 = doc.locator('.aula a.ficha').first
-    expect(ficha1).to_have_attribute('aria-label', re.compile('ver perfil'))
-    expect(ficha1).to_have_class(re.compile('atender'))                        # niveles 3 en Lingüística y Estructura
-    expect(ficha1.locator('.prisma svg')).to_be_visible()
-    expect(ficha1.locator('.estado svg')).to_have_count(2)                     # ojo y bocadillo
-    doc.screenshot(path=f'{SHOTS}/4d-docente-aula.png', full_page=True)
+
+    # ---- Al pulsar la ficha: editar observaciones o ver orientaciones
     ficha1.click()
+    expect(doc.get_by_role('menuitem', name='Editar observaciones')).to_be_visible()
+    doc.screenshot(path=f'{SHOTS}/4e-docente-menu-ficha.png')
+    doc.get_by_role('menuitem', name='Ver orientaciones').click()
     expect(doc.locator('table.tabla tbody tr')).to_have_count(6)
     niveles = doc.locator('table.tabla tbody tr td:nth-child(3) .nivel').all_inner_texts()
     print('Niveles del perfil:', niveles)
@@ -181,20 +224,10 @@ with sync_playwright() as p:
     doc.emulate_media(media='screen')
     doc.screenshot(path=f'{SHOTS}/5-docente-perfil.png', full_page=True)
 
-    # ---- Plan para toda la clase
+    # ---- Test en papel (dentro de "Dar voz"): lo que devuelve Copilot con las hojas escaneadas del nº 3
     doc.get_by_role('link', name='5.º A · Prueba').first.click()
-    expect(doc.get_by_text(re.compile('Ahora: 1'))).to_be_visible()
-    expect(doc.get_by_role('button', name='Ver el plan de aula')).to_be_disabled()
-    # Observación del alumno 2: 2 de 3 perfiles → se abre el plan
-    doc.get_by_role('link', name=re.compile('Observación docente')).click()
-    expect(doc.locator('fieldset').first).to_be_visible()
-    # Todo en "Nunca" (valor por defecto): basta con validar
-    doc.get_by_role('button', name='Validar').click()
-    expect(doc.get_by_role('link', name='Ver el plan de aula')).to_be_visible()
-    doc.screenshot(path=f'{SHOTS}/5c-docente-grupo-plan-disponible.png')
-    # ---- Test en papel: lo que devuelve Copilot con las hojas escaneadas del nº 3
-    doc.locator('.menu-voz summary').click()
-    doc.get_by_role('link', name=re.compile('^En papel')).click()
+    doc.get_by_role('button', name=re.compile('Dar voz al alumnado')).click()
+    doc.get_by_role('link', name='¿Sin dispositivos? Hazlo en papel').click()
     expect(doc.get_by_role('heading', level=1, name='Test en papel')).to_be_visible()
     expect(doc.locator('.hojas .hoja')).to_have_count(3)                       # una hoja por alumno, para imprimir
     doc.get_by_label('Respuesta de Copilot').fill('3: 1A 2B 3A 4X')
@@ -207,6 +240,9 @@ with sync_playwright() as p:
     doc.get_by_role('button', name='Guardar 1 alumno').click()
     expect(doc.get_by_text('Guardadas las respuestas de 1 alumno.')).to_be_visible()
     doc.get_by_role('link', name='← 5.º A · Prueba').click()
+    doc.once('dialog', lambda d: d.accept())
+    doc.get_by_role('button', name='Cerrar la sesión').click()
+    expect(doc.locator('.aviso-paso')).to_have_count(0)                       # observación y voz completas: sin recuadro
     doc.get_by_role('button', name='Lista', exact=True).click()
     expect(doc.locator('table.tabla').first).to_contain_text('En papel')
     doc.get_by_role('button', name='Aula', exact=True).click()
@@ -216,11 +252,11 @@ with sync_playwright() as p:
     doc.get_by_role('button', name='Sitio libre').first.click()
     doc.get_by_role('button', name='✓ Hecho').click()
     doc.reload()
-    expect(doc.locator('.aula a.ficha').first).to_contain_text('Luis')          # ahora el primer sitio es del nº 2
-    expect(doc.locator('.aula a.ficha')).to_have_count(3)
+    expect(doc.locator('.aula .ficha').first).to_contain_text('Luis')           # ahora el primer sitio es del nº 2
+    expect(doc.locator('.aula .ficha')).to_have_count(3)
     # ---- Editar el alumnado desde Mis grupos: se va el nº 3 y llega uno nuevo (nº 4)
     doc.get_by_role('link', name='Prisma LEdui').first.click()
-    expect(doc.get_by_text('2 de 3 terminados')).to_be_visible()
+    expect(doc.get_by_text('✓ Prueba terminada')).to_be_visible()
     doc.screenshot(path=f'{SHOTS}/5d-mis-grupos.png')
     doc.get_by_role('link', name='Editar el alumnado de 5.º A · Prueba').click()
     doc.get_by_role('button', name='Quitar').nth(2).click()
@@ -228,11 +264,12 @@ with sync_playwright() as p:
     doc.screenshot(path=f'{SHOTS}/5e-editar-grupo.png', full_page=True)
     doc.once('dialog', lambda d: d.accept())
     doc.get_by_role('button', name='Guardar cambios').click()
-    nuevo = doc.locator('.aula a.ficha', has_text='Pepe Nuevo')               # ficha nueva, nº 4, en un sitio libre
+    nuevo = doc.locator('.aula a.ficha', has_text='Pepe N. A.')               # ficha nueva, nº 4, en un sitio libre y dormida
     expect(nuevo).to_be_visible()
     expect(nuevo.locator('.num')).to_have_text('4')
-    expect(doc.locator('.aula a.ficha')).to_have_count(3)
-    expect(doc.get_by_text('Eva Prueba')).to_have_count(0)
+    expect(nuevo.locator('svg.dormido')).to_be_visible()
+    expect(doc.locator('.aula .ficha')).to_have_count(3)
+    expect(doc.get_by_text('Eva P. T.')).to_have_count(0)
     doc.get_by_role('link', name='Ver el plan de aula').click()
     expect(doc.get_by_role('heading', level=1, name='Plan para toda la clase')).to_be_visible()
     expect(doc.get_by_text('basado en 2 de 3 alumnos')).to_be_visible()
@@ -264,7 +301,7 @@ with sync_playwright() as p:
     doc.get_by_role('button', name='Cargar la copia').click()
     expect(doc.get_by_role('link', name='5.º A · Prueba', exact=True)).to_be_visible(timeout=10000)
     doc.get_by_role('link', name='5.º A · Prueba', exact=True).click()
-    expect(doc.locator('.aula a.ficha[aria-label$="ver perfil"]')).to_have_count(2)
+    expect(doc.locator('.aula button.ficha')).to_have_count(2)
 
     assert not errores, errores
     # ---- Borrar todos los datos del equipo (desde Mi perfil): vuelve a "¿Quién eres?" y no queda nada

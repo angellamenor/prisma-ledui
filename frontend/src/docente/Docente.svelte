@@ -15,7 +15,6 @@
   import GrupoDetalle from './GrupoDetalle.svelte';
   import GrupoAlumnos from './GrupoAlumnos.svelte';
   import Presentacion from './Presentacion.svelte';
-  import Sesion from './Sesion.svelte';
   import TestPapel from './TestPapel.svelte';
   import Observacion from './Observacion.svelte';
   import Perfil from './Perfil.svelte';
@@ -59,6 +58,8 @@
       ajustes: match('/mi-perfil') ?? match('/ajustes'),
     };
   });
+  // La voz del alumnado se lleva desde la página del grupo: la antigua dirección /sesion lleva allí
+  $effect(() => { if (p.sesion) go(live.session ? `/grupo/${live.session.groupId}` : '/'); });
   const helpKey = $derived<HelpKey>(setup ? 'centro' : p.ajustes ? 'mi_perfil' : p.nuevo ? 'grupo_nuevo' : p.alumnos ? 'grupo_alumnos' : p.grupo ? 'grupo' : p.sesion ? 'sesion' : p.papel ? 'papel'
     : p.obs ? 'observacion' : p.perfil ? 'perfil' : p.plan ? 'plan' : 'grupos');
 </script>
@@ -71,7 +72,7 @@
       <header class="app-header">
         <a class="marca" href="#/" style="display:flex;align-items:center;gap:10px"><Prisma size={34} title="" />Prisma <span>LEdui</span></a>
         <span style="margin-left:auto"></span>
-        {#if live.session}<a class="en-directo" href="#/sesion"><i aria-hidden="true"></i>Test en curso</a>{/if}
+        {#if live.session}<a class="en-directo" href={`#/grupo/${live.session.groupId}`}><i aria-hidden="true"></i>Test en curso</a>{/if}
         {#if center && teacher}
           <a class="quien" href="#/mi-perfil" title="Mi perfil: mis datos, copia y borrado">
             <span class="ini" aria-hidden="true">{teacher.nombre.trim().charAt(0).toLocaleUpperCase('es')}</span>
@@ -107,7 +108,6 @@
             {:else if p.plan}<Plan id={p.plan.id!} {pack} />
             {:else if p.grupo}<GrupoDetalle id={p.grupo.id!} {pack} />
             {:else if p.papel}<TestPapel id={p.papel.id!} {pack} />
-            {:else if p.sesion}<Sesion {pack} />
             {:else if p.obs}<Observacion id={p.obs.id!} num={Number(p.obs.num)} {pack} />
             {:else if p.perfil}<Perfil id={p.perfil.id!} num={Number(p.perfil.num)} {pack} />
             {:else}<Grupos {pack} />{/if}

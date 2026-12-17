@@ -3,7 +3,8 @@
 Tres funciones y nada más:
   1. Contenido versionado  → GET  /content/latest, /content/{version}
   2. Estadísticas de uso   → POST /usage   (solo contadores agregados)
-  3. Relé del test         → WS   /ws/{sala}/{rol}  (no guarda nada)
+  3. Relé del test         → WS   /ws/{sala}/{rol}  (progreso en directo; no guarda nada)
+  4. Buzón del test        → /salas  (respuestas cifradas hasta que el docente las recoge)
 """
 import datetime as dt
 import json
@@ -17,6 +18,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from . import db
 from .relay import router as relay_router
+from .buzon import router as buzon_router
 
 
 @asynccontextmanager
@@ -30,10 +32,11 @@ app = FastAPI(title="Prisma LEdui API", version="0.1.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=os.environ.get("CORS_ORIGINS", "*").split(","),
-    allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
+    allow_methods=["GET", "POST", "DELETE"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 app.include_router(relay_router)
+app.include_router(buzon_router)
 
 
 @app.get("/health")

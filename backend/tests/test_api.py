@@ -137,3 +137,27 @@ def test_clone_copies_plan_threshold():
             await c.close()
 
     asyncio.run(run())
+
+
+def test_buzon_guarda_hasta_que_el_docente_recoge(client):
+    """El alumno envía aunque el docente no esté conectado; solo el docente (con su token) lo recoge."""
+    import secrets
+    code = "".join(secrets.choice("ABCDEFGHJKMNPQRSTVWXYZ23456789") for _ in range(8))   # nuevo en cada ejecución
+    sala = {"code": code, "pubkey": {"kty": "EC", "crv": "P-256", "x": "a", "y": "b"}, "version": "0.8", "stage": "primaria"}
+    r = client.post("/salas", json=sala)
+    assert r.status_code == 201
+    token = r.json()["token"]
+    assert client.post("/salas", json=sala).status_code == 409           # el código no se reutiliza
+    meta = client.get(f"/salas/{code}").json()
+    assert meta["version"] == "0.8" and meta["stage"] == "primaria"
+    rid = "7b0c3f0e-6a1d-4a43-9a43-0e5f4d1f2a11"
+    assert client.post(f"/salas/{code}/respuestas", json={"id": rid, "payload": "cifrado-1234567890"}).status_code == 201
+    assert client.post(f"/salas/{code}/respuestas", json={"id": rid, "payload": "cifrado-1234567890"}).status_code == 201  # reintento: no duplica
+    assert client.get(f"/salas/{code}/respuestas").status_code == 403    # sin token, nada
+    assert client.get(f"/salas/{code}/respuestas", headers={"Authorization": "Bearer otro"}).status_code == 403
+    h = {"Authorization": f"Bearer {token}"}
+    assert client.get(f"/salas/{code}/respuestas", headers=h).json() == [{"id": rid, "payload": "cifrado-1234567890"}]
+    assert client.delete(f"/salas/{code}/respuestas/{rid}", headers=h).status_code == 200
+    assert client.get(f"/salas/{code}/respuestas", headers=h).json() == []
+    assert client.get("/salas/NOEXISTE").status_code == 404
+    assert client.post("/salas/NOEXISTE/respuestas", json={"id": rid, "payload": "x" * 20}).status_code == 404

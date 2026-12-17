@@ -9,7 +9,7 @@
   let { pack }: { pack: FullPack } = $props();
 
   let name = $state('');
-  let stage = $state<StageCode>('primaria');
+  let stage = $state<StageCode | ''>('');
   let text = $state('');
   let alfa = $state(false);
 
@@ -23,10 +23,13 @@
   const valid = $derived(rows.filter(r => r.num !== null));
   const pending = $derived(rows.filter(r => r.aviso === 'sin_coma').length);
   const noTest = $derived(pack.stages.find(s => s.code === stage)?.student_test === 'none');
+  // Obligatorio: nombre, etapa y al menos un alumno
+  const falta = $derived([!name.trim() && 'el nombre del grupo', !stage && 'la etapa', valid.length === 0 && 'al menos un alumno'].filter(Boolean) as string[]);
 
   async function save() {
     const students: Student[] = valid.map(r => ({ num: r.num!, nombre: r.nombre, modality: 'full' }));
-    const g = { id: newId(), name: name.trim() || 'Grupo sin nombre', stage, createdAt: new Date().toISOString(), students };
+    if (falta.length || !stage) return;
+    const g = { id: newId(), name: name.trim(), stage, createdAt: new Date().toISOString(), students };
     await db.saveGroup(g);
     void track('class_created', { stage, version: pack.version });
     go(`/grupo/${g.id}`);
@@ -38,14 +41,13 @@
   <h1>Crear un grupo</h1>
 </div>
 
-<div class="aviso">Escribe tu alumnado <strong>uno por línea</strong> con el formato <strong class="mono">Apellidos, Nombre</strong> (por ejemplo: <span class="mono">García López, Ana</span>). Los nombres se quedan en este equipo.</div>
-
 <section class="panel">
   <h2>Datos del grupo</h2>
   <div class="botonera" style="align-items:flex-end">
-    <label class="campo" style="flex:2 1 260px">Nombre del grupo <input bind:value={name} placeholder="Nombre del grupo"></label>
-    <label class="campo" style="flex:1 1 180px">Etapa
-      <select bind:value={stage}>
+    <label class="campo" style="flex:2 1 260px">Nombre del grupo * <input bind:value={name} required placeholder="Nombre del grupo (ejemplo: 1º A, 5ºB, SMR1...)"></label>
+    <label class="campo" style="flex:1 1 180px">Etapa *
+      <select bind:value={stage} required>
+        <option value="" disabled>Elige la etapa</option>
         {#each pack.stages as s (s.code)}<option value={s.code}>{s.name}</option>{/each}
       </select></label>
   </div>
@@ -61,9 +63,9 @@
     <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
       <div class="botonera" style="font-size:14px">
         <strong>{valid.length} alumnos detectados{pending ? ` · ${pending} para revisar` : ''}</strong>
-        <span class="muted" style="margin-left:auto">Numerar por</span>
-        <button type="button" class="btn peq" class:primario={!alfa} class:secundario={alfa} onclick={() => (alfa = false)}>Orden pegado</button>
-        <button type="button" class="btn peq" class:primario={alfa} class:secundario={!alfa} onclick={() => (alfa = true)}>Alfabético</button>
+        <span class="numerar">Numerar por
+          <button type="button" class="mini" class:activo={!alfa} onclick={() => (alfa = false)}>Orden pegado</button>
+          <button type="button" class="mini" class:activo={alfa} onclick={() => (alfa = true)}>Alfabético</button></span>
       </div>
       {#if parsed.discardedColumns}
         <div class="aviso ok">Se han descartado {parsed.discardedColumns} columnas (DNI, domicilio, teléfonos…). Solo se usa el nombre y no se guarda nada más.</div>
@@ -95,9 +97,13 @@
 
 <div class="botonera">
   <a class="btn secundario" href="#/">Cancelar</a>
-  <button type="button" class="btn fuerte" disabled={valid.length === 0} onclick={save}>Crear grupo</button>
+  <button type="button" class="btn fuerte" disabled={falta.length > 0} onclick={save}>Crear grupo</button>
+  {#if falta.length}<span class="muted" style="font-size:14px">Falta {falta.join(', ').replace(/, ([^,]*)$/, ' y $1')}.</span>{/if}
 </div>
 
 <style>
+  .numerar { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--gris); }
+  .mini { font: inherit; font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid #C9CEEB; background: #FFF; color: var(--tinta); cursor: pointer; }
+  .mini.activo { background: var(--azul-jccm, #3D5AD6); border-color: transparent; color: #FFF; }
   .dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; align-items: start; }
 </style>

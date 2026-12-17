@@ -43,7 +43,12 @@ export interface Session {
   privateKey: CryptoKey;
   publicJwk: JsonWebKey;
   openedAt: string;
+  /** Secreto para recoger las respuestas del buzón del servidor */
+  token?: string;
 }
+
+/** Buzón de una sesión: se sigue recogiendo aunque la sesión se cierre (30 días). No se exporta. */
+export interface Buzon { room: string; token: string; groupId: string; version: string; stage: StageCode; privateKey: CryptoKey; openedAt: string }
 
 /** Datos del docente y de su centro. Solo en este equipo: se usan en las cabeceras de impresión. */
 export interface Teacher {
@@ -131,6 +136,9 @@ export const db = {
   session: () => get<Session>('session'),
   saveSession: (s: Session) => set('session', s),
   closeSession: () => del('session'),
+
+  buzones: async () => (await get<Buzon[]>('buzones')) ?? [],
+  saveBuzones: (b: Buzon[]) => set('buzones', b),
 
   outbox: () => get<Outbox>('outbox'),
   saveOutbox: (o: Outbox) => set('outbox', o),

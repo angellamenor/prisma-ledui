@@ -37,7 +37,7 @@
         <button type="button" aria-pressed={activa === i} onclick={() => (activa = i)} onmouseenter={() => (activa = i)} onfocus={() => (activa = i)}>
           <span class="dn">{i + 1}</span>
           <span class="tx">
-            <b>{d.t}</b> <small>{d.r}</small>
+            <b>{d.t}</b>
             <span class="q">{d.q}</span>
             {#if activa === i}<span class="tea"><strong>En el TEA:</strong> {d.tea}</span>{/if}
           </span>
@@ -61,7 +61,6 @@
   .dn { flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--c); color: #FFF; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
   .tx { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
   .tx b { font-size: 16px; font-weight: 500; color: var(--marino); }
-  .tx small { font-size: 12.5px; color: var(--gris-2); }
   .q { flex-basis: 100%; font-size: 14.5px; color: var(--gris); }
   .tea { flex-basis: 100%; font-size: 14.5px; color: var(--tinta); margin-top: 4px; }
   @media (max-width: 860px) { .dimhex { grid-template-columns: 1fr; } figure { position: static; max-width: 300px; margin: 0 auto; } }

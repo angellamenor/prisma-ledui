@@ -24,7 +24,7 @@ export const HELP_DEFAULT: Record<HelpKey, string> = {
 Todo se ejecuta en tu navegador y se guarda solo aquí: nombres, respuestas, perfiles y tus datos. No hay ninguna base de datos con información del alumnado.
 
 ## Qué se conecta a internet
-- La prueba: las respuestas viajan cifradas del dispositivo del alumno al tuyo y el servidor no guarda nada.
+- La prueba: las respuestas viajan cifradas para tu equipo; el servidor solo las guarda, sin poder leerlas, hasta que tu equipo las recoge (como mucho 30 días). Solo llevan el número de lista y las respuestas.
 - Las estadísticas de uso: solo cuántas veces se usa, con el código de centro.`,
 
   mi_perfil: `Se abre pulsando tu nombre en la barra superior.
@@ -57,33 +57,38 @@ Un alumno por línea, con el formato "Apellidos, Nombre": primero los apellidos,
 - Los repetidos se ignoran.
 
 ## Número de lista
-El alumnado entra en la prueba solo con su número de lista. Puedes numerar por el orden en que pegas o por orden alfabético.
+El alumnado entra en la prueba solo con su número de lista. Si en tu clase se usan habitualmente números de lista que el alumnado ya conoce, pega la lista en ese orden y numera por "Orden pegado". Lo habitual es el orden alfabético por apellidos.
 
-## Quién responde
-Responden el alumno y tú. Si un alumno no hace su parte, cuenta solo tu observación. En Infantil no hay prueba del alumno: solo respondes tú.`,
+Son obligatorios el nombre del grupo, la etapa y al menos un alumno.`,
 
-  grupo: `## El aula de un vistazo
-Cada ficha es un alumno. Pulsa en ella: sin tu observación, la abre; con ella, abre su perfil.
-- Ojo azul: tu observación hecha.
-- Bocadillo naranja: el alumno ha dado su opinión (test).
-- Prisma de colores: las dimensiones más intensas son las que conviene atender.
-- Ficha en ámbar: alguna dimensión en nivel 3 o 4.
+  grupo: `## El orden
+1. Observación docente: pulsa el botón del ojo. Va al primer alumno pendiente.
+2. Dar voz al alumnado: se activa cuando has validado la observación de todo el grupo. El recuadro de arriba te dice en qué punto estás.
 
-## Colocar las fichas como en clase
-Pulsa "Organizar clase" y arrastra cada una a su sitio (o toca la ficha y después el sitio). Se guarda sola.
+## El aula de un vistazo
+Cada ficha es un alumno, con su nombre y las iniciales de sus apellidos.
+- Hexágono gris y dormido: falta tu observación. Al pulsar, la abres.
+- Hexágono despierto, con colores: ya está tu observación. Los sectores resaltados son las dimensiones que conviene atender.
+- Fondo azul claro: tu observación hecha. Fondo verde: además, el alumno ha dado su voz.
+- Ojo: tu observación. Persona hablando: la voz del alumnado. Son los mismos iconos de los botones de arriba.
 
-## Los dos botones
-1. Observación docente: va al primer alumno pendiente.
-2. Dar voz al alumnado (opcional): el test en el aula, con dispositivos, o en papel.
+Con la observación hecha, al pulsar una ficha eliges "Editar observaciones" o "Ver orientaciones".
 
-La vista "Lista" muestra lo mismo en una tabla.
+## Dar voz al alumnado
+Se abre aquí mismo: código, QR (también puedes pulsarlo, es un enlace) y "Proyectar en el aula". Si no hay dispositivos, dentro tienes la opción de hacerlo en papel.
+- Mientras esperan, los hexágonos parecen esperar; cuando un alumno se conecta, el suyo habla y se ve su progreso.
+- Funciona aunque los dispositivos no estén en la misma red: cada alumno envía solo su número de lista y sus respuestas, cifradas para tu equipo.
+- Si cierras la sesión antes de tiempo, lo que llegue después se recoge al volver al grupo (durante 30 días).
+
+## Organizar clase
+Pulsa "Organizar clase" y arrastra cada ficha a su sitio (o toca la ficha y después el sitio). Se guarda sola. La vista "Lista" muestra lo mismo en una tabla.
 
 ## Plan para toda la clase
-Se activa cuando hay perfil del 60 % del grupo. Con menos, describiría a unos pocos alumnos y no al grupo.
+Aparece cuando empiezas tu observación y se activa cuando hay perfil del 60 % del grupo. Con menos, describiría a unos pocos alumnos y no al grupo.
 
 ## Editar o borrar el grupo
 Desde Mis grupos.`,
-
+  sesion: `La voz del alumnado se lleva desde la página del grupo.`,
   papel: `Para centros donde no se usan dispositivos en el aula.
 
 ## 1. Imprime
@@ -94,23 +99,6 @@ Cada alumno tiene su hoja, con su número de lista y las preguntas en un orden d
 - Con Copilot: copia la orientación, adjunta las hojas escaneadas y pega aquí lo que te devuelva. Revisa la vista previa antes de guardar.
 
 Las hojas llevan solo el número de lista, no el nombre.`,
-  sesion: `Mientras esta pantalla esté abierta, las respuestas del alumnado llegan directamente a este equipo.
-
-## Cómo se conecta el alumnado
-1. Escanea el QR con su tableta u ordenador. Se abre Prisma LEdui.
-2. Escribe el código de clase.
-3. Escribe su número de lista. Nunca su nombre.
-
-## Lo que ves
-- Cada alumno aparece con su nombre y las iniciales de sus apellidos, para que puedas proyectar la pantalla. Los nombres completos solo están en tu equipo.
-- Gris y dormido: sin empezar. Amarillo, con una barra que se va llenando: respondiendo. Verde y con el pulgar arriba: terminado.
-
-## Seguridad
-No hay ningún servidor que guarde datos: la información va directamente del dispositivo del alumno a tu equipo, cifrada, de modo que solo tu equipo puede abrirla. El servidor solo la reenvía en el momento.
-
-## Si algo falla
-- Si un alumno pierde la conexión, su dispositivo guarda las respuestas y las envía al volver.
-- Si cierras la sesión antes de tiempo, las enviará la próxima vez que la abras para ese grupo.`,
 
   observacion: `Piensa en las últimas semanas de clase y marca con qué frecuencia observas cada conducta.
 

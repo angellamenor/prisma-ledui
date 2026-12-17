@@ -2,10 +2,11 @@
   import { db, type Group, type SessionLog } from '../lib/db';
   import { fechaCorta, hora } from '../lib/nombres';
   import { alumnadoConPrueba, groupProfiles, planGate } from './profiles';
-  import { go } from '../lib/router.svelte';
   import type { FullPack } from '../lib/content';
-  import { live, openSession } from './session.svelte';
+  import { live, openSession, recogerPendientes } from './session.svelte';
   import Aula, { type EstadoFicha } from './Aula.svelte';
+  import PanelVoz from './PanelVoz.svelte';
+  import Iconos from './Iconos.svelte';
 
   let { id, pack }: { id: string; pack: FullPack } = $props();
 
@@ -39,7 +40,11 @@
       niveles = Object.fromEntries(perfiles.filter(r => r.profile && r.hasObs).map(r => [r.student.num, { ...r.profile!.adjusted }]));
     }
   }
-  load();
+  // Al entrar, recoge del buzón lo que el alumnado haya enviado con la sesión ya cerrada
+  load().then(() => recogerPendientes(id)).then(load).catch(() => {});
+  // Con la sesión abierta, cada test que llega actualiza la ficha
+  $effect(() => { if (live.session?.groupId === id && live.received.length) void load(); });
+  let errorVoz = $state('');
 
   const withTest = $derived(group ? alumnadoConPrueba(pack, group) : []);
   const sessionHere = $derived(live.session?.groupId === id);
@@ -49,17 +54,26 @@
   const testsHechos = $derived(Object.values(status).filter(x => x.test).length);
   const siguienteObs = $derived(group?.students.find(st => !status[st.num]?.obs)?.num ?? null);
   const gate = $derived(planGate(pack, group?.students.length ?? 0, withData));
-  const fichas = $derived(Object.fromEntries((group?.students ?? []).map(st => [st.num, {
-    obs: !!status[st.num]?.obs, test: !!status[st.num]?.test, papel: !!status[st.num]?.papel, niveles: niveles[st.num] ?? null,
-  } satisfies EstadoFicha])) as Record<number, EstadoFicha>);
+  const todasObs = $derived(!!group && group.students.length > 0 && obsHechas === group.students.length);
+  const vozCompleta = $derived(!!group && testsHechos >= group.students.length);
+  const fichas = $derived(Object.fromEntries((group?.students ?? []).map(st => {
+    const test = !!status[st.num]?.test || (sessionHere && live.received.includes(st.num));
+    const prog = live.progress[st.num];
+    return [st.num, {
+      obs: !!status[st.num]?.obs, test, papel: !!status[st.num]?.papel, niveles: niveles[st.num] ?? null,
+      voz: sessionHere && !test ? (prog ? 'habla' : 'espera') : null,
+      progreso: prog ? prog.done / Math.max(1, prog.total) : 0,
+    } satisfies EstadoFicha];
+  })) as Record<number, EstadoFicha>);
   const aAtender = $derived(Object.values(fichas).filter(f => f.obs && f.niveles && Math.max(...Object.values(f.niveles)) >= 3).length);
   const durMin = (e: SessionLog) => e.closedAt ? Math.max(1, Math.round((+new Date(e.closedAt) - +new Date(e.openedAt)) / 60000)) : null;
 
-  async function start() {
-    if (!group) return;
-    if (live.session && !sessionHere && !confirm('Hay otra sesión del test abierta. Se cerrará para abrir esta. ¿Continuar?')) return;
-    await openSession(group, pack.version);
-    go('/sesion');
+  async function darVoz() {
+    if (!group || sessionHere) return;
+    if (live.session && !confirm('Hay otra sesión del test abierta. Se cerrará para abrir esta. ¿Continuar?')) return;
+    errorVoz = '';
+    try { await openSession($state.snapshot(group), pack.version); }
+    catch (e) { errorVoz = (e as Error).message; }
   }
 </script>
 
@@ -68,39 +82,46 @@
 {:else if group === null}
   <div class="aviso error">No se encuentra el grupo en este equipo.</div>
 {:else}
-  <div>
-    <a href="#/">← Mis grupos</a>
-    <h1>{group.name}</h1>
-    <span class="muted">{pack.stages.find(s => s.code === group!.stage)?.name ?? group.stage} · {group.students.length} alumnos</span>
+  <div class="cab-grupo">
+    <div>
+      <a href="#/">← Mis grupos</a>
+      <h1>{group.name}</h1>
+      <span class="muted">{pack.stages.find(s => s.code === group!.stage)?.name ?? group.stage} · {group.students.length} alumnos</span>
+    </div>
+    <div class="botones-grupo">
+      {#if siguienteObs}
+        <a class="boton-grupo" style:--c="var(--azul-jccm)" href={`#/observacion/${id}/${siguienteObs}`}>
+          <Iconos tipo="ojo" /><span><b>Observación docente</b><small>{obsHechas} de {group.students.length}</small></span></a>
+      {:else}
+        <span class="boton-grupo hecho" style:--c="#2E9D52"><Iconos tipo="ojo" /><span><b>Observación completa</b><small>{obsHechas} de {group.students.length}</small></span></span>
+      {/if}
+      {#if withTest.length}
+        <button type="button" class="boton-grupo" style:--c="var(--naranja)" disabled={!todasObs} aria-pressed={sessionHere}
+          title={todasObs ? '' : 'Antes, completa la observación docente de todo el alumnado'} onclick={darVoz}>
+          <Iconos tipo="voz" /><span><b>{sessionHere ? 'Voz en curso' : 'Dar voz al alumnado'}</b><small>{testsHechos} de {group.students.length}</small></span></button>
+      {/if}
+    </div>
   </div>
 
-  <p class="marco-centro">Pensada para el alumnado con TEA y útil para toda la clase. No diagnostica: ayuda a detectar barreras de aprendizaje, como medida de centro acordada con orientación.</p>
+  {#if !sessionHere && !(todasObs && (vozCompleta || !withTest.length))}
+    <div class="aviso-paso" class:listo={todasObs}>
+      {#if !todasObs}
+        <Iconos tipo="ojo" size={22} />
+        <p><b>Empieza por tu observación docente</b> ({obsHechas} de {group.students.length}).
+          {#if withTest.length}Cuando hayas validado la de todo el alumnado podrás dar voz al alumnado con el test.{/if}</p>
+      {:else}
+        <Iconos tipo="voz" size={22} />
+        <p><b>Observación completa. Ya puedes dar voz al alumnado.</b> Pulsa «Dar voz al alumnado»: cada alumno responde el test desde un dispositivo (12–15 min).</p>
+      {/if}
+    </div>
+  {/if}
 
-  <div class="acciones-aula">
-    {#if siguienteObs}
-      <a class="accion-paso" style:--c="var(--azul-jccm)" href={`#/observacion/${id}/${siguienteObs}`}>
-        <span class="n">1</span><span class="txt"><b>Observación docente</b><small>{obsHechas ? `Seguir con la siguiente · ${obsHechas} de ${group.students.length}` : 'Con lo que observas y te informa orientación'}</small></span>
-      </a>
-    {:else}
-      <span class="accion-paso hecho" style:--c="#2E9D52"><span class="n">✓</span><span class="txt"><b>Observación completa</b><small>Pulsa en un alumno para ver su perfil</small></span></span>
-    {/if}
-    {#if withTest.length}
-      <details class="menu-voz">
-        <summary class="accion-paso" style:--c="var(--naranja)">
-          <span class="n">2</span><span class="txt"><b>Dar voz al alumnado</b><small>Opcional · {testsHechos} de {group.students.length} · en el aula o en papel</small></span>
-          <span class="flecha" aria-hidden="true">▾</span>
-        </summary>
-        <div class="opciones-voz">
-          <button type="button" onclick={() => (sessionHere ? go('/sesion') : start())}><b>{sessionHere ? 'Volver al test en curso' : 'En el aula, con dispositivos'}</b><span>Cada alumno entra con el código (12–15 min)</span></button>
-          <a href={`#/papel/${id}`}><b>En papel</b><span>Imprime las hojas y pasa las respuestas</span></a>
-        </div>
-      </details>
-    {/if}
-  </div>
+  {#if errorVoz}<div class="aviso error">{errorVoz}</div>{/if}
+  {#if sessionHere}<PanelVoz {group} onclose={load} />{/if}
 
   <div class="resumen">
-    <span class="dato"><span class="ic obs">●</span> Tu observación <b>{obsHechas}/{group.students.length}</b></span>
-    {#if withTest.length}<span class="dato"><span class="ic voz">●</span> Voz del alumnado <b>{testsHechos}/{group.students.length}</b></span>{/if}
+    <span class="dato"><span class="ic obs"><Iconos tipo="ojo" size={15} /></span> Tu observación <b>{obsHechas}/{group.students.length}</b></span>
+    {#if withTest.length}<span class="dato"><span class="ic voz"><Iconos tipo="voz" size={15} /></span> Voz del alumnado <b>{testsHechos}/{group.students.length}</b></span>{/if}
     <span class="dato"><span class="ic atn">●</span> A atender <b>{aAtender}</b></span>
     <span class="vistas" role="group" aria-label="Vista">
       <button type="button" aria-pressed={vista === 'aula'} onclick={() => cambiarVista('aula')}>Aula</button>
@@ -164,6 +185,7 @@
     {/if}
   </details>
 
+  {#if obsHechas > 0}
   <section class="plan" class:abierto={gate.open}>
     <svg class="icono" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 41.3 14v20L24 44 6.7 34V14Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M24 4v40M6.7 14 41.3 34M41.3 14 6.7 34" stroke="currentColor" stroke-width="1.5" opacity=".45"/></svg>
     <div class="cuerpo">
@@ -184,35 +206,34 @@
       <button type="button" class="btn ir" disabled>Ver el plan de aula</button>
     {/if}
   </section>
+  {/if}
 
 {/if}
 
 <style>
-  .marco-centro { margin: 0; font-size: 14px; color: var(--gris); background: #F4F6FC; border-left: 4px solid var(--azul-jccm); padding: 10px 14px; }
-  .acciones-aula { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .accion-paso { display: flex; align-items: center; gap: 14px; padding: 10px 18px; border-radius: 999px; border: 2px solid var(--c); background: #FFF;
-    color: var(--marino); text-decoration: none; box-shadow: 0 6px 18px rgba(28,42,80,.10); cursor: pointer; height: 100%; }
-  .accion-paso:hover { background: #F7F8FC; }
-  .accion-paso .n { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; background: var(--c); color: #FFF; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; }
-  .accion-paso .txt { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; flex: 1; }
-  .accion-paso b { font-size: 17px; font-weight: 700; }
-  .accion-paso small { font-size: 12.5px; color: var(--gris-2); margin-top: 2px; }
-  .accion-paso.hecho { cursor: default; box-shadow: none; }
-  .flecha { color: var(--c); font-size: 14px; }
-  .menu-voz { position: relative; }
-  .menu-voz summary { list-style: none; }
-  .menu-voz summary::-webkit-details-marker { display: none; }
-  .opciones-voz { position: absolute; z-index: 5; top: calc(100% + 6px); left: 0; min-width: 300px; background: #FFF; border: 1px solid var(--linea); border-radius: 12px; box-shadow: 0 12px 30px rgba(28,42,80,.16); padding: 6px; display: flex; flex-direction: column; }
-  .opciones-voz > * { display: flex; flex-direction: column; gap: 2px; text-align: left; background: none; border: 0; border-radius: 8px; padding: 10px 12px; font: inherit; color: var(--tinta); text-decoration: none; cursor: pointer; }
-  .opciones-voz > *:hover { background: #F4F6FC; }
-  .opciones-voz span { font-size: 13px; color: var(--gris-2); }
+  .cab-grupo { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; }
+  .botones-grupo { display: flex; gap: 10px; flex-wrap: wrap; }
+  .boton-grupo { display: inline-flex; align-items: center; gap: 10px; padding: 7px 16px 7px 12px; border-radius: 999px; border: 2px solid var(--c); background: #FFF; color: var(--c);
+    font: inherit; text-decoration: none; cursor: pointer; box-shadow: 0 3px 10px rgba(28,42,80,.08); }
+  .boton-grupo span { display: flex; flex-direction: column; line-height: 1.15; text-align: left; color: var(--marino); }
+  .boton-grupo b { font-size: 14.5px; font-weight: 700; }
+  .boton-grupo small { font-size: 11.5px; color: var(--gris-2); }
+  .boton-grupo:hover:not(:disabled) { background: #F7F8FC; }
+  .boton-grupo[aria-pressed="true"] { background: var(--c); color: #FFF; }
+  .boton-grupo[aria-pressed="true"] span, .boton-grupo[aria-pressed="true"] small { color: #FFF; }
+  .boton-grupo:disabled { border-color: #D5D9E8; color: #A9B0C6; cursor: not-allowed; box-shadow: none; }
+  .boton-grupo:disabled span, .boton-grupo:disabled small { color: #A9B0C6; }
+  .boton-grupo.hecho { cursor: default; box-shadow: none; }
+  .aviso-paso { display: flex; align-items: center; gap: 14px; padding: 12px 18px; border-radius: 12px; background: #EEF2FF; border-left: 5px solid var(--azul-jccm); color: var(--azul-jccm); }
+  .aviso-paso p { margin: 0; color: var(--tinta); font-size: 15px; }
+  .aviso-paso.listo { background: #FFF2EA; border-left-color: var(--naranja); color: var(--naranja); }
   .resumen { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font-size: 14px; color: var(--gris); }
-  .resumen .ic { font-size: 12px; }
+  .resumen .ic { display: inline-flex; vertical-align: -3px; }
   .ic.obs { color: var(--azul-jccm); } .ic.voz { color: var(--naranja); } .ic.atn { color: #E0A21B; }
   .vistas { margin-left: auto; display: inline-flex; border: 1px solid var(--linea); border-radius: 999px; overflow: hidden; }
   .vistas button { background: #FFF; border: 0; padding: 6px 16px; font: inherit; font-size: 14px; cursor: pointer; color: var(--gris); }
   .vistas button[aria-pressed="true"] { background: var(--marino); color: #FFF; }
-  @media (max-width: 760px) { .vistas { margin-left: 0; } .acciones-aula { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .vistas { margin-left: 0; } }
   .estado-ok { display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 500; }
   .estado-ok { background: #C9F2D3; color: #146B32; }
   .obs-falta { background: #FFF; color: #B3261E; border: 2px solid #E7847B; }

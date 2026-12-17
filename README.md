@@ -18,7 +18,7 @@ funciones:
 
 ```
 backend/
-  app/            API FastAPI (main.py, relay.py, db.py)
+  app/            API FastAPI (main.py, buzon.py, relay.py, db.py)
   migrations/     SQL numerado; se aplica en orden y una sola vez
   migrate.py      aplica las migraciones (Railway lo lanza antes de cada despliegue)
   tests/          pruebas contra PostgreSQL real

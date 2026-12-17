@@ -4,9 +4,13 @@
    y funciona sin conexión con el último paquete de contenido descargado.
 2. **Datos del alumnado solo en el equipo del tutor** (IndexedDB). El alumno entra
    con código de clase y número de lista; nunca escribe su nombre.
-3. **Relé en directo para el test.** El navegador del alumno cifra sus respuestas con
-   la clave pública del tutor y las envía por WebSocket. El servidor las reenvía sin
-   guardarlas. Si el tutor no está conectado, el dispositivo del alumno reintenta.
+3. **Buzón cifrado para el test (17-12-2026).** Al dar voz al alumnado, el equipo del tutor
+   registra la sala (código + clave pública) y recibe un token. El navegador del alumno
+   cifra con esa clave solo su número de lista, la versión, la respuesta de cada pregunta
+   por posición y la telemetría en cifras, y lo deja en el buzón por HTTP. El servidor lo
+   guarda sin poder leerlo hasta que el tutor lo recoge con su token y lo borra (máximo
+   30 días). Funciona aunque alumno y tutor no estén en la misma red ni conectados a la vez.
+   El relé WebSocket queda solo para el progreso en directo (quién está respondiendo).
 4. **Contenido en base de datos, versionado.** Una versión publicada no se puede
    modificar. Cada evaluación registra la versión usada.
 5. **Estadísticas solo de uso.** Contadores diarios por código de centro, etapa,
