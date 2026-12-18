@@ -292,9 +292,13 @@ with sync_playwright() as p:
     expect(doc.get_by_text('basado en 3 de 3 alumnos')).to_be_visible()
     expect(doc.get_by_role('button', name=re.compile('plan de aula'))).to_have_count(0)   # el plan se hace solo
     expect(doc.get_by_role('tab', name='Orientaciones a aplicar')).to_have_attribute('aria-selected', 'true')
-    expect(doc.locator('.medida-item').first).to_contain_text('Refuerzo sistemático')   # primero los refuerzos del grupo
-    expect(doc.locator('.medida-item', has_text='Implica').first).to_contain_text('LEdui base')
-    expect(doc.locator('.medida-item .etq-dim', has_text='Lingüística').first).to_be_visible()
+    expect(doc.locator('.dim-b')).to_have_count(6)                           # una por dimensión, en el orden de siempre
+    expect(doc.locator('.dim-b').first).to_contain_text('Lingüística')
+    expect(doc.locator('.dim-b.on')).to_contain_text('Lingüística')           # abre la primera con refuerzo
+    expect(doc.locator('.grupo-dim:visible .medida-item').first).to_contain_text('Refuerzo sistemático')
+    doc.locator('.dim-b', has_text='Implicación').click()
+    expect(doc.locator('.grupo-dim:visible .medida-item').first).to_contain_text('LEdui base')
+    expect(doc.get_by_role('button', name='Imprimir el plan')).to_be_visible()
     doc.get_by_role('tab', name='Apoyo IA').click()
     # Transformar los textos para toda la clase con Copilot
     # El plan para el agente Prisma LEdui de Copilot: un archivo de texto, sin identificar a nadie

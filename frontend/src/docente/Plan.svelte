@@ -71,6 +71,12 @@
     const base = [...summary].sort((a, b) => a.dim - b.dim).flatMap(x => reglasDim(x.dim).map(r => ({ id: `b${r.num}`, dim: x.dim, nivel: 1, texto: BASE[r.num] ?? r.description })));
     return [...refuerzos, ...base];
   });
+  // Agrupadas por dimensión, en el orden de siempre (Lingüística → Implicación)
+  const porDim = $derived([...summary].sort((a, b) => a.dim - b.dim).map(x => ({ dim: x.dim, nivel: nivelPlan(x), medidas: medidas.filter(m => m.dim === x.dim) })));
+  let dimSel = $state<DimNum>(1);
+  // Al abrir, la primera dimensión que tenga refuerzo
+  let elegida = false;
+  $effect(() => { if (!elegida && porDim.length) { elegida = true; dimSel = (porDim.find(g => g.nivel >= 2) ?? porDim[0]!).dim; } });
   const review = $derived(rows.filter(r => r.profile && (r.profile.review.length || r.orientacion.activa)));
   const gate = $derived(planGate(group?.students.length ?? 0, rows.filter(r => r.hasObs).length));
   // Fecha de los datos: la más reciente de los tests y observaciones del grupo
@@ -120,7 +126,6 @@
     <a class="no-print" href={`#/grupo/${id}`}>← {group.name}</a>
     <div class="botonera" style="justify-content:space-between">
       <h1>Plan para toda la clase</h1>
-      {#if gate.open}<button type="button" class="btn secundario peq no-print" onclick={() => print()}>Imprimir el plan</button>{/if}
     </div>
     <span class="muted">{group.name} · basado en {profiles.length} de {group.students.length} alumnos</span>
   </div>
@@ -168,16 +173,31 @@
     </div>
 
     <div class="panel-pestana" class:oculta={pestana !== 'aula'} role="tabpanel">
-      <p class="muted intro-medidas">Lo que puedes poner en práctica con todo el grupo. Primero, los refuerzos que necesita esta clase; después, la base LEdui, que ayuda a todo el alumnado.</p>
-      <ul class="lista-medidas">
-        {#each medidas as m (m.id)}
-          <li class="medida-item" style:--c={colorDim(m.dim)}>
-            <span class="etq-dim" style:background={colorDim(m.dim)}>{dimCorto(m.dim)}</span>
-            <span class="texto-medida">{m.texto}</span>
-            <span class="etq-nivel" class:base={m.nivel === 1}>{ETIQUETA[m.nivel]}</span>
-          </li>
+      <div class="cab-medidas">
+        <p class="muted intro-medidas">Elige una dimensión para ver qué poner en práctica con todo el grupo: primero los refuerzos que necesita esta clase y después la base LEdui.</p>
+        <button type="button" class="imprimir no-print" onclick={() => print()}>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Imprimir el plan</button>
+      </div>
+      <div class="dims no-print" role="tablist" aria-label="Dimensiones">
+        {#each porDim as g (g.dim)}
+          <button type="button" role="tab" class="dim-b" class:on={dimSel === g.dim} aria-selected={dimSel === g.dim} style:--c={colorDim(g.dim)} onclick={() => (dimSel = g.dim)}>
+            <b>{dimCorto(g.dim)}</b><small>{ETIQUETA[g.nivel]}</small></button>
         {/each}
-      </ul>
+      </div>
+      {#each porDim as g (g.dim)}
+        <section class="grupo-dim" class:oculta={dimSel !== g.dim} style:--c={colorDim(g.dim)}>
+          <h3 class="solo-print">{dimName(pack, g.dim)} · {ETIQUETA[g.nivel]}</h3>
+          <ul class="lista-medidas">
+            {#each g.medidas as m (m.id)}
+              <li class="medida-item" style:--c={colorDim(m.dim)}>
+                <span class="texto-medida">{m.texto}</span>
+                <span class="etq-nivel" class:base={m.nivel === 1}>{ETIQUETA[m.nivel]}</span>
+              </li>
+            {/each}
+          </ul>
+        </section>
+      {/each}
     </div>
 
     <div class="panel-pestana no-print" class:oculta={pestana !== 'ia'} role="tabpanel">
@@ -247,12 +267,24 @@
   .pestanas button.on { color: var(--marino); border-bottom-color: var(--azul-jccm); font-weight: 700; }
   .panel-pestana.oculta { display: none; }
   .intro-medidas { margin: 0 0 10px; font-size: 14px; }
+  .cab-medidas { display: flex; align-items: flex-start; gap: 16px; justify-content: space-between; margin-top: 12px; }
+  .imprimir { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 13px; color: var(--gris); background: none; border: 1px solid var(--linea); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+  .imprimir:hover { color: var(--azul-jccm); border-color: var(--azul-jccm); }
+  .dims { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 6px 0 14px; }
+  @media (max-width: 760px) { .dims { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .dim-b { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border-radius: 12px; font: inherit; cursor: pointer; text-align: left;
+    background: #FFF; border: 2px solid color-mix(in srgb, var(--c) 35%, #FFF); border-top: 5px solid var(--c); color: var(--marino); }
+  .dim-b b { font-size: 14.5px; }
+  .dim-b small { font-size: 11.5px; color: var(--gris); }
+  .dim-b:hover { background: color-mix(in srgb, var(--c) 6%, #FFF); }
+  .dim-b.on { background: var(--c); border-color: var(--c); color: #FFF; }
+  .dim-b.on small { color: #FFF; opacity: .9; }
+  .grupo-dim.oculta { display: none; }
   .lista-medidas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-  .medida-item { display: grid; grid-template-columns: 110px 1fr auto; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 12px; background: #FFF; border: 1px solid var(--linea); border-left: 5px solid var(--c); }
-  .etq-dim { justify-self: start; font-size: 11.5px; font-weight: 700; color: #FFF; padding: 3px 10px; border-radius: 999px; letter-spacing: .02em; }
+  .medida-item { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 12px; background: #FFF; border: 1px solid var(--linea); border-left: 5px solid var(--c); }
   .texto-medida { font-size: 15px; line-height: 1.5; color: var(--tinta); }
   .etq-nivel { font-size: 11.5px; font-weight: 700; color: var(--marino); background: #E9ECF8; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
   .etq-nivel.base { background: transparent; color: var(--gris); border: 1px solid var(--linea); font-weight: 500; }
   @media (max-width: 760px) { .medida-item { grid-template-columns: 1fr; gap: 6px; } }
-  @media print { .panel-pestana.oculta { display: block; } .copilot-hab { display: none; } }
+  @media print { .panel-pestana.oculta, .grupo-dim.oculta { display: block; } .copilot-hab { display: none; } .grupo-dim h3 { margin: 14px 0 6px; } }
 </style>

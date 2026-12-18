@@ -98,9 +98,8 @@
   <p class="muted">Cargando…</p>
 {:else}
   <div>
-    <div class="botonera no-print" style="justify-content:space-between">
+    <div class="botonera no-print">
       <a href={`#/grupo/${id}`}>← {group.name}</a>
-      <button type="button" class="btn secundario peq" onclick={() => print()}>Imprimir el perfil</button>
     </div>
     <div class="botonera"><h1><span class="no-print">{nombreCorto(student.nombre)}</span><span class="solo-print">Perfil de {nombreCorto(student.nombre)}</span></h1>
     </div>
@@ -177,7 +176,10 @@
   {/if}
 
   {#if sheets.length}
-    <h2>Fichas de actuación</h2>
+    <div class="cab-fichas"><h2>Fichas de actuación</h2>
+      <button type="button" class="imprimir no-print" onclick={() => print()}>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Imprimir el perfil</button></div>
     {#each sheets as s (s.dim)}
       <section class="panel ficha" style:--c={colorDim(s.dim)}>
         <div class="botonera"><h3>{dimName(pack, s.dim)}</h3><span class="nivel n{s.level}">{s.level}</span>
@@ -203,6 +205,7 @@
     {/each}
   {:else}
     <div class="aviso ok">Sin fichas individuales: sus necesidades quedan cubiertas por el plan para toda la clase.</div>
+    <div class="cab-fichas" style="justify-content:flex-end"><button type="button" class="imprimir no-print" onclick={() => print()}>Imprimir el perfil</button></div>
   {/if}
 
   {#if l4.length}
@@ -245,4 +248,7 @@
   .mats li { display: flex; align-items: center; gap: 12px; }
   .mats li span { display: flex; flex-direction: column; font-size: 14px; line-height: 1.35; }
   .mats small { color: var(--gris); font-size: 13px; }
+  .cab-fichas { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .imprimir { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 13px; color: var(--gris); background: none; border: 1px solid var(--linea); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+  .imprimir:hover { color: var(--azul-jccm); border-color: var(--azul-jccm); }
 </style>

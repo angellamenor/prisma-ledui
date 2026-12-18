@@ -156,7 +156,7 @@ Toda mejora inclusiva ayuda a todo el alumnado, tenga o no necesidades reconocid
 Se actualiza cada vez que completas observaciones o llegan tests.
 
 ## Las dos pestañas
-- Orientaciones a aplicar: todas las medidas para el grupo en una sola lista. Cada una lleva la etiqueta de color de su dimensión y su nivel: primero los refuerzos que necesita esta clase; después, la base LEdui.
+- Orientaciones a aplicar: pulsa una dimensión (en el orden de siempre, de Lingüística a Implicación) para ver sus medidas: primero los refuerzos que necesita esta clase y después la base LEdui. Se abre en la primera dimensión con refuerzo. "Imprimir el plan" imprime todas las dimensiones.
 - Apoyo IA: cómo llevarte el plan al agente Prisma LEdui de Copilot.
 
 ## El hexágono del grupo
@@ -166,7 +166,7 @@ Toda la clase parte del LEdui base, que llena el interior. Un sector crece en cu
 Cuando has hecho la observación docente de todo el alumnado.
 
 ## Imprimir
-Al imprimir se incluyen el grupo, tus datos y los del centro, y el nombre de archivo propuesto ya los lleva.
+El botón "Imprimir el plan" está en la pestaña de orientaciones. Al imprimir se incluyen el grupo, tus datos y los del centro, y el nombre de archivo propuesto ya los lleva.
 
 ## Agente Prisma LEdui en Copilot
 Cuando has hecho la observación de todo el alumnado puedes llevarte el plan a Copilot.
