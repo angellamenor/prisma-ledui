@@ -137,9 +137,9 @@ La herramienta se aplica dos veces por curso: de septiembre a diciembre y de ene
 Es información de contexto: no cuenta en el nivel.
 
 ## Fichas
-Solo aparecen para los niveles 2 y 3. Cada ficha tiene tres orientaciones "En el aula" y un bloque "Con IA".
+Solo aparecen para los niveles 2 y 3. Cada ficha tiene tres orientaciones "En el aula" y un bloque "Con apoyo IA".
 
-## Con IA
+## Con apoyo IA
 Todo lo que te llevas a Copilot está en el plan de clase: allí descargas tu plan para el agente Prisma LEdui, que adapta los textos para toda la clase y crea los materiales de apoyo. En cada ficha verás qué materiales de apoyo le vendrán especialmente bien a este alumno: pídeselos al agente.
 
 ## Imprimir

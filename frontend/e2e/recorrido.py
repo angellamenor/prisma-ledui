@@ -298,7 +298,7 @@ with sync_playwright() as p:
     doc.get_by_role('tab', name='Apoyo IA').click()
     # Transformar los textos para toda la clase con Copilot
     # El plan para el agente Prisma LEdui de Copilot: un archivo de texto, sin identificar a nadie
-    expect(doc.locator('.copilot-hab h2')).to_contain_text('agente Prisma LEdui en Copilot')
+    expect(doc.locator('.copilot-hab h2')).to_contain_text('La IA te ayuda a aplicar tu plan')
     with doc.expect_download() as d:
         doc.get_by_role('button', name='1. Descargar mi plan para Copilot').click()
     assert d.value.suggested_filename == 'Plan-Prisma-LEdui-5-a-prueba.txt', d.value.suggested_filename
@@ -332,7 +332,7 @@ with sync_playwright() as p:
     doc.get_by_role('button', name='Cargar la copia').click()
     expect(doc.get_by_role('link', name='5.º A · Prueba', exact=True)).to_be_visible(timeout=10000)
     doc.get_by_role('link', name='5.º A · Prueba', exact=True).click()
-    expect(doc.locator('.aula a.ficha[aria-label$="ver orientaciones"]')).to_have_count(3)
+    expect(doc.locator('.aula a.ficha[aria-label*="ver orientaciones"]')).to_have_count(3)
 
     assert not errores, errores
     # ---- Borrar todos los datos del equipo (desde Mi perfil): vuelve a "¿Quién eres?" y no queda nada

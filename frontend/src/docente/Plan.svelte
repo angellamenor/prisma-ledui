@@ -185,8 +185,8 @@
     <div class="asistente">
       <img src="icon-192.png" alt="" width="72" height="72" class="logo-as">
       <div class="cab-hab">
-        <h2>Transforma todo esto con IA: agente Prisma LEdui en Copilot</h2>
-        <p>Descarga tu plan de clase y súbelo al agente Prisma LEdui en Copilot. Con él:</p>
+        <h2>La IA te ayuda a aplicar tu plan de clase</h2>
+        <p>Poner en práctica todas estas medidas lleva tiempo. Apóyate en el agente Prisma LEdui de Copilot: conoce tu plan y te ayuda a llevarlo al aula. Descarga tu plan, súbelo al agente y:</p>
         <ul class="sabe">
           <li>te responde sobre tu plan: qué necesidades hay en tu aula y por dónde empezar;</li>
           <li>adapta tus explicaciones, textos, tareas y exámenes para toda la clase;</li>

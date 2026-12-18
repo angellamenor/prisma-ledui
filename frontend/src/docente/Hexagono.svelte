@@ -77,6 +77,17 @@
     {/if}
   {/each}
   <polygon points={[0, 1, 2, 3, 4, 5].map(i => pt(vtx(i))).join(' ')} fill="none" stroke="#C9CEE0" stroke-width="1.5" />
+  <!-- Los anillos de nivel, numerados sobre el eje vertical: de un vistazo se ve en qué nivel está cada sector -->
+  {#each [0.42, 0.62, 0.82] as f (f)}
+    <polygon points={[0, 1, 2, 3, 4, 5].map(i => pt(vtx(i, f))).join(' ')} fill="none" stroke="#1C2A50" stroke-opacity=".22" stroke-width="1" />
+  {/each}
+  {#each [1, 2, 3, 4] as n (n)}
+    {@const r = R * (ALCANCE[n - 1]! + ALCANCE[n]!) / 2}
+    <g class="anillo">
+      <circle cx={CX} cy={CY - r} r="7.5" fill="#FFFFFF" stroke="#1C2A50" stroke-opacity=".35" />
+      <text x={CX} y={CY - r} text-anchor="middle" dominant-baseline="central" font-family="Roboto, sans-serif" font-size="9.5" font-weight="700" fill="#1C2A50">{n}</text>
+    </g>
+  {/each}
   {#each view as v (v.s.label)}
     <text x={v.lx} y={v.ly} text-anchor={v.anchor as 'start' | 'middle' | 'end'} font-family="Roboto, sans-serif">
       <tspan font-size="13" font-weight="700" fill={v.enh ? '#8A4700' : v.color}>●</tspan><tspan font-size="13" font-weight="500" fill={v.enh ? '#8A4700' : '#1A1F33'}> {v.s.label}</tspan>
@@ -87,5 +98,8 @@
 
 
 
+<p class="niveles-leyenda"><span>1 · Base</span><span>2 · Puntual</span><span>3 · Sistemático</span><span>4 · Orientación</span></p>
+
 <style>
+  .niveles-leyenda { margin: 4px 0 0; display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: var(--gris-2, #8A90A8); }
 </style>

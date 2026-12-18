@@ -123,7 +123,6 @@
   <div class="dos">
     <section class="tarjeta">
       <Hexagono sectors={pack.dimensions.map(d => ({ label: d.short_name, kind: d.kind, level: profile.adjusted[d.num], provisional: isProvisional(profile, d.num) }))} />
-      <p class="niveles-leyenda"><span>1 · Base</span><span>2 · Puntual</span><span>3 · Sistemático</span><span>4 · Orientación</span></p>
     </section>
 
     <section class="tarjeta">
@@ -190,8 +189,8 @@
               <ol>{#each s.sheet.classroom as t, i (i)}<li>{t}</li>{/each}</ol>
             </div>
             <div class="bloque">
-              <strong>Con IA</strong>
-              <p class="refuerzo">Además de lo incluido en el <a href={`#/plan/${id}`}>plan para toda la clase</a>, a este alumno le vendrán especialmente bien estos materiales de apoyo, que puedes pedir al agente Prisma LEdui:</p>
+              <strong>Con apoyo IA</strong>
+              <p class="refuerzo">Además de lo incluido en el <a href={`#/plan/${id}`}>plan para toda la clase</a>, a este alumno le vendrán especialmente bien estos materiales de apoyo, que puedes crear con el agente Prisma LEdui:</p>
               <ul class="mats">{#each habilidadesPara(pack, s.sheet.prompts, s.dim) as h (h.nombre)}
                 <li><IconoApoyo clave={h.clave} dim={h.dim} size={44} /><span><b>{h.titulo}</b><small>{h.resumen}</small></span></li>
               {/each}</ul>
@@ -241,7 +240,6 @@
   .revisado { font: inherit; font-size: 12px; padding: 2px 10px; border-radius: 999px; border: 1px solid #E0A93A; background: #FFF; color: #8A5A00; cursor: pointer; }
   .revisado:hover { background: #FFF6E5; }
   .refuerzo { margin: 0; font-size: 14px; color: var(--tinta); line-height: 1.5; }
-  .niveles-leyenda { margin: 6px 0 0; display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: var(--gris-2, #8A90A8); }
   .alerta { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-left: 6px; border-radius: 50%; background: #E8A317; color: #FFF; font-weight: 800; font-size: 13px; vertical-align: middle; cursor: help; }
   .mats { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
   .mats li { display: flex; align-items: center; gap: 12px; }
