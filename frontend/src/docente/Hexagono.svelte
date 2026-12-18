@@ -50,7 +50,7 @@
       f = ALCANCE[l]!;
       fill = s.kind === 'enhancer' ? '#E08600' : color;
       op = s.kind === 'enhancer' ? 1 : OPACIDAD[l]!;
-      status = n === 0 ? 'LEdui base' : `${n} ${n === 1 ? 'alumno' : 'alumnos'} · ${levelText[l]!.toLowerCase()}`;
+      status = n === 0 ? 'LEdui base' : levelText[l]!;
     }
     const a = (-60 + 60 * i) * Math.PI / 180;
     const lx = CX + (R + 24) * Math.cos(a), ly = CY + (R + 24) * Math.sin(a);
@@ -85,23 +85,7 @@
   {/each}
 </svg>
 
-<div class="leyenda" aria-hidden="true">
-  <span><i style="background:#1C2A50;opacity:.3"></i>LEdui base (nivel 1, para todos)</span>
-  <span><i style="background:#1C2A50;opacity:.55"></i>Apoyo puntual</span>
-  <span><i style="background:#1C2A50;opacity:.82"></i>Apoyo sistemático</span>
-  <span><i style="background:#1C2A50"></i>Con orientación</span>
-  <span class="nota">Cada dimensión, con su color</span>
-  {#if hayReto}<span><i style="background:#E08600"></i>Reto</span>{/if}
-  {#if mode === 'alumno'}<span><i style="background:#FFF;border:2px dashed #B85F00"></i>Provisional</span>{/if}
-</div>
-<p class="muted" style="margin:0;font-size:13px">
-  {mode === 'alumno' ? 'Todo alumno parte del LEdui base, que llena el interior. Cuanto más crece e intensifica un sector, más apoyo necesita en esa dimensión.'
-    : 'Toda la clase parte del LEdui base, que llena el interior. Un sector crece en cuanto algún alumno necesita más apoyo en esa dimensión, hasta su nivel más alto.'}
-</p>
+
 
 <style>
-  .leyenda { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--gris); }
-  .leyenda span { display: flex; align-items: center; gap: 6px; }
-  .leyenda .nota { font-style: italic; }
-  .leyenda i { width: 14px; height: 14px; border-radius: 3px; display: inline-block; box-sizing: border-box; }
 </style>

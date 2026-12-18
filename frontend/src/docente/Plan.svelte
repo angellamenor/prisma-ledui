@@ -96,8 +96,6 @@
     <span class="muted">{group.name} · basado en {profiles.length} de {group.students.length} alumnos</span>
   </div>
 
-  <div class="aviso">Toda adaptación es útil para toda la clase. Las medidas de este plan se aplican a todo el grupo: nadie queda señalado y se benefician también quienes no tienen ninguna necesidad reconocida.</div>
-
   {#if !gate.open}
     <section class="panel"><h2>Falta tu observación de algún alumno</h2>
       <p style="margin:0">El plan para toda la clase estará disponible cuando hayas hecho la observación docente de todo el grupo. Llevas {gate.observados} de {gate.total}.</p>
@@ -115,20 +113,21 @@
       </section>
       <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
         <section class="tarjeta">
-          <h3>Cómo se reparte la clase</h3>
-          {#each summary as s (s.dim)}
-            {@const n = profiles.length}
-            <div class="fila">
-              <span class="nombre"><span class="punto" style:background={colorDim(s.dim)}></span>{dimName(pack, s.dim)}</span>
-              <span class="barra" role="img" aria-label={`${s.distribution[1]} sin apoyo, ${s.distribution[2]} apoyo puntual, ${s.distribution[3]} sistemático, ${s.distribution[4]} con orientación`}>
-                <span style:width={`${s.distribution[2] / n * 100}%`} style:background={kind(s.dim) === 'enhancer' ? '#F6C98B' : '#9FB0EC'}></span>
-                <span style:width={`${s.distribution[3] / n * 100}%`} style:background={kind(s.dim) === 'enhancer' ? '#E08600' : '#3D5AD6'}></span>
-                <span style:width={`${s.distribution[4] / n * 100}%`} style:background="#252B54"></span>
-              </span>
-              <span class="muted cuantos">{s.need} · {pct(s.ratio)}</span>
-            </div>
-          {/each}
-          <span class="muted" style="font-size:12px">Barra: alumnos con apoyo puntual (claro), sistemático (intenso) o con orientación (oscuro).{pack.dimensions.some(d => d.kind === 'enhancer') ? ' En ámbar, alumnos que necesitan reto.' : ''}</span>
+          <h3>Alumnos por nivel</h3>
+          <div class="scroll-x">
+            <table class="tabla niveles-grupo">
+              <thead><tr><th>Dimensión</th><th title="LEdui base">1 · Base</th><th title="Apoyo puntual">2 · Puntual</th><th title="Apoyo sistemático">3 · Sistemático</th><th title="Con orientación">4 · Orientación</th></tr></thead>
+              <tbody>
+                {#each summary as s (s.dim)}
+                  <tr>
+                    <td><span class="punto" style:background={colorDim(s.dim)}></span>{dimName(pack, s.dim)}</td>
+                    {#each [1, 2, 3, 4] as l (l)}<td class="cifra-n" class:cero={!(s.distribution as Record<number, number>)[l]}>{(s.distribution as Record<number, number>)[l] ?? 0}</td>{/each}
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          </div>
+          <span class="muted" style="font-size:12px">Número de alumnos de la clase en cada nivel. Todos parten del LEdui base.</span>
         </section>
       </div>
     </div>
@@ -154,7 +153,7 @@
           <div class="botonera">
             <strong><span class="punto" style:background={colorDim(s.dim)}></span>{dimName(pack, s.dim)}</strong>
             <span class="chip nivel-plan" style:--o={[0, .12, .55, .82, 1][nv]} style:color={nv <= 1 ? '#1C2A50' : '#FFF'}>{ETIQUETA[nv]}</span>
-            {#if s.need}<span class="muted" style="margin-left:auto">{s.need} {s.need === 1 ? 'alumno' : 'alumnos'} · {pct(s.ratio)}</span>{/if}
+            {#if s.need}<span class="muted" style="margin-left:auto">{s.need} {s.need === 1 ? 'alumno' : 'alumnos'} con más apoyo</span>{/if}
           </div>
           <div class="bloque"><span class="etq">LEdui base</span>
             <span>{#each reglasDim(s.dim) as r, k (r.num)}{k ? ' · ' : ''}<b>{r.name}</b>: {r.description}{/each}</span></div>
@@ -208,10 +207,6 @@
   .punto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
   .dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; align-items: start; }
   .tarjeta { border: 1px solid var(--linea); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
-  .fila { display: flex; align-items: center; gap: 10px; font-size: 13px; }
-  .fila .nombre { width: 200px; flex-shrink: 0; }
-  .barra { flex: 1; display: flex; height: 12px; border-radius: 4px; overflow: hidden; background: #EEF0F6; }
-  .cuantos { width: 80px; text-align: right; font-size: 13px; }
   .medidas { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
   .medida { border: 2px solid var(--linea); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
   .medida .botonera { width: 100%; }
@@ -221,6 +216,10 @@
   .etq.ok { background: var(--hoja-fondo); color: var(--hoja-osc); }
   .copilot-hab { display: flex; flex-direction: column; gap: 14px; margin-top: 10px; padding: 22px; border-radius: 16px; background: linear-gradient(180deg, #F2F4FD, #FFF 70%); border: 1px solid #DCE2F6; }
   .cab-hab h2 { margin: 0 0 4px; }
+  .niveles-grupo td, .niveles-grupo th { text-align: center; }
+  .niveles-grupo td:first-child, .niveles-grupo th:first-child { text-align: left; }
+  .cifra-n { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--marino); }
+  .cifra-n.cero { color: #C3C7D4; font-weight: 400; }
   .como-plan { background: #F6F7FB; border-radius: 16px; padding: 20px 22px; display: flex; flex-direction: column; gap: 10px; }
   .como-plan h2 { margin: 0; }
   .como-plan p { margin: 0; font-size: 15px; line-height: 1.55; }

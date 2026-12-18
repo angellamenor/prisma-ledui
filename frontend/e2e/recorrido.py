@@ -67,18 +67,24 @@ with sync_playwright() as p:
     doc.get_by_label(re.compile('Etapa')).select_option(label='Primaria')
     doc.screenshot(path=f'{SHOTS}/1-docente-crear-grupo.png', full_page=True)
     doc.get_by_role('button', name='Crear grupo').click()
-    expect(doc.get_by_role('heading', level=1)).to_contain_text('está listo')   # los tres pasos antes de empezar
-    expect(doc.locator('.tres li')).to_have_count(3)
-    doc.screenshot(path=f'{SHOTS}/1a-docente-tres-pasos.png', full_page=True)
-    doc.get_by_role('button', name='Ver el grupo').click()
+    # Visita guiada por los tres pasos de arriba
+    expect(doc.locator('.burbuja')).to_contain_text('1 · Observación docente')
+    doc.wait_for_timeout(400); doc.screenshot(path=f'{SHOTS}/1a-docente-visita-1.png')
+    doc.get_by_role('button', name='Siguiente →').click()
+    expect(doc.locator('.burbuja')).to_contain_text('2 · Voz del alumnado')
+    doc.wait_for_timeout(400); doc.screenshot(path=f'{SHOTS}/1a-docente-visita-2.png')
+    doc.get_by_role('button', name='Siguiente →').click()
+    expect(doc.locator('.burbuja')).to_contain_text('3 · Plan de clase')
+    doc.get_by_role('button', name='Entendido').click()
+    expect(doc.locator('.velo')).to_have_count(0)
     expect(doc.locator('.aula .ficha')).to_have_count(3)                    # el aula: una ficha por alumno
     expect(doc.locator('.aula .ficha svg.dormido')).to_have_count(3)        # sin observación: hexágonos dormidos
     expect(doc.locator('.aula .ficha').first).to_contain_text('Ana P. U.')  # nombre e iniciales
     expect(doc.locator('.boton-grupo.activo')).to_contain_text('Observación docente')   # el paso 1 llama la atención
-    voz = doc.get_by_role('button', name=re.compile('Dar voz al alumnado'))
+    voz = doc.get_by_role('button', name=re.compile('Voz del alumnado'))
     expect(voz).to_have_attribute('aria-disabled', 'true')
     voz.hover()
-    expect(doc.locator('.tip[data-tip]').first).to_have_attribute('data-tip', re.compile('Primero haz la observación docente'))
+    expect(doc.locator('.tip[data-tip]').first).to_have_attribute('data-tip', re.compile('Se activa al terminar la observación docente'))
     expect(doc.get_by_role('button', name='Lista')).to_have_count(0)            # solo la vista de aula
     expect(doc.get_by_role('button', name='Organizar clase')).to_have_count(0)
     expect(doc.locator('a.boton-grupo', has_text='Plan de clase')).to_have_count(0)   # paso 3 apagado
@@ -110,11 +116,11 @@ with sync_playwright() as p:
     doc.get_by_role('button', name='Validar', exact=True).click()
     expect(doc.get_by_role('heading', level=1, name='5.º A · Prueba')).to_be_visible()
     expect(doc.locator('a.boton-grupo', has_text='Plan de clase')).to_be_visible()      # paso 3 encendido
-    expect(doc.locator('.boton-grupo.activo')).to_contain_text('Dar voz al alumnado')   # ahora toca el paso 2
+    expect(doc.locator('.boton-grupo.activo')).to_contain_text('Voz del alumnado')   # ahora toca el paso 2
     doc.screenshot(path=f'{SHOTS}/4d-docente-aula.png', full_page=True)
 
     # ---- Dar voz al alumnado: se abre en la misma página del grupo
-    doc.get_by_role('button', name=re.compile('Dar voz al alumnado')).click()
+    doc.get_by_role('button', name=re.compile('Voz del alumnado')).click()
     code = re.sub(r'[\s·]', '', doc.locator('.codigo .grande').inner_text())
     assert re.fullmatch(r'[A-Z0-9]{8}', code), code
     expect(doc.get_by_text('Sesión abierta')).to_be_visible()
@@ -238,7 +244,7 @@ with sync_playwright() as p:
 
     # ---- Test en papel (dentro de "Dar voz"): lo que devuelve Copilot con las hojas escaneadas del nº 3
     doc.get_by_role('link', name='5.º A · Prueba').first.click()
-    doc.get_by_role('button', name=re.compile('Dar voz al alumnado')).click()
+    doc.get_by_role('button', name=re.compile('Voz del alumnado')).click()
     doc.get_by_role('link', name='¿Sin dispositivos? Hazlo en papel').click()
     expect(doc.get_by_role('heading', level=1, name='Test en papel')).to_be_visible()
     expect(doc.locator('.hojas .hoja')).to_have_count(3)                       # una hoja por alumno, para imprimir

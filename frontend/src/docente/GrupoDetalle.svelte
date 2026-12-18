@@ -39,9 +39,14 @@
   // Con la sesión abierta, cada test que llega actualiza la ficha
   $effect(() => { if (live.session?.groupId === id && live.received.length) void load(); });
   let errorVoz = $state('');
-  // Recién creado: una página con los tres pasos antes de ver el aula
-  let inicio = $state((() => { try { return sessionStorage.getItem('prisma.grupoNuevo') === id; } catch { return false; } })());
-  function cerrarInicio() { inicio = false; try { sessionStorage.removeItem('prisma.grupoNuevo'); } catch { /* sin almacenamiento */ } }
+  // Recién creado: visita guiada por los tres pasos de arriba (1 → 2 → 3)
+  let guia = $state<number | null>((() => { try { return sessionStorage.getItem('prisma.grupoNuevo') === id ? 0 : null; } catch { return null; } })());
+  function cerrarGuia() { guia = null; try { sessionStorage.removeItem('prisma.grupoNuevo'); } catch { /* sin almacenamiento */ } }
+  const GUIA = [
+    { t: '1 · Observación docente', d: 'Empieza aquí. Marca lo que observas en el aula de cada alumno: unos 3 minutos por alumno.' },
+    { t: '2 · Voz del alumnado', d: 'Cuando termines las observaciones, se activa: cada alumno responde un test breve desde un dispositivo o en papel.' },
+    { t: '3 · Plan de clase', d: 'Con las observaciones hechas, tienes las medidas para toda la clase y tu asistente de Copilot.' },
+  ];
 
   const withTest = $derived(group ? alumnadoConPrueba(pack, group) : []);
   const sessionHere = $derived(live.session?.groupId === id);
@@ -80,26 +85,6 @@
   <p class="muted">Cargando…</p>
 {:else if group === null}
   <div class="aviso error">No se encuentra el grupo en este equipo.</div>
-{:else if inicio}
-  <section class="inicio-grupo">
-    <a href="#/">← Mis grupos</a>
-    <h1>{group.name} está listo</h1>
-    <p class="muted">Tres pasos, en este orden. Los tienes siempre arriba a la derecha del grupo.</p>
-    <ol class="tres">
-      <li style:--c="var(--azul-jccm)"><span class="paso-n">1</span><Iconos tipo="ojo" size={40} />
-        <b>Observación docente</b><span>Marca lo que observas en el aula de cada alumno. Unos 3 minutos por alumno.</span></li>
-      {#if withTest.length}
-        <li style:--c="var(--naranja)"><span class="paso-n">2</span><Iconos tipo="voz" size={40} />
-          <b>Voz del alumnado</b><span>Cuando termines las observaciones, cada alumno responde un test breve desde un dispositivo o en papel (12–15 min).</span></li>
-      {/if}
-      <li style:--c="var(--marino)"><span class="paso-n">{withTest.length ? 3 : 2}</span><Iconos tipo="plan" size={40} />
-        <b>Plan de clase</b><span>Las medidas para toda la clase y tu asistente de Copilot para adaptar y crear materiales.</span></li>
-    </ol>
-    <div class="botonera">
-      <a class="btn fuerte" href={`#/observacion/${id}/${group.students[0]?.num ?? 1}`} onclick={cerrarInicio}>Empezar: 1. Observación docente →</a>
-      <button type="button" class="btn secundario" onclick={cerrarInicio}>Ver el grupo</button>
-    </div>
-  </section>
 {:else}
   <div class="cab-grupo">
     <div>
@@ -107,28 +92,36 @@
       <h1>{group.name}</h1>
       <span class="muted">{pack.stages.find(s => s.code === group!.stage)?.name ?? group.stage} · {group.students.length} alumnos</span>
     </div>
-    <div class="botones-grupo">
+    <!-- Tres pasos: lo que se puede pulsar va en color sólido; lo que aún no, gris y con candado.
+         El paso que toca ahora, además, late. -->
+    {#if guia !== null}<div class="velo" aria-hidden="true"></div>{/if}
+    <div class="botones-grupo" class:guiando={guia !== null}>
+      <span class="paso-wrap" class:foco={guia === 0}>
       {#if siguienteObs}
-        <a class="boton-grupo activo" style:--c="var(--azul-jccm)" href={`#/observacion/${id}/${siguienteObs}`}>
+        <a class="boton-grupo puede activo" style:--c="var(--azul-jccm)" href={`#/observacion/${id}/${siguienteObs}`}>
           <span class="paso-n">1</span><Iconos tipo="ojo" size={22} /><span><b>Observación docente</b><small>{obsHechas} de {group.students.length} · sigue por el nº {siguienteObs}</small></span></a>
       {:else}
-        <span class="boton-grupo hecho" style:--c="#2E9D52"><span class="paso-n">✓</span><Iconos tipo="ojo" size={22} /><span><b>Observación completa</b><small>{obsHechas} de {group.students.length}</small></span></span>
+        <span class="boton-grupo hecho" style:--c="#2E9D52"><span class="paso-n">✓</span><Iconos tipo="ojo" size={22} /><span><b>Observación docente</b><small>hecha · {obsHechas} de {group.students.length}</small></span></span>
       {/if}
+      {#if guia === 0}{@render burbuja(0)}{/if}
+      </span>
       {#if withTest.length}
-        <span class="tip" data-tip={todasObs ? null : 'Primero haz la observación docente de todo el alumnado (paso 1)'}>
-          <button type="button" class="boton-grupo" class:activo={todasObs && !vozCompleta} style:--c="var(--naranja)" aria-disabled={!todasObs} aria-pressed={sessionHere}
-            onclick={() => { if (todasObs) void darVoz(); }}>
-            <span class="paso-n">{vozCompleta ? '✓' : '2'}</span><Iconos tipo="voz" size={22} /><span><b>{sessionHere ? 'Voz en curso' : 'Dar voz al alumnado'}</b><small>{testsHechos} de {group.students.length}</small></span></button>
+        <span class="tip paso-wrap" class:foco={guia === 1} data-tip={todasObs || guia !== null ? null : 'Se activa al terminar la observación docente de todo el alumnado'}>
+          <button type="button" class="boton-grupo" class:puede={todasObs} class:activo={todasObs && !vozCompleta && !sessionHere} style:--c="var(--naranja)"
+            aria-disabled={!todasObs} aria-pressed={sessionHere} onclick={() => { if (todasObs) void darVoz(); }}>
+            <span class="paso-n">{!todasObs ? '🔒' : vozCompleta ? '✓' : '2'}</span><Iconos tipo="voz" size={22} /><span><b>Voz del alumnado</b><small>{sessionHere ? 'en curso · ' : ''}{testsHechos} de {group.students.length}</small></span></button>
+          {#if guia === 1}{@render burbuja(1)}{/if}
         </span>
       {/if}
-      <span class="tip" data-tip={gate.open ? null : 'Disponible cuando hayas hecho la observación docente de todo el alumnado (paso 1)'}>
+      <span class="tip paso-wrap" class:foco={guia === (withTest.length ? 2 : 1)} data-tip={gate.open || guia !== null ? null : 'Se activa al terminar la observación docente de todo el alumnado'}>
         {#if gate.open}
-          <a class="boton-grupo" class:activo={vozCompleta || !withTest.length} style:--c="var(--marino)" href={`#/plan/${id}`}>
-            <span class="paso-n">3</span><Iconos tipo="plan" size={22} /><span><b>Plan de clase</b><small>medidas y asistente de Copilot</small></span></a>
+          <a class="boton-grupo puede" class:activo={vozCompleta || !withTest.length} style:--c="var(--marino)" href={`#/plan/${id}`}>
+            <span class="paso-n">{withTest.length ? 3 : 2}</span><Iconos tipo="plan" size={22} /><span><b>Plan de clase</b><small>medidas y asistente de Copilot</small></span></a>
         {:else}
           <span class="boton-grupo" style:--c="var(--marino)" aria-disabled="true" role="link">
-            <span class="paso-n">3</span><Iconos tipo="plan" size={22} /><span><b>Plan de clase</b><small>tras la observación</small></span></span>
+            <span class="paso-n">🔒</span><Iconos tipo="plan" size={22} /><span><b>Plan de clase</b><small>tras la observación</small></span></span>
         {/if}
+        {#if guia === (withTest.length ? 2 : 1)}{@render burbuja(2)}{/if}
       </span>
     </div>
   </div>
@@ -172,40 +165,57 @@
 
 {/if}
 
+{#snippet burbuja(k: number)}
+  {@const ultimo = k === 2}
+  <div class="burbuja" class:izq={k === 0} role="dialog" aria-label="Visita guiada">
+    <b>{GUIA[k]!.t}</b>
+    <p>{GUIA[k]!.d}</p>
+    <div class="acc-guia">
+      <span class="muted">{k + 1} de 3</span>
+      <button type="button" class="btn peq secundario" onclick={cerrarGuia}>Saltar</button>
+      <button type="button" class="btn peq primario" onclick={() => { if (ultimo) cerrarGuia(); else guia = (k === 0 && !withTest.length) ? 1 : k + 1; }}>{ultimo ? 'Entendido' : 'Siguiente →'}</button>
+    </div>
+  </div>
+{/snippet}
+
 <style>
   .cab-grupo { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; }
-  .botones-grupo { display: flex; gap: 10px; flex-wrap: wrap; }
-  .boton-grupo { display: inline-flex; align-items: center; gap: 10px; padding: 7px 16px 7px 12px; border-radius: 999px; border: 2px solid var(--c); background: #FFF; color: var(--c);
-    font: inherit; text-decoration: none; cursor: pointer; box-shadow: 0 3px 10px rgba(28,42,80,.08); }
-  .boton-grupo span { display: flex; flex-direction: column; line-height: 1.15; text-align: left; color: var(--marino); }
-  .boton-grupo b { font-size: 14.5px; font-weight: 700; }
-  .boton-grupo small { font-size: 11.5px; color: var(--gris-2); }
-  .boton-grupo:hover:not(:disabled) { background: #F7F8FC; }
-  .boton-grupo[aria-pressed="true"] { background: var(--c); color: #FFF; }
-  .boton-grupo[aria-pressed="true"] span, .boton-grupo[aria-pressed="true"] small { color: #FFF; }
-  .boton-grupo:disabled { border-color: #D5D9E8; color: #A9B0C6; cursor: not-allowed; box-shadow: none; }
-  .boton-grupo:disabled span, .boton-grupo:disabled small { color: #A9B0C6; }
-  .boton-grupo.hecho { cursor: default; box-shadow: none; }
-  .boton-grupo { padding: 9px 20px 9px 9px; }
-  .boton-grupo b { font-size: 16px; }
-  .paso-n { width: 30px; height: 30px; border-radius: 50%; background: var(--c); color: #FFF !important; display: inline-flex !important; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; flex-shrink: 0; }
-  .boton-grupo[aria-disabled="true"] { border-color: #D5D9E8; color: #A9B0C6; cursor: not-allowed; box-shadow: none; }
-  .boton-grupo[aria-disabled="true"] span, .boton-grupo[aria-disabled="true"] small { color: #A9B0C6; }
-  .boton-grupo[aria-disabled="true"] .paso-n { background: #C6CBDB; }
   /* El paso que toca ahora llama la atención */
-  .boton-grupo.activo { background: var(--c); color: #FFF; animation: llama 2.2s ease-in-out infinite; }
-  .boton-grupo.activo span, .boton-grupo.activo small { color: #FFF; }
-  .boton-grupo.activo .paso-n { background: #FFF; color: var(--c) !important; }
-  @keyframes llama { 0%, 100% { box-shadow: 0 4px 14px rgba(28,42,80,.18), 0 0 0 0 color-mix(in srgb, var(--c) 45%, transparent); } 50% { box-shadow: 0 4px 14px rgba(28,42,80,.18), 0 0 0 8px color-mix(in srgb, var(--c) 0%, transparent); } }
+  .boton-grupo { display: inline-flex; align-items: center; gap: 10px; padding: 9px 22px 9px 9px; border-radius: 999px; font: inherit; text-decoration: none;
+    border: 2px dashed #CDD2E2; background: #F1F2F6; color: #9EA5BB; cursor: not-allowed; }
+  .boton-grupo span { display: flex; flex-direction: column; line-height: 1.15; text-align: left; color: inherit; }
+  .boton-grupo b { font-size: 16px; font-weight: 700; }
+  .boton-grupo small { font-size: 11.5px; opacity: .9; }
+  .paso-n { width: 30px; height: 30px; border-radius: 50%; display: inline-flex !important; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; flex-shrink: 0;
+    background: #D9DCE6; color: #FFF; }
+  /* Se puede pulsar: color sólido, sombra y se levanta al pasar el ratón */
+  .boton-grupo.puede { border: 2px solid var(--c); background: var(--c); color: #FFF; cursor: pointer; box-shadow: 0 6px 16px color-mix(in srgb, var(--c) 35%, transparent); transition: transform .15s, box-shadow .15s; }
+  .boton-grupo.puede:hover { transform: translateY(-2px); box-shadow: 0 10px 22px color-mix(in srgb, var(--c) 45%, transparent); }
+  .boton-grupo.puede .paso-n { background: #FFF; color: var(--c); }
+  .boton-grupo[aria-pressed="true"] { outline: 3px solid color-mix(in srgb, var(--c) 35%, transparent); outline-offset: 2px; }
+  /* Hecho: sin aspecto de botón */
+  .boton-grupo.hecho { border: 2px solid #BFE3C9; background: #EEF8F1; color: #1F6B3A; cursor: default; }
+  .boton-grupo.hecho .paso-n { background: #2E9D52; }
+  /* El paso que toca ahora late */
+  .boton-grupo.activo { animation: llama 2.2s ease-in-out infinite; }
+  @keyframes llama { 0%, 100% { box-shadow: 0 6px 16px color-mix(in srgb, var(--c) 35%, transparent), 0 0 0 0 color-mix(in srgb, var(--c) 45%, transparent); } 50% { box-shadow: 0 6px 16px color-mix(in srgb, var(--c) 35%, transparent), 0 0 0 9px color-mix(in srgb, var(--c) 0%, transparent); } }
   @media (prefers-reduced-motion: reduce) { .boton-grupo.activo { animation: none; } }
   .tip { position: relative; display: inline-flex; }
-  .inicio-grupo { display: flex; flex-direction: column; gap: 14px; }
-  .inicio-grupo h1 { margin: 4px 0 0; }
-  .tres { list-style: none; margin: 10px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-  .tres li { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 26px 22px 22px; border-radius: 18px; background: color-mix(in srgb, var(--c) 8%, #FFF); border: 2px solid var(--c); color: var(--c); }
-  .tres li .paso-n { position: absolute; top: -16px; left: 18px; width: 36px; height: 36px; font-size: 18px; box-shadow: 0 3px 10px rgba(28,42,80,.2); }
-  .tres b { font-size: 20px; color: var(--marino); }
-  .tres li > span:last-child { font-size: 15px; line-height: 1.5; color: var(--tinta); }
+  .paso-wrap { position: relative; display: inline-flex; }
+  /* Visita guiada: oscurece la página y resalta un botón cada vez */
+  .velo { position: fixed; inset: 0; background: rgba(20,26,50,.55); z-index: 40; }
+  .botones-grupo.guiando { position: relative; z-index: 41; }
+  .botones-grupo.guiando .paso-wrap:not(.foco) { opacity: .25; pointer-events: none; }
+  .paso-wrap.foco > :global(.boton-grupo) { box-shadow: 0 0 0 4px #FFF, 0 0 0 9px rgba(255,255,255,.35); }
+  .burbuja { position: absolute; top: calc(100% + 14px); right: 0; width: 300px; background: #FFF; color: var(--tinta); border-radius: 14px; padding: 16px 18px; box-shadow: 0 16px 40px rgba(0,0,0,.3); z-index: 42; animation: entra-b .25s ease-out; }
+  .burbuja::before { content: ''; position: absolute; top: -8px; right: 40px; width: 16px; height: 16px; background: #FFF; transform: rotate(45deg); }
+  .burbuja.izq { right: auto; left: 0; }
+  .burbuja.izq::before { right: auto; left: 40px; }
+  .burbuja b { font-size: 17px; color: var(--marino); }
+  .burbuja p { margin: 6px 0 12px; font-size: 14.5px; line-height: 1.5; }
+  .acc-guia { display: flex; align-items: center; gap: 8px; }
+  .acc-guia .muted { margin-right: auto; font-size: 13px; }
+  @keyframes entra-b { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
   .tip[data-tip]:hover::after, .tip[data-tip]:focus-within::after { content: attr(data-tip); position: absolute; top: calc(100% + 8px); right: 0; z-index: 8; width: 250px; padding: 10px 12px; border-radius: 10px;
     background: var(--marino); color: #FFF; font-size: 13.5px; line-height: 1.4; box-shadow: 0 10px 24px rgba(28,42,80,.25); }
   .resumen { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font-size: 14px; color: var(--gris); }

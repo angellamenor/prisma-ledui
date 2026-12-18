@@ -63,9 +63,9 @@ Son obligatorios el nombre del grupo, la etapa y al menos un alumno.`,
 
   grupo: `## Tres pasos, en orden (arriba a la derecha)
 1. Observación docente: va al primer alumno pendiente.
-2. Dar voz al alumnado: se activa cuando has hecho la observación de todo el grupo.
+2. Voz del alumnado: se activa cuando has hecho la observación de todo el grupo.
 3. Plan de clase: las medidas para toda la clase y tu asistente de Copilot. También se activa con la observación de todo el grupo.
-El paso que toca ahora se ilumina.
+Lo que se puede pulsar va en color; lo que aún no, en gris y con candado. El paso que toca ahora, además, late. Al crear un grupo, una visita guiada te los presenta.
 
 ## El aula de un vistazo
 Cada ficha es un alumno, con su número de lista, su nombre y las iniciales de sus apellidos.
