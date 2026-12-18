@@ -74,6 +74,7 @@ Cada ficha es un alumno, con su número de lista, su nombre y las iniciales de s
 - Fondo azul claro: tu observación hecha. Fondo verde: además, el alumno ha dado su voz.
 - Ojo: tu observación. Persona hablando: la voz del alumnado.
 - "Valorar con orientación": barreras persistentes en varias áreas en los dos momentos del curso.
+- Admiración naranja (!): hay algo que revisar en su perfil, por ejemplo que el alumno informa de necesidades que no has observado. Entra y revísalo.
 
 ## Dar voz al alumnado
 Se abre aquí mismo: código, QR (también puedes pulsarlo) y "Proyectar en el aula". Si no hay dispositivos, dentro tienes la opción de hacerlo en papel.
@@ -120,7 +121,7 @@ Cada sector es una dimensión. Todo alumno parte del LEdui base (nivel 1), que l
 Puedes subir o bajar cualquier nivel con − y +. Se conservan el nivel medido y el tuyo.
 
 ## Revisar
-- "El alumno informa de necesidades no observadas": el alumno marca un nivel alto (3 o más) y bastante por encima de lo que tú observas. Se muestra su nivel como provisional (borde discontinuo) para que lo habléis con orientación.
+- Una admiración naranja (!) junto al nivel indica algo que revisar. Pasa el ratón por encima para ver el motivo; por ejemplo, "el alumno informa de necesidades no observadas": marca un nivel alto (3 o más) y bastante por encima de lo que tú observas. Habladlo con orientación.
 - Si eres tú quien ve más de lo que el alumno cuenta, manda tu observación y no hay aviso.
 - Posible nivel 4: ambos coinciden en valores extremos.
 Pulsa "¿Revisado?" cuando lo hayáis hablado.
@@ -153,6 +154,10 @@ Toda mejora inclusiva ayuda a todo el alumnado, tenga o no necesidades reconocid
 - Refuerzo sistemático: si alguno necesita apoyo sistemático, se intensifica.
 - Con orientación: si alguno llega al nivel 4, además se coordina con orientación.
 Se actualiza cada vez que completas observaciones o llegan tests.
+
+## Las dos pestañas
+- Orientaciones a aplicar: todas las medidas para el grupo en una sola lista. Cada una lleva la etiqueta de color de su dimensión y su nivel: primero los refuerzos que necesita esta clase; después, la base LEdui.
+- Apoyo IA: cómo llevarte el plan al agente Prisma LEdui de Copilot.
 
 ## El hexágono del grupo
 Toda la clase parte del LEdui base, que llena el interior. Un sector crece en cuanto algún alumno necesita más apoyo en esa dimensión, hasta su nivel más alto.

@@ -189,6 +189,7 @@ with sync_playwright() as p:
     expect(doc.locator('.contador')).to_contain_text('1/3 han terminado', timeout=10000)
     expect(ficha1).to_have_class(re.compile('convoz'))                        # fondo verde: observación y voz
     expect(ficha1).to_have_class(re.compile('atender'))                       # niveles 3 en Lingüística y Estructura
+    expect(ficha1.locator('.alerta-ficha')).to_be_visible()                  # hay algo que revisar: la admiración llama a entrar
     expect(ficha1.locator('polygon.alto')).to_have_count(2)                   # sectores resaltados
     doc.screenshot(path=f'{SHOTS}/4-docente-sesion.png', full_page=True)
 
@@ -223,10 +224,13 @@ with sync_playwright() as p:
     niveles = doc.locator('table.tabla tbody tr td:nth-child(3) .nivel').all_inner_texts()
     print('Niveles del perfil:', niveles)
     assert niveles == ['3', '3', '1', '1', '1', '1'], niveles
-    expect(doc.get_by_text('Revisar · Lingüística: el alumno informa de necesidades no observadas')).to_be_visible()   # alumno alto, docente bajo
+    expect(doc.locator('table .alerta[title="Revisar: el alumno informa de necesidades no observadas"]')).to_have_count(2)   # alumno alto, docente bajo
+    expect(doc.get_by_text('Revisar · Lingüística')).to_have_count(0)        # sin textos arriba
+    expect(doc.locator('.niveles-leyenda')).to_contain_text('3 · Sistemático')
+    expect(doc.locator('.mats li svg.icono-apoyo').first).to_be_visible()
     expect(doc.get_by_text(re.compile('usó "Escuchar"'))).to_be_visible()
     # Con IA en la ficha: todo lo de Copilot está en el plan; aquí, qué materiales le vienen bien
-    expect(doc.get_by_role('link', name='plan de clase').first).to_be_visible()
+    expect(doc.get_by_role('link', name='plan para toda la clase').first).to_be_visible()
     expect(doc.locator('.mats').first).to_contain_text('Glosario del tema')
     # Cabecera de impresión y nombre de archivo
     cab = doc.locator('.cab-impresion')
@@ -287,10 +291,11 @@ with sync_playwright() as p:
     expect(doc.get_by_role('heading', level=1, name='Plan para toda la clase')).to_be_visible()
     expect(doc.get_by_text('basado en 3 de 3 alumnos')).to_be_visible()
     expect(doc.get_by_role('button', name=re.compile('plan de aula'))).to_have_count(0)   # el plan se hace solo
-    expect(doc.locator('.medida.on')).to_have_count(2)                       # Lingüística y Estructura crecen; el resto, LEdui base
-    expect(doc.locator('.medida').first).to_contain_text('Refuerzo sistemático')
-    expect(doc.locator('.medida', has_text='Implicación')).to_contain_text('LEdui base')
-    expect(doc.get_by_role('heading', name='Cómo funciona este plan')).to_be_visible()
+    expect(doc.get_by_role('tab', name='Orientaciones a aplicar')).to_have_attribute('aria-selected', 'true')
+    expect(doc.locator('.medida-item').first).to_contain_text('Refuerzo sistemático')   # primero los refuerzos del grupo
+    expect(doc.locator('.medida-item', has_text='Implica').first).to_contain_text('LEdui base')
+    expect(doc.locator('.medida-item .etq-dim', has_text='Lingüística').first).to_be_visible()
+    doc.get_by_role('tab', name='Apoyo IA').click()
     # Transformar los textos para toda la clase con Copilot
     # El plan para el agente Prisma LEdui de Copilot: un archivo de texto, sin identificar a nadie
     expect(doc.locator('.copilot-hab h2')).to_contain_text('agente Prisma LEdui en Copilot')

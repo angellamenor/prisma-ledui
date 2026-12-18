@@ -5,6 +5,8 @@
     voz?: 'espera' | 'habla' | null; progreso?: number; hechas?: string;
     /** Barreras persistentes en los dos momentos del curso: valorar con orientación */
     orientar?: boolean;
+    /** Hay algo que revisar en su perfil (por ejemplo, informa de necesidades no observadas) */
+    revisar?: boolean;
   }
 </script>
 
@@ -34,7 +36,7 @@
           </a>
         {:else}
           <a class="ficha" class:observada={!e.test} class:convoz={e.test} class:respondiendo={e.voz === 'habla'} class:atender={atender(e)}
-            href={`#/perfil/${group.id}/${s.num}`} aria-label={`${nombreCorto(s.nombre)}: ver orientaciones`}>
+            href={`#/perfil/${group.id}/${s.num}`} aria-label={`${nombreCorto(s.nombre)}: ver orientaciones${e.revisar ? ' (hay algo que revisar)' : ''}`}>
             {@render contenido(s.nombre, s.num, e)}
           </a>
         {/if}
@@ -45,6 +47,7 @@
 
 {#snippet contenido(nombre: string, num: number, e: EstadoFicha | undefined)}
   <span class="num">{num}</span>
+  {#if e?.revisar}<span class="alerta-ficha" title="Hay algo que revisar en su perfil">!</span>{/if}
   <span class="av"><HexAlumno niveles={e?.obs ? e.niveles : null} voz={e?.voz ?? null} progreso={e?.progreso ?? 0} /></span>
   <span class="nombre">{nombreCorto(nombre)}</span>
   {#if e?.orientar}<span class="orientar" title="Barreras persistentes en varias áreas en los dos momentos del curso">Valorar con orientación</span>{/if}
@@ -77,4 +80,8 @@
   .ic.si { color: var(--azul-jccm); }
   .ic.voz.si { color: var(--naranja); }
   .orientar { font-size: 10.5px; font-weight: 700; color: #8A5A00; background: #FFF1D6; border-radius: 999px; padding: 1px 7px; text-align: center; }
+  .alerta-ficha { position: absolute; top: -9px; right: -9px; width: 26px; height: 26px; border-radius: 50%; background: #E8A317; color: #FFF; font-weight: 800; font-size: 16px;
+    display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 0 0 3px #FFF, 0 4px 10px rgba(232,163,23,.45); animation: llama-alerta 2s ease-in-out infinite; }
+  @keyframes llama-alerta { 50% { transform: scale(1.12); } }
+  @media (prefers-reduced-motion: reduce) { .alerta-ficha { animation: none; } }
 </style>

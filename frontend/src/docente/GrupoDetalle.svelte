@@ -14,6 +14,7 @@
   let status = $state<Record<number, { test: boolean; obs: boolean; papel: boolean }>>({});
   let history = $state<SessionLog[]>([]);
   let orientar = $state(new Set<number>());
+  let revisar = $state(new Set<number>());
   let niveles = $state<Record<number, Record<number, number>>>({});
   // Vista del grupo: el aula (fichas colocadas como en clase) o la lista
 
@@ -31,6 +32,7 @@
     if (group) {
       const perfiles = await groupProfiles(pack, group);
       orientar = new Set(perfiles.filter(r => r.orientacion.activa).map(r => r.student.num));
+      revisar = new Set(perfiles.filter(r => r.hasObs && r.profile?.review.length).map(r => r.student.num));
       niveles = Object.fromEntries(perfiles.filter(r => r.profile && r.hasObs).map(r => [r.student.num, { ...r.profile!.adjusted }]));
     }
   }
@@ -67,6 +69,7 @@
       progreso: prog ? prog.done / Math.max(1, prog.total) : 0,
       hechas: prog ? `${prog.done}/${prog.total}` : undefined,
       orientar: orientar.has(st.num),
+      revisar: revisar.has(st.num),
     } satisfies EstadoFicha];
   })) as Record<number, EstadoFicha>);
   const aAtender = $derived(Object.values(fichas).filter(f => f.obs && f.niveles && Math.max(...Object.values(f.niveles)) >= 3).length);

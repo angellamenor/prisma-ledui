@@ -8,6 +8,7 @@
   import Hexagono from './Hexagono.svelte';
   import { colorDim } from './colores';
   import { habilidadesPara } from '../lib/habilidades';
+  import IconoApoyo from './IconoApoyo.svelte';
   import { buildProfile, registrarMomento } from './profiles';
   import { claveMomento, momentoDe, valorarConOrientacion, type Seguimiento } from '../engine';
 
@@ -102,7 +103,6 @@
       <button type="button" class="btn secundario peq" onclick={() => print()}>Imprimir el perfil</button>
     </div>
     <div class="botonera"><h1><span class="no-print">{nombreCorto(student.nombre)}</span><span class="solo-print">Perfil de {nombreCorto(student.nombre)}</span></h1>
-      {#each profile.review as r (r.reason + r.dim)}<span class="chip revisar">Revisar · {dimName(pack, r.dim)}: {reasonText[r.reason]}</span>{/each}
     </div>
     <span class="muted">{result ? 'prueba recibida' : 'sin prueba del alumno: cuenta solo tu observación'} · {obs ? 'observación hecha' : 'observación pendiente'} · contenido {pack.version}</span>
   </div>
@@ -123,6 +123,7 @@
   <div class="dos">
     <section class="tarjeta">
       <Hexagono sectors={pack.dimensions.map(d => ({ label: d.short_name, kind: d.kind, level: profile.adjusted[d.num], provisional: isProvisional(profile, d.num) }))} />
+      <p class="niveles-leyenda"><span>1 · Base</span><span>2 · Puntual</span><span>3 · Sistemático</span><span>4 · Orientación</span></p>
     </section>
 
     <section class="tarjeta">
@@ -134,11 +135,13 @@
           {#each profile.dims as d (d.dim)}
             {@const lvl = profile.adjusted[d.dim]}
             {@const prov = isProvisional(profile, d.dim)}
+            {@const rv = profile.review.find(r => r.dim === d.dim)}
             <tr>
               <td><span class="punto" style:background={colorDim(d.dim)}></span>{dimName(pack, d.dim)}</td>
               <td class="muted">{d.student ? d.student.level : '—'} · {d.teacher ? d.teacher.level : '—'}</td>
-              <td>
-                <span class="nivel n{lvl}" class:prov title={prov ? 'Provisional: revisar con orientación' : `Medido ${d.measured}`}>{lvl}</span>
+              <td style="white-space:nowrap">
+                <span class="nivel n{lvl}" title={prov ? 'Provisional: revisar con orientación' : `Medido ${d.measured}`}>{lvl}</span>
+                {#if rv}<span class="alerta" title={`Revisar: ${reasonText[rv.reason]}`} aria-label={`Revisar: ${reasonText[rv.reason]}`}>!</span>{/if}
                 {#if lvl !== d.measured}<span class="muted" style="font-size:12px"> (medido {d.measured})</span>{/if}
               </td>
               <td style="white-space:nowrap">
@@ -188,9 +191,10 @@
             </div>
             <div class="bloque">
               <strong>Con IA</strong>
-              <p class="para-todos">Todo lo que te llevas a Copilot está en el <a href={`#/plan/${id}`}>plan de clase</a>: descarga allí tu plan y súbelo al <b>agente Prisma LEdui</b> de Copilot. Adapta los textos para toda la clase y crea los materiales de apoyo.</p>
-              <p class="refuerzo">A este alumno le vendrán especialmente bien estos materiales de apoyo. Pídeselos al agente:</p>
-              <ul class="mats">{#each habilidadesPara(pack, s.sheet.prompts, s.dim) as h (h.nombre)}<li><b>{h.titulo}</b> · {h.resumen}</li>{/each}</ul>
+              <p class="refuerzo">Además de lo incluido en el <a href={`#/plan/${id}`}>plan para toda la clase</a>, a este alumno le vendrán especialmente bien estos materiales de apoyo, que puedes pedir al agente Prisma LEdui:</p>
+              <ul class="mats">{#each habilidadesPara(pack, s.sheet.prompts, s.dim) as h (h.nombre)}
+                <li><IconoApoyo clave={h.clave} dim={h.dim} size={44} /><span><b>{h.titulo}</b><small>{h.resumen}</small></span></li>
+              {/each}</ul>
             </div>
           </div>
         {:else}
@@ -236,7 +240,11 @@
   .bloque ol, .bloque ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
   .revisado { font: inherit; font-size: 12px; padding: 2px 10px; border-radius: 999px; border: 1px solid #E0A93A; background: #FFF; color: #8A5A00; cursor: pointer; }
   .revisado:hover { background: #FFF6E5; }
-  .para-todos { margin: 0; font-size: 14px; background: #EEF1FD; border-left: 4px solid var(--azul-jccm); padding: 8px 12px; color: var(--marino); }
-  .refuerzo { margin: 4px 0 0; font-size: 14px; color: var(--tinta); }
-  .mats { margin: 0; padding-left: 20px; font-size: 14px; display: flex; flex-direction: column; gap: 4px; }
+  .refuerzo { margin: 0; font-size: 14px; color: var(--tinta); line-height: 1.5; }
+  .niveles-leyenda { margin: 6px 0 0; display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: var(--gris-2, #8A90A8); }
+  .alerta { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-left: 6px; border-radius: 50%; background: #E8A317; color: #FFF; font-weight: 800; font-size: 13px; vertical-align: middle; cursor: help; }
+  .mats { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .mats li { display: flex; align-items: center; gap: 12px; }
+  .mats li span { display: flex; flex-direction: column; font-size: 14px; line-height: 1.35; }
+  .mats small { color: var(--gris); font-size: 13px; }
 </style>

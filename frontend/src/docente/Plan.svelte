@@ -42,7 +42,35 @@
   const ranked = $derived([...summary].sort((a, b) => nivelPlan(b) - nivelPlan(a) || b.need - a.need || a.dim - b.dim));
   const reglasDim = (d: DimNum) => (pack.rules ?? []).filter(r => r.dimension_num === d);
   const pautas = (d: DimNum, nivel: number) => pack.sheets?.find(x => x.dimension === d && x.level === Math.min(3, nivel))?.classroom ?? [];
-  const ETIQUETA = ['', 'LEdui base', 'Refuerzo puntual', 'Refuerzo sistemático', 'Refuerzo sistemático + orientación'];
+  const ETIQUETA = ['', 'LEdui base', 'Refuerzo puntual', 'Refuerzo sistemático', 'Con orientación'];
+  let pestana = $state<'aula' | 'ia'>('aula');
+  const dimCorto = (d: DimNum) => pack.dimensions.find(x => x.num === d)?.short_name ?? '';
+  // La base LEdui, escrita para el docente (las reglas del contenido están redactadas como criterio)
+  const BASE: Record<number, string> = {
+    1: 'Explica y escribe con frases cortas, una idea por frase y palabras cotidianas. Aclara los tecnicismos y evita ironías, frases hechas o dobles sentidos.',
+    2: 'Da las instrucciones en pasos numerados, una acción por paso, y deja claro por dónde se empieza.',
+    3: 'Organiza cada explicación con un inicio, un desarrollo y un cierre, y termina recordando lo más importante.',
+    4: 'Usa un tono cercano, reconoce el esfuerzo y presenta el error como parte del aprendizaje. Avisa antes de lo difícil o de lo nuevo.',
+    5: 'Prepara las tareas para que puedan hacerse sin tener que preguntarte: deja por escrito las dudas más habituales.',
+    6: 'Al empezar, cuenta qué se va a aprender, qué hay que entregar, cómo se evaluará y cuánto tiempo llevará.',
+    7: 'En el trabajo en grupo, reparte roles claros por escrito, empieza por parejas y ofrece una alternativa individual equivalente.',
+    8: 'Incluye preguntas abiertas o pequeños dilemas que no tengan una única respuesta correcta.',
+    9: 'Conecta lo que se aprende con situaciones reales y explica para qué sirve.',
+    10: 'Acompaña las explicaciones con esquemas, pictogramas o imágenes, y ofrece otros formatos, como el audio.',
+  };
+  // Todas las medidas en una sola lista: primero los refuerzos del grupo, después la base LEdui
+  const medidas = $derived.by(() => {
+    const refuerzos = ranked.filter(x => nivelPlan(x) >= 2).flatMap(x => {
+      const nv = nivelPlan(x); const m = measure(x.dim);
+      return [
+        ...(m ? [{ id: `m${x.dim}`, dim: x.dim, nivel: nv, texto: m.classroom }] : []),
+        ...pautas(x.dim, nv).map((t, k) => ({ id: `p${x.dim}-${k}`, dim: x.dim, nivel: nv, texto: t })),
+        ...(nv === 4 ? [{ id: `o${x.dim}`, dim: x.dim, nivel: 4, texto: 'Coordina con orientación: hay alumnado que necesita más de lo que el aula puede dar.' }] : []),
+      ];
+    });
+    const base = [...summary].sort((a, b) => a.dim - b.dim).flatMap(x => reglasDim(x.dim).map(r => ({ id: `b${r.num}`, dim: x.dim, nivel: 1, texto: BASE[r.num] ?? r.description })));
+    return [...refuerzos, ...base];
+  });
   const review = $derived(rows.filter(r => r.profile && (r.profile.review.length || r.orientacion.activa)));
   const gate = $derived(planGate(group?.students.length ?? 0, rows.filter(r => r.hasObs).length));
   // Fecha de los datos: la más reciente de los tests y observaciones del grupo
@@ -133,54 +161,26 @@
       </div>
     </div>
 
-    <section class="como-plan">
-      <h2>Cómo funciona este plan</h2>
-      <p><b>Toda mejora inclusiva ayuda a todo el alumnado</b>, tenga o no necesidades reconocidas. Por eso el plan se aplica a toda la clase y se construye solo, dimensión a dimensión, con lo que han detectado tu observación y la voz del alumnado:</p>
-      <ol class="escalera">
-        <li style:--o=".3"><b>LEdui base</b><span>Para todas las dimensiones y todo el alumnado: las reglas LEdui.</span></li>
-        <li style:--o=".55"><b>Refuerzo puntual</b><span>Si algún alumno necesita apoyo en una dimensión, se añade su medida de aula.</span></li>
-        <li style:--o=".82"><b>Refuerzo sistemático</b><span>Si alguno necesita apoyo sistemático, la medida se intensifica.</span></li>
-        <li style:--o="1"><b>Con orientación</b><span>Si alguno llega al nivel 4, además se coordina con orientación.</span></li>
-      </ol>
-      <p class="muted" style="margin:0;font-size:13.5px">Se actualiza solo cada vez que completas observaciones o llegan tests.</p>
-    </section>
-
     <h2>Medidas para toda la clase</h2>
-    <div class="medidas">
-      {#each ranked as s (s.dim)}
-        {@const m = measure(s.dim)}
-        {@const nv = nivelPlan(s)}
-        <article class="medida" class:on={nv >= 2} style:--c={colorDim(s.dim)}>
-          <div class="botonera">
-            <strong><span class="punto" style:background={colorDim(s.dim)}></span>{dimName(pack, s.dim)}</strong>
-            <span class="chip nivel-plan" style:--o={[0, .12, .55, .82, 1][nv]} style:color={nv <= 1 ? '#1C2A50' : '#FFF'}>{ETIQUETA[nv]}</span>
-            {#if s.need}<span class="muted" style="margin-left:auto">{s.need} {s.need === 1 ? 'alumno' : 'alumnos'} con más apoyo</span>{/if}
-          </div>
-          <div class="bloque"><span class="etq">LEdui base</span>
-            <span>{#each reglasDim(s.dim) as r, k (r.num)}{k ? ' · ' : ''}<b>{r.name}</b>: {r.description}{/each}</span></div>
-          {#if nv >= 2}
-            {#if m}<div class="bloque"><span class="etq ok">En el aula</span><span>{m.classroom}</span></div>{/if}
-            <ul class="pautas">{#each pautas(s.dim, nv) as t (t)}<li>{t}</li>{/each}</ul>
-            {#if nv === 4}<div class="bloque"><span class="etq orient">Orientación</span><span>Hay alumnado con nivel 4: coordina con orientación, el aula sola no basta.</span></div>{/if}
-          {/if}
-        </article>
-      {/each}
+    <div class="pestanas no-print" role="tablist" aria-label="Medidas para toda la clase">
+      <button type="button" role="tab" aria-selected={pestana === 'aula'} class:on={pestana === 'aula'} onclick={() => (pestana = 'aula')}>Orientaciones a aplicar</button>
+      <button type="button" role="tab" aria-selected={pestana === 'ia'} class:on={pestana === 'ia'} onclick={() => (pestana = 'ia')}>Apoyo IA</button>
     </div>
 
-    {#if review.length}
-      <section class="panel">
-        <h2>Además, casos para revisar con orientación</h2>
-        <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">
-          {#each review as r (r.student.num)}
-            <li><a href={`#/perfil/${id}/${r.student.num}`}>{nombreCorto(r.student.nombre)}</a> · {[...(r.orientacion.activa ? ['barreras persistentes en varias áreas en las dos aplicaciones del curso'] : []),
-                ...r.profile!.review.map(x => `${x.reason === 'level3' ? 'nivel 3' : x.reason === 'discrepancy' ? 'discrepancia' : 'posible nivel 4'} en ${dimName(pack, x.dim)}`)].join(', ')}</li>
-          {/each}
-        </ul>
-      </section>
-    {/if}
-  {/if}
+    <div class="panel-pestana" class:oculta={pestana !== 'aula'} role="tabpanel">
+      <p class="muted intro-medidas">Lo que puedes poner en práctica con todo el grupo. Primero, los refuerzos que necesita esta clase; después, la base LEdui, que ayuda a todo el alumnado.</p>
+      <ul class="lista-medidas">
+        {#each medidas as m (m.id)}
+          <li class="medida-item" style:--c={colorDim(m.dim)}>
+            <span class="etq-dim" style:background={colorDim(m.dim)}>{dimCorto(m.dim)}</span>
+            <span class="texto-medida">{m.texto}</span>
+            <span class="etq-nivel" class:base={m.nivel === 1}>{ETIQUETA[m.nivel]}</span>
+          </li>
+        {/each}
+      </ul>
+    </div>
 
-  {#if gate.open}
+    <div class="panel-pestana no-print" class:oculta={pestana !== 'ia'} role="tabpanel">
   <section class="copilot-hab">
     <div class="asistente">
       <img src="icon-192.png" alt="" width="72" height="72" class="logo-as">
@@ -205,37 +205,32 @@
       </div>
     </div>
   </section>
+    </div>
+    {#if review.length}
+      <section class="panel">
+        <h2>Además, casos para revisar con orientación</h2>
+        <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">
+          {#each review as r (r.student.num)}
+            <li><a href={`#/perfil/${id}/${r.student.num}`}>{nombreCorto(r.student.nombre)}</a> · {[...(r.orientacion.activa ? ['barreras persistentes en varias áreas en las dos aplicaciones del curso'] : []),
+                ...r.profile!.review.map(x => `${x.reason === 'level3' ? 'nivel 3' : x.reason === 'discrepancy' ? 'discrepancia' : 'posible nivel 4'} en ${dimName(pack, x.dim)}`)].join(', ')}</li>
+          {/each}
+        </ul>
+      </section>
+    {/if}
   {/if}
+
 {/if}
 
 <style>
   .punto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
   .dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; align-items: start; }
   .tarjeta { border: 1px solid var(--linea); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
-  .medidas { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
-  .medida { border: 2px solid var(--linea); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
-  .medida .botonera { width: 100%; }
-  .medida.on { border-color: var(--azul); box-shadow: 0 4px 14px rgba(61,90,214,.12); }
-  .bloque { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
-  .etq { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: var(--bruma); color: #2A3FA8; flex-shrink: 0; }
-  .etq.ok { background: var(--hoja-fondo); color: var(--hoja-osc); }
   .copilot-hab { display: flex; flex-direction: column; gap: 14px; margin-top: 10px; padding: 22px; border-radius: 16px; background: linear-gradient(180deg, #F2F4FD, #FFF 70%); border: 1px solid #DCE2F6; }
   .cab-hab h2 { margin: 0 0 4px; }
   .niveles-grupo td, .niveles-grupo th { text-align: center; }
   .niveles-grupo td:first-child, .niveles-grupo th:first-child { text-align: left; }
   .cifra-n { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--marino); }
   .cifra-n.cero { color: #C3C7D4; font-weight: 400; }
-  .como-plan { background: #F6F7FB; border-radius: 16px; padding: 20px 22px; display: flex; flex-direction: column; gap: 10px; }
-  .como-plan h2 { margin: 0; }
-  .como-plan p { margin: 0; font-size: 15px; line-height: 1.55; }
-  .escalera { list-style: none; margin: 4px 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-  .escalera li { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 12px; background: #FFF; border-top: 6px solid rgba(28,42,80,var(--o)); font-size: 13.5px; line-height: 1.45; color: var(--gris); }
-  .escalera b { color: var(--marino); font-size: 15px; }
-  @media (max-width: 760px) { .escalera { grid-template-columns: 1fr 1fr; } }
-  .nivel-plan { background: rgba(28,42,80,var(--o)) !important; }
-  .medida { border-left: 6px solid var(--c) !important; }
-  .pautas { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
-  .etq.orient { background: #FFF1D6; color: #8A5A00; }
   .asistente { display: flex; gap: 20px; align-items: flex-start; }
   .logo-as { border-radius: 18px; box-shadow: 0 6px 18px rgba(28,42,80,.18); flex-shrink: 0; }
   .sabe { margin: 8px 0 14px; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 15px; color: var(--tinta); }
@@ -247,5 +242,17 @@
   .nombre-as { display: block; margin-top: 6px; font-size: 12.5px; }
   @media (max-width: 640px) { .asistente { flex-direction: column; } }
   .cab-hab p { margin: 0; color: var(--gris); font-size: 15px; }
-  @media print { .medida:not(.on) { display: none; } .copilot-hab { display: none; } }
+  .pestanas { display: flex; gap: 6px; border-bottom: 2px solid var(--linea); margin-top: -8px; }
+  .pestanas button { font: inherit; font-size: 15.5px; font-weight: 500; padding: 10px 18px; border: 0; background: none; color: var(--gris); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+  .pestanas button.on { color: var(--marino); border-bottom-color: var(--azul-jccm); font-weight: 700; }
+  .panel-pestana.oculta { display: none; }
+  .intro-medidas { margin: 0 0 10px; font-size: 14px; }
+  .lista-medidas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .medida-item { display: grid; grid-template-columns: 110px 1fr auto; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 12px; background: #FFF; border: 1px solid var(--linea); border-left: 5px solid var(--c); }
+  .etq-dim { justify-self: start; font-size: 11.5px; font-weight: 700; color: #FFF; padding: 3px 10px; border-radius: 999px; letter-spacing: .02em; }
+  .texto-medida { font-size: 15px; line-height: 1.5; color: var(--tinta); }
+  .etq-nivel { font-size: 11.5px; font-weight: 700; color: var(--marino); background: #E9ECF8; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+  .etq-nivel.base { background: transparent; color: var(--gris); border: 1px solid var(--linea); font-weight: 500; }
+  @media (max-width: 760px) { .medida-item { grid-template-columns: 1fr; gap: 6px; } }
+  @media print { .panel-pestana.oculta { display: block; } .copilot-hab { display: none; } }
 </style>
