@@ -1,15 +1,20 @@
 <script lang="ts">
   // Plan para toda la clase: parte de la idea de que toda adaptación es útil para todo el grupo.
+  //   1. Medidas de aula y cómo transformar los textos para toda la clase (recetas «de mejora», para Copilot)
+  //   2. Habilidades de Copilot para crear materiales de apoyo (glosarios, pictogramas, imágenes…), para descargar
   import { db, type Group, type Teacher } from '../lib/db';
   import { dimName, type FullPack } from '../lib/content';
   import { track } from '../lib/usage';
-  import { groupSummary, planCoverage, rankMeasures, type DimNum } from '../engine';
+  import { groupSummary, rankMeasures, type DimNum } from '../engine';
   import Hexagono from './Hexagono.svelte';
   import { colorDim } from './colores';
   import TarjetaIndicacion from './TarjetaIndicacion.svelte';
   import { groupProfiles, planGate, type StudentProfile } from './profiles';
   import { fechaArchivo, fechaCorta, nombreArchivo, nombreCorto } from '../lib/nombres';
   import CabeceraImpresion from './CabeceraImpresion.svelte';
+  import HabilidadesCopilot from './HabilidadesCopilot.svelte';
+  import ComoInstalar from './ComoInstalar.svelte';
+  import { dimDeClave } from '../lib/habilidades';
 
   let { id, pack }: { id: string; pack: FullPack } = $props();
 
@@ -34,7 +39,6 @@
   const profiles = $derived(rows.flatMap(r => (r.profile ? [r.profile] : [])));
   const summary = $derived(groupSummary(pack, profiles));
   const ranked = $derived(rankMeasures(summary));
-  const coverage = $derived(planCoverage(profiles, chosen));
   const review = $derived(rows.filter(r => r.profile && (r.profile.review.length || r.orientacion.activa)));
   const gate = $derived(planGate(group?.students.length ?? 0, rows.filter(r => r.hasObs).length));
   // Fecha de los datos: la más reciente de los tests y observaciones del grupo
@@ -54,7 +58,11 @@
   const archivo = $derived(nombreArchivo('Plan', group?.name, teacher?.centro, fechaArchivo(lastData ?? new Date())));
   const kind = (d: DimNum) => pack.dimensions.find(x => x.num === d)?.kind ?? 'support';
   const measure = (d: DimNum) => pack.class_measures?.find(m => m.dimension === d);
-  const prompt = (k: string | null | undefined) => (k ? pack.prompts?.find(p => p.key === k) : undefined);
+  // Transformaciones de textos de cada dimensión (recetas «de mejora»), primero la clave
+  const mejoras = (d: DimNum) => (pack.prompts ?? []).filter(p => (p.kind ?? 'mejora') === 'mejora' && dimDeClave(p.key) === d)
+    .sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
+  // Dimensiones que el grupo necesita: sus habilidades salen primero
+  const necesita = $derived(summary.filter(s => s.need > 0).map(s => s.dim));
 
   async function toggle(d: DimNum) {
     const on = chosen.includes(d);
@@ -100,11 +108,6 @@
         <Hexagono mode="grupo" sectors={summary.map(s => ({ label: pack.dimensions.find(d => d.num === s.dim)?.short_name ?? '', kind: kind(s.dim), ratio: s.ratio }))} />
       </section>
       <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
-        <section class="cifras">
-          <div><span class="cifra">{chosen.length}</span><span>medidas en el plan de aula</span></div>
-          <div><span class="cifra">{coverage.covered} <small>de {profiles.length}</small></span><span>alumnos con alguna necesidad atendida</span></div>
-          <div><span class="cifra">{coverage.savedAdaptations}</span><span>adaptaciones individuales que no hace falta preparar por separado</span></div>
-        </section>
         <section class="tarjeta">
           <h3>Cómo se reparte la clase</h3>
           {#each summary as s (s.dim)}
@@ -125,11 +128,11 @@
     </div>
 
     <h2>Medidas para toda la clase</h2>
-    <span class="muted" style="margin-top:-12px">Ordenadas por número de alumnos que las necesitan. Añade al plan las que vayas a aplicar.</span>
+    <span class="muted" style="margin-top:-12px">Ordenadas por número de alumnos que las necesitan. Cada una dice qué hacer en el aula y cómo transformar tus textos con Copilot para todo el grupo. Añade al plan las que vayas a aplicar.</span>
     <div class="medidas">
       {#each ranked as s (s.dim)}
         {@const m = measure(s.dim)}
-        {@const pr = prompt(m?.prompt)}
+        {@const ms = mejoras(s.dim)}
         {@const on = chosen.includes(s.dim)}
         <article class="medida" class:on>
           <div class="botonera">
@@ -139,10 +142,12 @@
           </div>
           {#if m}
             <div class="bloque"><span class="etq ok">En el aula</span><span>{m.classroom}</span></div>
-            {#if pr}
-              <div class="bloque"><span class="etq">Con Copilot</span>
-                <span style="flex:1;min-width:0"><TarjetaIndicacion prompt={pr} stage={group.stage} alCopiar={() => copiada(pr.key)} /></span>
-              </div>
+            {#if ms.length}
+              <details class="textos no-print">
+                <summary><span class="etq">Con Copilot</span> Transforma tus textos para toda la clase <span class="muted">({ms.length})</span></summary>
+                <p class="muted nota-textos">Copia la orientación, abre Copilot y pega tu explicación, texto, tarea o examen: lo reescribe para todo el grupo.</p>
+                <div class="lista-textos">{#each ms as pr (pr.key)}<TarjetaIndicacion prompt={pr} stage={group.stage} alCopiar={() => copiada(pr.key)} />{/each}</div>
+              </details>
             {/if}
           {:else}
             <span class="muted">Medida pendiente de redactar en esta versión del contenido.</span>
@@ -164,17 +169,21 @@
       </section>
     {/if}
   {/if}
+
+  <section class="copilot-hab">
+    <div class="cab-hab">
+      <h2>Materiales de apoyo con Copilot</h2>
+      <p>Habilidades para que Copilot cree, a partir de tu material, recursos de refuerzo: glosarios, pictogramas, esquemas, imágenes de apoyo… No llevan ningún dato tuyo, del grupo ni del alumnado.</p>
+    </div>
+    <ComoInstalar />
+    <HabilidadesCopilot {pack} recomendadas={gate.open ? necesita : []} />
+  </section>
 {/if}
 
 <style>
   .punto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
   .dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; align-items: start; }
   .tarjeta { border: 1px solid var(--linea); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
-  .cifras { background: var(--noche); color: #FFF; border-radius: 14px; padding: 18px 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; }
-  .cifras div { display: flex; flex-direction: column; gap: 4px; }
-  .cifras span:last-child { font-size: 13px; color: #C8D2EA; }
-  .cifra { font-size: 36px; font-weight: 700; line-height: 1; }
-  .cifra small { font-size: 18px; font-weight: 400; color: #C8D2EA; }
   .fila { display: flex; align-items: center; gap: 10px; font-size: 13px; }
   .fila .nombre { width: 200px; flex-shrink: 0; }
   .barra { flex: 1; display: flex; height: 12px; border-radius: 4px; overflow: hidden; background: #EEF0F6; }
@@ -186,5 +195,15 @@
   .bloque { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
   .etq { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: var(--bruma); color: #2A3FA8; flex-shrink: 0; }
   .etq.ok { background: var(--hoja-fondo); color: var(--hoja-osc); }
-  @media print { .medida:not(.on) { display: none; } }
+  .textos { width: 100%; font-size: 14px; }
+  .textos summary { cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 500; color: var(--marino); list-style: none; }
+  .textos summary::-webkit-details-marker { display: none; }
+  .textos summary::after { content: '▾'; margin-left: auto; color: var(--gris); }
+  .textos[open] summary::after { content: '▴'; }
+  .nota-textos { margin: 8px 0; font-size: 13px; }
+  .lista-textos { display: flex; flex-direction: column; gap: 8px; }
+  .copilot-hab { display: flex; flex-direction: column; gap: 14px; margin-top: 10px; padding: 22px; border-radius: 16px; background: linear-gradient(180deg, #F2F4FD, #FFF 70%); border: 1px solid #DCE2F6; }
+  .cab-hab h2 { margin: 0 0 4px; }
+  .cab-hab p { margin: 0; color: var(--gris); font-size: 15px; }
+  @media print { .medida:not(.on) { display: none; } .copilot-hab { display: none; } }
 </style>

@@ -140,19 +140,13 @@ La herramienta se aplica dos veces por curso: de septiembre a diciembre y de ene
 Es información de contexto: no cuenta en el nivel.
 
 ## Fichas
-Solo aparecen para los niveles 2 y 3. Cada ficha tiene orientaciones "En el aula" (tres) y "Con IA", que no incluyen datos del alumno.
+Solo aparecen para los niveles 2 y 3. Cada ficha tiene tres orientaciones "En el aula" y un bloque "Con IA".
 
-## Orientaciones con IA
-- Mejora tus materiales: la IA reescribe lo que ya tienes.
-- Amplía tus materiales: la IA crea uno nuevo que lo acompaña (un glosario, una agenda, un esquema…).
-- ★ Material clave: el más útil de esa dimensión.
-- "Úsala en" indica si sirve sobre todo para explicaciones, textos o tareas y exámenes.
-- Ya llevan la etapa y la edad de tu grupo, para que la IA ajuste el vocabulario y la extensión.
-
-## Usar una orientación con IA
-1. Pulsa "Copiar" (está debajo del título y también al final de "Ver la orientación").
-2. Pégala en tu asistente de IA con Ctrl+V.
-3. Sustituye [Pega aquí tu material] por tu explicación, texto, tarea o examen. Nunca pongas nombres ni datos del alumno.
+## Con IA: toda la clase y refuerzo
+- Los textos (explicaciones, tareas, exámenes) se adaptan para toda la clase: está en el plan de clase.
+- Aquí tienes el refuerzo para este alumno: habilidades de Copilot que crean materiales de apoyo (un glosario, una agenda, pictogramas, imágenes…).
+- Descárgala y, en Copilot, ve a Complementos → Agregar → Cargar habilidad. Solo se instala una vez y sirve para cualquier alumno y grupo.
+- Las habilidades no llevan ningún dato tuyo, del grupo ni del alumno. Cuando la uses, nunca escribas nombres: basta con la etapa y la edad.
 
 ## Imprimir
 Con "Imprimir el perfil". La hoja lleva el nombre del alumno con las iniciales de sus apellidos, el grupo, tus datos, el centro y las fechas del test y de la observación. Al guardar como PDF, el nombre de archivo ya viene puesto (por ejemplo, Ana_EU_Grupo_Centro_2026-12-02).`,
@@ -162,13 +156,21 @@ Con "Imprimir el perfil". La hoja lleva el nombre del alumno con las iniciales d
 ## Cómo leerlo
 - El hexágono del grupo muestra qué parte de la clase necesita apoyo en cada dimensión.
 - Prioridad alta: lo necesita el 40 % o más de la clase; media: entre el 20 % y el 39 %.
-- "Adaptaciones que no hace falta preparar por separado": cuántas adaptaciones individuales quedan cubiertas por las medidas elegidas.
 
 ## Cuándo está disponible
 Cuando has hecho la observación docente de todo el alumnado.
 
-## Las medidas
-Cada medida tiene una orientación "En el aula" y otra "Con IA" para adaptar tus materiales. Añade al plan las que vayas a aplicar; puedes imprimirlo. Al imprimir se incluyen el grupo, tus datos y los del centro, y el nombre de archivo propuesto ya los lleva.
+## Las medidas para toda la clase
+Cada medida dice qué hacer "En el aula" y, en "Con Copilot · Transforma tus textos para toda la clase", las orientaciones para reescribir tus explicaciones, textos, tareas o exámenes con Copilot: copia, abre Copilot y pega tu material. Ya llevan la etapa y la edad del grupo, nunca datos del alumnado.
+
+Añade al plan las que vayas a aplicar; puedes imprimirlo. Al imprimir se incluyen el grupo, tus datos y los del centro, y el nombre de archivo propuesto ya los lleva.
+
+## Materiales de apoyo con Copilot
+Habilidades para que Copilot cree recursos de refuerzo a partir de tu material: glosarios, agendas, pictogramas, esquemas, imágenes de apoyo… Salen primero las recomendadas para tu grupo.
+1. Descarga la habilidad (.zip, no hace falta abrirlo).
+2. En Copilot: Complementos → Agregar → Cargar habilidad.
+3. En un chat nuevo, pide el material con tus palabras y adjunta o pega el tuyo.
+No llevan ningún dato tuyo, del grupo ni del alumnado.
 
 ## Casos individuales
 Al final aparecen los alumnos que conviene revisar con orientación, además de este plan.`,

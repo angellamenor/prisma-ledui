@@ -15,10 +15,11 @@
   const pct = (n: number) => (students.length ? (n / students.length) * 100 : 0);
   // El QR solo abre la aplicación en modo alumnado: el código de clase se escribe después (paso 2)
   // Dirección pública de la app (VITE_PUBLIC_URL) o la de esta página. Sin "#", para que el móvil la reconozca como enlace.
-  // Siempre con https:// delante y con un valor en el parámetro: algunos lectores solo ofrecen abrirla así
-  const conEsquema = (u: string) => (/^https?:\/\//i.test(u) ? u : `https://${u}`);
-  const base = conEsquema(((import.meta.env.VITE_PUBLIC_URL as string | undefined) || `${location.origin}${location.pathname}`).replace(/\/(index\.html)?$/, '').replace(/\/+$/, ''));
-  const joinUrl = $derived(live.session ? `${base}/?unirse=1` : '');
+  // Dirección completa, corta y sin parámetros (https://servidor/unirse): así todos los lectores de QR
+  // la reconocen como enlace y ofrecen abrirla. Se usa la dirección real de esta página.
+  const publica = import.meta.env.VITE_PUBLIC_URL as string | undefined;
+  const base = (publica && /^https?:\/\//i.test(publica) ? publica : location.origin).replace(/\/+$/, '');
+  const joinUrl = $derived(live.session ? `${base}/unirse` : '');
   let qr = $state('');
   $effect(() => {
     if (joinUrl) QRCode.toString(joinUrl, { type: 'svg', margin: 4, errorCorrectionLevel: 'M', color: { dark: '#000000', light: '#FFFFFF' } }).then(s => (qr = s));

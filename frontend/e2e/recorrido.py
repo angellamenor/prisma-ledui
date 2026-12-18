@@ -112,7 +112,7 @@ with sync_playwright() as p:
     assert re.fullmatch(r'[A-Z0-9]{8}', code), code
     expect(doc.get_by_text('Sesión abierta')).to_be_visible()
     expect(doc.locator('a.qr svg').first).to_be_visible()
-    expect(doc.locator('a.qr')).to_have_attribute('href', re.compile(r'^https?://.+/\?unirse=1$'))   # el QR también es un enlace
+    expect(doc.locator('a.qr')).to_have_attribute('href', re.compile(r'^https?://[^/]+/unirse$'))   # el QR también es un enlace
     expect(doc.get_by_role('link', name='¿Sin dispositivos? Hazlo en papel')).to_be_visible()
     expect(doc.locator('.aula .ficha svg.espera')).to_have_count(3)          # esperando a que se conecten
     expect(doc.get_by_text('Observación completa. Ya puedes dar voz')).to_have_count(0)
@@ -123,7 +123,7 @@ with sync_playwright() as p:
 
     # ---- Alumno n.º 1 en tableta: necesidad en Lingüística y Estructura
     # Entra por el QR (paso 1): el dispositivo pasa solo a modo alumnado; luego escribe el código (2) y su número (3)
-    alu.goto(APP + '?unirse=1')   # lo que lleva el QR: una dirección web normal
+    alu.goto(APP + 'unirse')   # lo que lleva el QR: una dirección web normal
     expect(alu.get_by_text('Has abierto la prueba')).to_be_visible()
     alu.get_by_label(re.compile('código')).fill(code)
     expect(alu.get_by_label(re.compile('código'))).to_have_value(code[:4] + ' · ' + code[4:])
@@ -207,15 +207,19 @@ with sync_playwright() as p:
     assert niveles == ['3', '3', '1', '1', '1', '1'], niveles
     expect(doc.get_by_text('Revisar · Lingüística: el alumno informa de necesidades no observadas')).to_be_visible()   # alumno alto, docente bajo
     expect(doc.get_by_text(re.compile('usó "Escuchar"'))).to_be_visible()
-    doc.get_by_role('button', name='Copiar la orientación para Copilot').first.click()
-    expect(doc.get_by_role('button', name='Orientación copiada')).to_be_visible()
-    expect(doc.get_by_text('Ábrela en Copilot, pega (Ctrl+V)').first).to_be_visible()
-    expect(doc.get_by_role('link', name='Abrir Copilot ↗').first).to_have_attribute('href', 'https://m365.cloud.microsoft/chat')
-    assert '[Pega aquí' in doc.evaluate('navigator.clipboard.readText()'), 'el portapapeles no tiene la orientación'
-    # También se puede copiar desde la orientación desplegada
-    doc.get_by_text('Ver la orientación').first.click()
-    expect(doc.locator('details[open] button', has_text='Copiar')).to_be_visible()
-    expect(doc.get_by_text('Apoyo sistemático').first).to_be_visible()
+    # Con IA en la ficha: los textos van al plan de clase; aquí, habilidades de refuerzo para descargar
+    expect(doc.get_by_role('link', name='plan de clase').first).to_be_visible()
+    with doc.expect_download() as d:
+        doc.get_by_role('button', name='Descargar la habilidad Glosario del tema para Copilot').first.click()
+    zpath = f'{SHOTS}/ledui-glosario.zip'
+    d.value.save_as(zpath)
+    assert d.value.suggested_filename == 'ledui-glosario-del-tema.zip', d.value.suggested_filename
+    import zipfile
+    with zipfile.ZipFile(zpath) as z:
+        assert z.namelist() == ['SKILL.md'], z.namelist()
+        skill = z.read('SKILL.md').decode()
+    assert skill.startswith('---\nname: ledui-glosario-del-tema\ndescription: "'), skill[:120]
+    assert 'Ana' not in skill and '5.º A' not in skill and '{{' not in skill, 'la habilidad debe ser aséptica'
     # Cabecera de impresión y nombre de archivo
     cab = doc.locator('.cab-impresion')
     for t in ('Ana P. U. · n.º 1', 'Docente de Prueba', 'CIFP Centro de Prueba (13000001)', 'Localidad de Prueba (Ciudad Real)', 'test '):
@@ -284,6 +288,17 @@ with sync_playwright() as p:
     expect(doc.get_by_role('heading', level=1, name='Plan para toda la clase')).to_be_visible()
     expect(doc.get_by_text('basado en 3 de 3 alumnos')).to_be_visible()
     expect(doc.get_by_role('button', name='✓ En el plan de aula')).to_have_count(2)   # Lingüística y Estructura, propuestas por defecto
+    # Transformar los textos para toda la clase con Copilot
+    doc.locator('details.textos summary').first.click()
+    doc.get_by_role('button', name='Copiar la orientación para Copilot').first.click()
+    expect(doc.get_by_role('button', name='Orientación copiada')).to_be_visible()
+    expect(doc.get_by_text('Ábrela en Copilot, pega (Ctrl+V)').first).to_be_visible()
+    expect(doc.get_by_role('link', name='Abrir Copilot ↗').first).to_have_attribute('href', 'https://m365.cloud.microsoft/chat')
+    assert '[Pega aquí' in doc.evaluate('navigator.clipboard.readText()'), 'el portapapeles no tiene la orientación'
+    # Materiales de apoyo: habilidades de Copilot, primero las recomendadas para el grupo
+    expect(doc.locator('.copilot-hab h2')).to_have_text('Materiales de apoyo con Copilot')
+    expect(doc.locator('.hab.rec').first).to_contain_text('Recomendada para tu grupo')
+    expect(doc.locator('.hab', has_text='Imágenes de apoyo')).to_be_visible()
     doc.get_by_role('button', name='Añadir al plan de aula').first.click()
     expect(doc.get_by_role('button', name='✓ En el plan de aula')).to_have_count(3)
     expect(doc.get_by_role('complementary', name='Ayuda')).to_contain_text('Toda mejora pensada para un alumno')

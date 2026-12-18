@@ -8,7 +8,9 @@
   import Hexagono from './Hexagono.svelte';
   import AvatarAlumno from './AvatarAlumno.svelte';
   import { colorDim } from './colores';
-  import Indicaciones from './Indicaciones.svelte';
+  import HabilidadesCopilot from './HabilidadesCopilot.svelte';
+  import ComoInstalar from './ComoInstalar.svelte';
+  import { habilidadesPara } from '../lib/habilidades';
   import { buildProfile, registrarMomento } from './profiles';
   import { claveMomento, momentoDe, valorarConOrientacion, type Seguimiento } from '../engine';
 
@@ -76,10 +78,6 @@
     void track(l > before ? 'level_adjusted_up' : 'level_adjusted_down', { stage: group?.stage, version: pack.version, ref: `dim:${d}` });
   }
   async function reviewed(d: DimNum) { if (!adj.reviewed.includes(d)) adj.reviewed.push(d); await persist(); }
-  function copiada(key: string) {
-    void track('prompt_copied', { stage: group?.stage, version: pack!.version, ref: key });
-  }
-
   const reasonText = { level3: 'Nivel 3', discrepancy: 'el alumno informa de necesidades no observadas', possible_l4: 'posible nivel 4' } as const;
   const fmt = (ms: number) => (ms < 60000 ? `${Math.round(ms / 1000)} s` : `${Math.round(ms / 60000)} min`);
   const totalMs = $derived(result ? Object.values(result.telemetry ?? {}).reduce((a, t) => a + t.ms, 0) : 0);
@@ -193,8 +191,9 @@
             </div>
             <div class="bloque">
               <strong>Con IA</strong>
-              <Indicaciones claves={s.sheet.prompts} {pack} stage={group?.stage} alCopiar={copiada} />
-              <span class="muted" style="font-size:12px">Las orientaciones no incluyen datos del alumno: solo la etapa y la edad del grupo.</span>
+              <p class="para-todos">Los textos se adaptan <b>para toda la clase</b>: en el <a href={`#/plan/${id}`}>plan de clase</a> tienes cómo transformarlos con Copilot. Aquí, el <b>refuerzo para este alumno</b> con materiales de apoyo:</p>
+              <HabilidadesCopilot {pack} compacto lista={habilidadesPara(pack, s.sheet.prompts, s.dim)} />
+              <ComoInstalar breve />
             </div>
           </div>
         {:else}
@@ -241,4 +240,5 @@
   .bloque ol, .bloque ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
   .revisado { font: inherit; font-size: 12px; padding: 2px 10px; border-radius: 999px; border: 1px solid #E0A93A; background: #FFF; color: #8A5A00; cursor: pointer; }
   .revisado:hover { background: #FFF6E5; }
+  .para-todos { margin: 0; font-size: 14px; background: #EEF1FD; border-left: 4px solid var(--azul-jccm); padding: 8px 12px; color: var(--marino); }
 </style>
