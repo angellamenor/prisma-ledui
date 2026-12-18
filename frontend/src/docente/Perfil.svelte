@@ -188,8 +188,8 @@
             </div>
             <div class="bloque">
               <strong>Con IA</strong>
-              <p class="para-todos">Todo lo que te llevas a Copilot está en el <a href={`#/plan/${id}`}>plan de clase</a>: descarga allí tu <b>asistente Prisma LEdui</b> del grupo. Adapta los textos para toda la clase y crea los materiales de apoyo.</p>
-              <p class="refuerzo">A este alumno le vendrán especialmente bien estos materiales de apoyo. Pídeselos a tu asistente:</p>
+              <p class="para-todos">Todo lo que te llevas a Copilot está en el <a href={`#/plan/${id}`}>plan de clase</a>: descarga allí tu plan y súbelo al <b>agente Prisma LEdui</b> de Copilot. Adapta los textos para toda la clase y crea los materiales de apoyo.</p>
+              <p class="refuerzo">A este alumno le vendrán especialmente bien estos materiales de apoyo. Pídeselos al agente:</p>
               <ul class="mats">{#each habilidadesPara(pack, s.sheet.prompts, s.dim) as h (h.nombre)}<li><b>{h.titulo}</b> · {h.resumen}</li>{/each}</ul>
             </div>
           </div>

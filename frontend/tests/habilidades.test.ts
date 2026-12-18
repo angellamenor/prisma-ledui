@@ -43,36 +43,25 @@ describe('habilidades de Copilot', () => {
   });
 });
 
-import { asistenteGrupo, nombreAsistente } from '../src/lib/habilidades';
+import { planCopilot, archivoPlan } from '../src/lib/habilidades';
 
-describe('asistente del grupo para Copilot', () => {
+describe('plan para el agente de Copilot', () => {
   const pack2 = { ...pack, dimensions: [{ num: 1, name: 'Lingüística' }, { num: 4, name: 'Multimodal y visual' }] } as unknown as FullPack;
-  const a = asistenteGrupo(pack2, {
+  const t = planCopilot(pack2, {
     grupo: '5.º A · Prueba', etapa: 'Educación Primaria (de 6 a 12 años)', docente: 'Docente de Prueba', centro: 'CEIP Prueba',
     total: 22, observados: 22, revisar: 2, fecha: '18/12/2026',
-    necesidades: [{ dim: 1, n: 7, ratio: 7 / 22, prioridad: 'Prioridad media', n3: 3 }, { dim: 4, n: 0, ratio: 0, prioridad: '', n3: 0 }],
-    medidas: [{ dim: 1, aula: 'Enunciados claros.' }],
+    niveles: [{ dim: 1, n: [15, 4, 3, 0] }, { dim: 4, n: [22, 0, 0, 0] }],
+    medidas: [{ dim: 1, nivel: 3, aula: 'Enunciados claros.' }],
   });
-  it('un solo paquete con SKILL.md y sus referencias', () => {
-    expect(a.nombre).toBe('prisma-ledui-5-a-prueba');
-    expect(Object.keys(a.archivos)).toEqual(['SKILL.md', 'references/adaptar.md', 'references/materiales.md']);
-    expect(a.archivos['SKILL.md']!.startsWith('---\nname: prisma-ledui-5-a-prueba\ndescription: "')).toBe(true);
-    expect(a.archivos['SKILL.md']!.split('\n')[2]).toMatch(/^[\x20-\x7E]+$/);
-  });
-  it('lleva el plan sin identificar a nadie', () => {
-    const t = a.archivos['SKILL.md']!;
-    expect(t).toContain('| Lingüística | 7 de 22 (32 %) | 3 | Prioridad media |');
-    expect(t).toContain('Enunciados claros.');
-    expect(t).toContain('Docente de Prueba');
-    expect(t).toContain('consulte en **Prisma LEdui**');
+  it('lleva el plan por nivel y dimensión, sin identificar a nadie', () => {
+    expect(t).toContain('| Lingüística | 15 | 4 | 3 | 0 | Refuerzo sistemático |');
+    expect(t).toContain('| Multimodal y visual | 22 | 0 | 0 | 0 | LEdui base |');
+    expect(t).toContain('- Lingüística (Refuerzo sistemático): Enunciados claros.');
+    expect(t).toContain('Docente: Docente de Prueba');
+    expect(t).toContain('Casos para revisar con orientación: 2');
     expect(t).not.toMatch(/n\.?º\s*\d/);
   });
-  it('las recetas llevan la etapa del grupo', () => {
-    expect(a.archivos['references/materiales.md']).toContain('Educación Primaria (de 6 a 12 años).');
-    expect(a.archivos['references/adaptar.md']).toContain('Lenguaje claro');
-    expect(Object.values(a.archivos).join('')).not.toContain('{{');
-  });
-  it('nombre válido aunque el grupo tenga símbolos', () => {
-    expect(nombreAsistente('1º Bach - C')).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+  it('nombre de archivo sencillo', () => {
+    expect(archivoPlan('5.º A · Prueba')).toBe('Plan-Prisma-LEdui-5-a-prueba.txt');
   });
 });

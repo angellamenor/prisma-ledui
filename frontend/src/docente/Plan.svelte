@@ -1,7 +1,7 @@
 <script lang="ts">
   // Plan para toda la clase: parte de la idea de que toda adaptación es útil para todo el grupo.
   //   1. Medidas de aula para toda la clase
-  //   2. Un solo asistente de Copilot para el grupo (habilidad SKILL.md): sabe el plan, adapta y crea materiales
+  //   2. El plan para el agente Prisma LEdui de Copilot: un archivo que el docente le sube al empezar
   import { db, type Group, type Teacher } from '../lib/db';
   import { dimName, type FullPack } from '../lib/content';
   import { track } from '../lib/usage';
@@ -11,10 +11,10 @@
   import { groupProfiles, planGate, type StudentProfile } from './profiles';
   import { fechaArchivo, fechaCorta, nombreArchivo, nombreCorto } from '../lib/nombres';
   import CabeceraImpresion from './CabeceraImpresion.svelte';
-  import ComoInstalar from './ComoInstalar.svelte';
-  import { asistenteGrupo, nombreAsistente } from '../lib/habilidades';
+  import { planCopilot, archivoPlan } from '../lib/habilidades';
+  import { AGENTE_COPILOT } from '../lib/config';
   import { textoAlumnado } from './alumnado';
-  import { zipBytes, descargar } from '../lib/zip';
+  import { descargar } from '../lib/zip';
 
   let { id, pack }: { id: string; pack: FullPack } = $props();
 
@@ -62,21 +62,22 @@
   const archivo = $derived(nombreArchivo('Plan', group?.name, teacher?.centro, fechaArchivo(lastData ?? new Date())));
   const kind = (d: DimNum) => pack.dimensions.find(x => x.num === d)?.kind ?? 'support';
   const measure = (d: DimNum) => pack.class_measures?.find(m => m.dimension === d);
-  // El asistente de Copilot del grupo: plan de clase (sin identificar a nadie) + herramientas
+  // El plan para el agente de Copilot: sin identificar a nadie
   let bajado = $state(false);
-  function bajarAsistente() {
+  function bajarPlan() {
     if (!group) return;
-    const a = asistenteGrupo(pack, {
+    const texto = planCopilot(pack, {
       grupo: group.name, etapa: textoAlumnado(group.stage), docente: teacher?.nombre, centro: teacher?.centro,
       total: group.students.length, observados: gate.observados,
-      necesidades: summary.map(x => ({ dim: x.dim, n: x.need, ratio: x.ratio, prioridad: x.priority, n3: (x.distribution[3] ?? 0) + (x.distribution[4] ?? 0) })),
-      medidas: summary.filter(x => nivelPlan(x) >= 2).map(x => ({ dim: x.dim, aula: [measure(x.dim)?.classroom, ...pautas(x.dim, nivelPlan(x))].filter(Boolean).join(' ') })),
+      niveles: summary.map(x => ({ dim: x.dim, n: [1, 2, 3, 4].map(l => (x.distribution as Record<number, number>)[l] ?? 0) as [number, number, number, number] })),
+      medidas: summary.filter(x => nivelPlan(x) >= 2).map(x => ({ dim: x.dim, nivel: nivelPlan(x), aula: [measure(x.dim)?.classroom, ...pautas(x.dim, nivelPlan(x))].filter(Boolean).join(' ') })),
       revisar: review.length, fecha: fechaCorta(new Date().toISOString()),
     });
-    descargar(`${a.nombre}.zip`, zipBytes(a.archivos));
+    descargar(archivoPlan(group.name), texto, 'text/plain;charset=utf-8');
     bajado = true;
-    void track('prompt_copied', { stage: group.stage, version: pack.version, ref: 'asistente-grupo' });
+    void track('prompt_copied', { stage: group.stage, version: pack.version, ref: 'plan-copilot' });
   }
+
 
 
   const pct = (r: number) => `${Math.round(r * 100)} %`;
@@ -184,21 +185,25 @@
     <div class="asistente">
       <img src="icon-192.png" alt="" width="72" height="72" class="logo-as">
       <div class="cab-hab">
-        <h2>Tu asistente Prisma LEdui en Copilot</h2>
-        <p>Llévate el plan a Copilot y transforma todo esto con IA. Tu asistente de <b>{group.name}</b>:</p>
+        <h2>Transforma todo esto con IA: agente Prisma LEdui en Copilot</h2>
+        <p>Descarga tu plan de clase y súbelo al agente Prisma LEdui en Copilot. Con él:</p>
         <ul class="sabe">
-          <li>responde sobre tu plan de clase: qué necesidades hay en tu aula y por dónde empezar;</li>
+          <li>te responde sobre tu plan: qué necesidades hay en tu aula y por dónde empezar;</li>
           <li>adapta tus explicaciones, textos, tareas y exámenes para toda la clase;</li>
           <li>crea materiales de apoyo: glosarios, agendas, pictogramas, esquemas, imágenes…;</li>
-          <li>te avisa de qué materiales les vendrán especialmente bien a algunos alumnos. Quiénes son lo ves aquí, en Prisma LEdui: el asistente no lleva nombres ni números de lista.</li>
+          <li>te dice qué materiales les vendrán especialmente bien a algunos alumnos. Quiénes son lo ves aquí: el plan no lleva nombres ni números de lista.</li>
         </ul>
-        <button type="button" class="btn bajar-as" onclick={bajarAsistente}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>
-          {bajado ? 'Descargado · descargar otra vez' : 'Descargar mi asistente para Copilot'}</button>
-        <span class="muted nombre-as">{nombreAsistente(group.name)}.zip · si cambias el plan, descárgalo y súbelo de nuevo</span>
+        <div class="botones-as">
+          <button type="button" class="btn bajar-as" onclick={bajarPlan}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>
+            {bajado ? 'Plan descargado · otra vez' : '1. Descargar mi plan para Copilot'}</button>
+          {#if AGENTE_COPILOT}
+            <a class="btn abrir-as" href={AGENTE_COPILOT} target="_blank" rel="noopener">2. Abrir el agente Prisma LEdui ↗</a>
+          {/if}
+        </div>
+        <span class="muted nombre-as">{archivoPlan(group.name)} · {AGENTE_COPILOT ? 'en el agente, pulsa + y súbelo al empezar' : 'en Copilot, busca el agente "Prisma LEdui" en Agentes y súbelo al empezar'}. Si cambia el plan, descárgalo de nuevo.</span>
       </div>
     </div>
-    <ComoInstalar />
   </section>
   {/if}
 {/if}
@@ -236,6 +241,9 @@
   .sabe { margin: 8px 0 14px; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 15px; color: var(--tinta); }
   .bajar-as { background: var(--marino); color: #FFF; border-radius: 999px; min-height: 50px; padding: 0 26px; font-size: 16px; font-weight: 700; gap: 10px; display: inline-flex; align-items: center; }
   .bajar-as:hover { background: var(--azul-jccm); }
+  .botones-as { display: flex; gap: 10px; flex-wrap: wrap; }
+  .abrir-as { background: #FFF; color: var(--marino); border: 2px solid var(--marino); border-radius: 999px; min-height: 50px; padding: 0 22px; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; text-decoration: none; }
+  .abrir-as:hover { background: #F2F4FD; }
   .nombre-as { display: block; margin-top: 6px; font-size: 12.5px; }
   @media (max-width: 640px) { .asistente { flex-direction: column; } }
   .cab-hab p { margin: 0; color: var(--gris); font-size: 15px; }

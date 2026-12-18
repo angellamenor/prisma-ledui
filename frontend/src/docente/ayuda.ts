@@ -64,7 +64,7 @@ Son obligatorios el nombre del grupo, la etapa y al menos un alumno.`,
   grupo: `## Tres pasos, en orden (arriba a la derecha)
 1. Observación docente: va al primer alumno pendiente.
 2. Voz del alumnado: se activa cuando has hecho la observación de todo el grupo.
-3. Plan de clase: las medidas para toda la clase y tu asistente de Copilot. También se activa con la observación de todo el grupo.
+3. Plan de clase: las medidas para toda la clase y tu plan para el agente de Copilot. También se activa con la observación de todo el grupo.
 Lo que se puede pulsar va en color; lo que aún no, en gris y con candado. El paso que toca ahora, además, late. Al crear un grupo, una visita guiada te los presenta.
 
 ## El aula de un vistazo
@@ -139,7 +139,7 @@ Es información de contexto: no cuenta en el nivel.
 Solo aparecen para los niveles 2 y 3. Cada ficha tiene tres orientaciones "En el aula" y un bloque "Con IA".
 
 ## Con IA
-Todo lo que te llevas a Copilot está en el plan de clase: allí descargas tu asistente Prisma LEdui del grupo, que adapta los textos para toda la clase y crea los materiales de apoyo. En cada ficha verás qué materiales de apoyo le vendrán especialmente bien a este alumno: pídeselos a tu asistente.
+Todo lo que te llevas a Copilot está en el plan de clase: allí descargas tu plan para el agente Prisma LEdui, que adapta los textos para toda la clase y crea los materiales de apoyo. En cada ficha verás qué materiales de apoyo le vendrán especialmente bien a este alumno: pídeselos al agente.
 
 ## Imprimir
 Con "Imprimir el perfil". La hoja lleva el nombre del alumno con las iniciales de sus apellidos, el grupo, tus datos, el centro y las fechas del test y de la observación. Al guardar como PDF, el nombre de archivo ya viene puesto (por ejemplo, Ana_EU_Grupo_Centro_2026-12-02).`,
@@ -163,12 +163,12 @@ Cuando has hecho la observación docente de todo el alumnado.
 ## Imprimir
 Al imprimir se incluyen el grupo, tus datos y los del centro, y el nombre de archivo propuesto ya los lleva.
 
-## Tu asistente Prisma LEdui en Copilot
-Cuando has hecho la observación de todo el alumnado, puedes descargar un asistente para Copilot con tu plan de clase. Responde sobre las necesidades de tu aula, adapta tus materiales para toda la clase y crea materiales de apoyo (glosarios, pictogramas, imágenes…).
-1. Pulsa "Descargar mi asistente para Copilot" (un .zip; no hace falta abrirlo).
-2. En Copilot: Complementos → Agregar → Cargar habilidad.
-3. En un chat nuevo, pregúntale por tu plan de clase o pídele un material y adjunta el tuyo.
-Lleva tu nombre, el centro, la etapa y cuántos alumnos necesitan cada apoyo, pero nunca nombres ni números de lista: para saber quiénes son, consulta Prisma LEdui. Si cambias el plan, descárgalo y súbelo de nuevo.
+## Agente Prisma LEdui en Copilot
+Cuando has hecho la observación de todo el alumnado puedes llevarte el plan a Copilot.
+1. Pulsa "Descargar mi plan para Copilot" (un archivo de texto).
+2. En Copilot, abre el agente "Prisma LEdui" y, al empezar, sube el archivo con el botón +.
+3. Pregúntale por tu plan o pídele que adapte tu material o cree un material de apoyo.
+El plan lleva tu nombre, el centro, la etapa y cuántos alumnos hay en cada nivel, pero nunca nombres ni números de lista: para saber quiénes son, consulta Prisma LEdui. Si cambia el plan, descárgalo de nuevo.
 
 ## Casos individuales
 Al final aparecen los alumnos que conviene revisar con orientación, además de este plan.`,

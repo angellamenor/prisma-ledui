@@ -45,7 +45,7 @@
   const GUIA = [
     { t: '1 · Observación docente', d: 'Empieza aquí. Marca lo que observas en el aula de cada alumno: unos 3 minutos por alumno.' },
     { t: '2 · Voz del alumnado', d: 'Cuando termines las observaciones, se activa: cada alumno responde un test breve desde un dispositivo o en papel.' },
-    { t: '3 · Plan de clase', d: 'Con las observaciones hechas, tienes las medidas para toda la clase y tu asistente de Copilot.' },
+    { t: '3 · Plan de clase', d: 'Con las observaciones hechas, tienes las medidas para toda la clase y tu plan para el agente de Copilot.' },
   ];
 
   const withTest = $derived(group ? alumnadoConPrueba(pack, group) : []);
@@ -116,7 +116,7 @@
       <span class="tip paso-wrap" class:foco={guia === (withTest.length ? 2 : 1)} data-tip={gate.open || guia !== null ? null : 'Se activa al terminar la observación docente de todo el alumnado'}>
         {#if gate.open}
           <a class="boton-grupo puede" class:activo={vozCompleta || !withTest.length} style:--c="var(--marino)" href={`#/plan/${id}`}>
-            <span class="paso-n">{withTest.length ? 3 : 2}</span><Iconos tipo="plan" size={22} /><span><b>Plan de clase</b><small>medidas y asistente de Copilot</small></span></a>
+            <span class="paso-n">{withTest.length ? 3 : 2}</span><Iconos tipo="plan" size={22} /><span><b>Plan de clase</b><small>medidas y agente de Copilot</small></span></a>
         {:else}
           <span class="boton-grupo" style:--c="var(--marino)" aria-disabled="true" role="link">
             <span class="paso-n">🔒</span><Iconos tipo="plan" size={22} /><span><b>Plan de clase</b><small>tras la observación</small></span></span>

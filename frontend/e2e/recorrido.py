@@ -292,24 +292,16 @@ with sync_playwright() as p:
     expect(doc.locator('.medida', has_text='Implicación')).to_contain_text('LEdui base')
     expect(doc.get_by_role('heading', name='Cómo funciona este plan')).to_be_visible()
     # Transformar los textos para toda la clase con Copilot
-    # Un solo asistente de Copilot para el grupo, con el plan y sin identificar a nadie
-    expect(doc.locator('.copilot-hab h2')).to_have_text('Tu asistente Prisma LEdui en Copilot')
+    # El plan para el agente Prisma LEdui de Copilot: un archivo de texto, sin identificar a nadie
+    expect(doc.locator('.copilot-hab h2')).to_contain_text('agente Prisma LEdui en Copilot')
     with doc.expect_download() as d:
-        doc.get_by_role('button', name='Descargar mi asistente para Copilot').click()
-    zpath = f'{SHOTS}/asistente.zip'
-    d.value.save_as(zpath)
-    assert d.value.suggested_filename == 'prisma-ledui-5-a-prueba.zip', d.value.suggested_filename
-    import zipfile
-    with zipfile.ZipFile(zpath) as z:
-        assert z.namelist() == ['SKILL.md', 'references/adaptar.md', 'references/materiales.md'], z.namelist()
-        skill = z.read('SKILL.md').decode()
-        todo = skill + z.read('references/adaptar.md').decode() + z.read('references/materiales.md').decode()
-    assert skill.startswith('---\nname: prisma-ledui-5-a-prueba\ndescription: "'), skill[:120]
-    assert '| Lingüística | 1 de 3' in skill, 'el plan de clase va dentro'
-    assert 'Docente de Prueba' in skill
+        doc.get_by_role('button', name='1. Descargar mi plan para Copilot').click()
+    assert d.value.suggested_filename == 'Plan-Prisma-LEdui-5-a-prueba.txt', d.value.suggested_filename
+    plan = open(d.value.path(), encoding='utf-8').read()
+    assert '| Lingüística | 2 | 0 | 1 | 0 | Refuerzo sistemático |' in plan, plan
+    assert 'Docente: Docente de Prueba' in plan
     for nombre in ('Ana', 'Luis', 'Pepe', 'Prueba Uno'):
-        assert not re.search(rf'\b{nombre}\b', todo), f'el asistente no debe llevar nombres: {nombre}'
-    assert '{{' not in todo
+        assert not re.search(rf'\b{nombre}\b', plan), f'el plan no debe llevar nombres: {nombre}'
     expect(doc.get_by_role('complementary', name='Ayuda')).to_contain_text('Toda mejora inclusiva ayuda a todo el alumnado')
     doc.screenshot(path=f'{SHOTS}/6-docente-plan.png', full_page=True)
 
