@@ -5,7 +5,8 @@
 import { packVersion, studentItems } from '../lib/content';
 import { registrarMomentoAlumno } from './profiles';
 import { db, type Buzon, type Group, type Session, type SessionLog, type TestResult } from '../lib/db';
-import { decrypt, roomCode, teacherKeyPair } from '../lib/crypto';
+import { decrypt, encryptFor, roomCode, teacherKeyPair } from '../lib/crypto';
+import { nombreCorto } from '../lib/nombres';
 import { teacherLink } from '../lib/relay';
 import { crearSala, recogerRespuestas, confirmarRespuesta, type Compacto } from '../lib/buzon';
 import { barajarTest } from '../alumno/barajar';
@@ -36,6 +37,11 @@ function connect(s: Session) {
     async (m) => {
       if (m.type === 'progress') {
         live.progress[Number(m.num)] = { done: Number(m.done), total: Number(m.total) };
+      } else if (m.type === 'quien') {
+        // «¿Eres…?»: solo el nombre y las iniciales, cifrado para el dispositivo que pregunta
+        const g = (await db.groups()).find(x => x.id === s.groupId);
+        const st = g?.students.find(x => x.num === Number(m.num));
+        if (st && m.pubkey) link?.send({ type: 'soy', id: String(m.id), payload: await encryptFor(m.pubkey as JsonWebKey, { n: nombreCorto(st.nombre) }) });
       } else if (m.type === 'result') {
         // Versiones anteriores de la app del alumnado enviaban el resultado por el relé
         try {

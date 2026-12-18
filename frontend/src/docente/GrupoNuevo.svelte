@@ -1,4 +1,6 @@
 <script lang="ts">
+  // Nombres de etapa más claros al crear el grupo (el contenido publicado no se toca)
+  const ETAPA: Record<string, string> = { fp: 'Formación Profesional', otros: 'Otros (adultos, idiomas, enseñanzas artísticas…)' };
   import { db, newId, type Student } from '../lib/db';
   import { parseClassList } from '../lib/parse';
   import { go } from '../lib/router.svelte';
@@ -32,6 +34,7 @@
     const g = { id: newId(), name: name.trim(), stage, createdAt: new Date().toISOString(), students };
     await db.saveGroup(g);
     void track('class_created', { stage, version: pack.version });
+    try { sessionStorage.setItem('prisma.grupoNuevo', g.id); } catch { /* sin almacenamiento */ }
     go(`/grupo/${g.id}`);
   }
 </script>
@@ -48,7 +51,7 @@
     <label class="campo" style="flex:1 1 180px">Etapa *
       <select bind:value={stage} required>
         <option value="" disabled>Elige la etapa</option>
-        {#each pack.stages as s (s.code)}<option value={s.code}>{s.name}</option>{/each}
+        {#each pack.stages as s (s.code)}<option value={s.code}>{ETAPA[s.code] ?? s.name}</option>{/each}
       </select></label>
   </div>
   {#if noTest}<p class="muted" style="margin:0">En Infantil no hay prueba del alumno: solo respondes tú.</p>{/if}

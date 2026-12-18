@@ -2,6 +2,7 @@
   // Pantalla de inicio e instalación, al estilo del portal de Educación de Castilla-La Mancha:
   // cabecera blanca, franja marino, banda azul con el título y el logo, y contenido a dos columnas.
   import Prisma from '../lib/Prisma.svelte';
+  import Beta from '../lib/Beta.svelte';
   import Creditos from '../lib/Creditos.svelte';
   import RetratoInicio from './RetratoInicio.svelte';
   import DuaMapa from './DuaMapa.svelte';
@@ -20,8 +21,8 @@
       texto: 'Pero el ruido del aula la desborda, el trabajo en grupo la bloquea y un error inesperado acaba con su sesión.',
       necesita: 'Necesita apoyo en la regulación emocional y sensorial, y en lo social.' },
     { nombre: 'José', informe: 'Sin informe', retrato: { piel: '#C98B5E', pelo: '#1E1A18', camiseta: '#4CAF6A', tipo: 'rizado' as const, gafas: true },
-      titulo: 'Nadie lo ha valorado',
-      texto: 'Su tutora ve que, como Pedro, se pierde con las instrucciones abiertas y no sabe por dónde empezar.',
+      titulo: 'Nadie lo ha detectado',
+      texto: 'Es tímido y no da problemas de conducta, así que nadie ha mirado más allá. Su tutora ve que, como Pedro, se pierde con las instrucciones abiertas y no sabe por dónde empezar.',
       necesita: 'Necesita apoyo en la estructura de la tarea, aunque no tenga informe.' },
   ];
 
@@ -66,6 +67,7 @@
     <div class="cont fila">
       <!-- Logo de la Junta: sustituir public/logo-castilla-la-mancha.png por el archivo oficial en alta resolución -->
       <img class="jccm-logo" src="logo-castilla-la-mancha.png" alt="Castilla-La Mancha" width="104" height="68">
+      <span class="aviso-beta"><Beta /> Versión en pruebas</span>
       <nav class="menu" aria-label="Apartados">
         {#each TABS as [t, nombre] (t)}
           <button type="button" class:activo={tab === t} aria-current={tab === t ? 'page' : undefined} onclick={() => ir(t)}>{nombre}</button>
@@ -116,6 +118,7 @@
       <div class="logo-grande" aria-hidden="true">
         <Prisma size={150} title="" />
         <span class="nombre">Prisma <b>LEdui</b></span>
+        <Beta grande />
       </div>
     </div>
   </section>
@@ -253,6 +256,7 @@
   .pregunta[open] .mas::after { transform: rotate(0); }
   .pregunta p { margin: 0; padding: 0 20px 18px 72px; font-size: 16px; line-height: 1.6; color: var(--tinta); }
   .marco-nota { margin-top: 18px; font-size: 14px; }
+  .aviso-beta { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--gris); margin-right: auto; margin-left: 14px; }
   .por-que { display: flex; flex-direction: column; gap: 22px; }
   .por-que h2 { margin-bottom: 0; }
   .textos { align-items: start; gap: 28px; }

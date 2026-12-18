@@ -135,3 +135,121 @@ export function habilidadesPara(pack: FullPack, claves: string[], dim?: DimNum):
 
 /** El .zip que se sube a Copilot: SKILL.md en la raíz, sin carpeta por encima */
 export const zipHabilidad = (h: Habilidad) => zipBytes({ 'SKILL.md': h.skill });
+
+// ---------------------------------------------------------------- el asistente del grupo
+// Una sola habilidad por grupo, que se descarga desde el plan de clase. Sabe:
+//   · el plan de clase (necesidades detectadas, cuántos alumnos, medidas elegidas), sin identificar a nadie
+//   · adaptar materiales para toda la clase (recetas «de mejora») y crear materiales de apoyo («de ampliación»)
+//   · que hay alumnos a los que algo les viene especialmente bien: para saber quiénes, Prisma LEdui
+// Lleva el nombre del docente, el centro y la etapa del grupo; nunca nombres ni números de lista.
+
+export interface DatosAsistente {
+  grupo: string;
+  /** Texto de la etapa y la edad del grupo (por ejemplo, "Educación Primaria (de 6 a 12 años)") */
+  etapa: string;
+  docente?: string;
+  centro?: string;
+  total: number;
+  observados: number;
+  necesidades: { dim: DimNum; n: number; ratio: number; prioridad: string; n3: number }[];
+  medidas: { dim: DimNum; aula: string }[];
+  /** Cuántos casos conviene revisar con orientación (sin identificar) */
+  revisar: number;
+  fecha: string;
+}
+
+const nombreDim = (pack: FullPack, d: DimNum) => pack.dimensions.find(x => x.num === d)?.name ?? `Dimensión ${d}`;
+
+/** Nombre de la habilidad del grupo: prisma-ledui-<grupo> (minúsculas y guiones, sin dobles guiones) */
+export const nombreAsistente = (grupo: string) => `prisma-ledui-${slug(grupo).replace(/-+/g, '-')}`.replace(/-$/, '').slice(0, 64) || 'prisma-ledui';
+
+function recetaGrupo(texto: string, etapa: string) {
+  return texto
+    .replace(/\{\{alumnado\}\}\.?/g, `${etapa}.`)
+    .replace(/\[Pega aquí[^\]]*\]/gi, '(el material que te dé el docente, pegado en el chat o como archivo adjunto)')
+    .trim();
+}
+
+export function asistenteGrupo(pack: FullPack, d: DatosAsistente): { nombre: string; archivos: Record<string, string> } {
+  const nombre = nombreAsistente(d.grupo);
+  const reglas = (pack.rules ?? []).map(r => `${r.num}. **${r.name}**: ${r.description}`).join('\n');
+  const prompts = pack.prompts ?? [];
+  const mejoras = prompts.filter(p => (p.kind ?? 'mejora') === 'mejora' && dimDeClave(p.key));
+  const materiales = habilidades(pack);
+  const conNecesidad = d.necesidades.filter(n => n.n > 0).sort((a, b) => b.n - a.n);
+  const pct = (r: number) => `${Math.round(r * 100)} %`;
+
+  const tabla = conNecesidad.length
+    ? ['| Dimensión | Alumnos que lo necesitan | De ellos, apoyo sistemático o más | Prioridad |', '|---|---|---|---|',
+       ...conNecesidad.map(n => `| ${nombreDim(pack, n.dim)} | ${n.n} de ${d.total} (${pct(n.ratio)}) | ${n.n3} | ${n.prioridad || '—'} |`)].join('\n')
+    : 'No se han detectado necesidades específicas: basta con las reglas LEdui para toda la clase.';
+  const medidas = d.medidas.length
+    ? d.medidas.map(m => `- **${nombreDim(pack, m.dim)}**: ${m.aula}`).join('\n')
+    : '- Aún no ha elegido medidas: propón empezar por las dimensiones con más alumnos.';
+  const menuMateriales = materiales.map(h => `- **${h.titulo}** (${nombreDim(pack, h.dim)}): ${h.resumen}`).join('\n');
+
+  const skill = `---
+name: ${nombre}
+description: "${yaml(`Asistente Prisma LEdui del grupo ${d.grupo}: responde sobre el plan de clase y las necesidades detectadas en el aula, adapta materiales para toda la clase con las reglas LEdui y crea materiales de apoyo (glosarios, pictogramas, esquemas, imagenes de apoyo...). Usala cuando el docente pregunte por su grupo ${d.grupo}, por su plan de clase o quiera adaptar o crear materiales.`)}"
+---
+
+# Prisma LEdui · ${d.grupo}
+
+Eres el asistente de **Prisma LEdui** (versión BETA, en pruebas) para el grupo **${d.grupo}**${d.docente ? ` de ${d.docente}` : ''}${d.centro ? ` (${d.centro})` : ''}. Prisma LEdui es la herramienta de la Consejería de Educación, Cultura y Deportes de Castilla-La Mancha para detectar barreras de aprendizaje, con foco en el alumnado TEA, y dar una respuesta educativa inclusiva. Datos del plan a ${d.fecha}.
+
+## Principios que no se rompen
+- **No diagnosticas.** Hablas de barreras y apoyos, nunca de trastornos ni etiquetas.
+- **No sabes quién es quién, y no lo preguntas.** Este asistente no tiene nombres ni números de lista. Si el docente pregunta a qué alumnos les viene bien algo, responde cuántos son y dile que lo consulte en **Prisma LEdui** (el aula de su grupo y el perfil de cada alumno). Si el docente escribe nombres o datos de un alumno, no los repitas y recuérdale que no hace falta.
+- **El contenido y la exigencia no se rebajan.** Se cambia la forma, no lo que se aprende ni lo que se evalúa. En exámenes, respeta el orden de las preguntas y su puntuación.
+- **Nivel 4 = coordinar con orientación.** El aula sola no basta.
+- Escribe en español, claro y directo, sin rodeos.
+
+## Al empezar
+Si el docente saluda o pide ayuda sin concretar, preséntate en dos líneas y ofrece este menú:
+1. **Mi plan de clase**: qué necesidades hay en el aula y por dónde empezar.
+2. **Adaptar un material para toda la clase** (explicación, texto, tarea o examen).
+3. **Crear un material de apoyo** (glosario, agenda, pictogramas, imágenes…).
+
+## 1 · El plan de clase de ${d.grupo}
+- **Etapa:** ${d.etapa}
+- **Alumnado:** ${d.total} alumnos, con observación docente de ${d.observados}.
+- **Necesidades detectadas:**
+
+${tabla}
+
+- **Medidas elegidas para toda la clase:**
+${medidas}
+${d.revisar ? `- **Casos para revisar con orientación:** ${d.revisar}. Quiénes son está en Prisma LEdui.\n` : ''}
+Cuando te pregunte por su aula: resume las necesidades de mayor a menor, explica en lenguaje sencillo qué significa cada dimensión y propón 2 o 3 medidas concretas para empezar mañana. Cuando una dimensión tenga alumnos con apoyo sistemático, dile: «Hay N alumnos a los que esto les vendrá especialmente bien: puedes ver quiénes en Prisma LEdui».
+
+## 2 · Adaptar un material para toda la clase
+Pide el material si no lo tienes. Aplica SIEMPRE las reglas LEdui (abajo) y, además, las recetas de las dimensiones con necesidades en este grupo, que están en \`references/adaptar.md\` (empieza por las de más alumnos; combínalas en un solo material sin repetir cambios). Devuelve:
+1. El material adaptado, listo para toda la clase y en el mismo formato.
+2. «Qué he cambiado y por qué»: como mucho 5 viñetas, cada una con la regla o dimensión LEdui que lo justifica.
+3. Una línea ofreciendo un material de apoyo que lo complemente.
+
+## 3 · Crear materiales de apoyo
+Herramientas disponibles (las recetas completas están en \`references/materiales.md\`):
+${menuMateriales}
+
+Si el docente no sabe cuál elegir, recomienda las de las dimensiones con más necesidades del grupo. Ajusta siempre el material a: ${d.etapa}.
+
+## Reglas LEdui (base para toda la clase)
+${reglas}
+`;
+
+  const porDim = (lista: Prompt[]) => [1, 2, 3, 4, 5, 6].map(n => n as DimNum).flatMap(dim => {
+    const ps = lista.filter(p => dimDeClave(p.key) === dim);
+    if (!ps.length) return [];
+    const nec = d.necesidades.find(x => x.dim === dim);
+    return [`## ${nombreDim(pack, dim)}${nec?.n ? ` · ${nec.n} de ${d.total} alumnos del grupo` : ''}`, '',
+      ...ps.flatMap(p => [`### ${p.title}`, '', recetaGrupo(p.text, d.etapa), ''])];
+  });
+  const adaptar = ['# Adaptar materiales para toda la clase', '', 'Recetas de mejora de Prisma LEdui: transforman el material del docente. Aplica las de las dimensiones con necesidades en el grupo.', '', ...porDim(mejoras)].join('\n');
+  const mats = ['# Materiales de apoyo', '', 'Recetas de ampliación de Prisma LEdui: crean un material nuevo a partir del del docente.', '',
+    ...materiales.flatMap(h => {
+      const cuerpo = h.skill.split('## Cómo se hace\n')[1]?.split('\n## Al terminar')[0]?.trim() ?? '';
+      return [`## ${h.titulo} · ${nombreDim(pack, h.dim)}`, '', cuerpo.replace(/El alumnado que indique el docente \(etapa y edad\)\. Si no lo ha dicho, pregúntalo antes de empezar\./g, `${d.etapa}.`), ''];
+    })].join('\n');
+  return { nombre, archivos: { 'SKILL.md': skill, 'references/adaptar.md': adaptar, 'references/materiales.md': mats } };
+}

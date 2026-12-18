@@ -1,20 +1,20 @@
 <script lang="ts">
   // Plan para toda la clase: parte de la idea de que toda adaptación es útil para todo el grupo.
-  //   1. Medidas de aula y cómo transformar los textos para toda la clase (recetas «de mejora», para Copilot)
-  //   2. Habilidades de Copilot para crear materiales de apoyo (glosarios, pictogramas, imágenes…), para descargar
+  //   1. Medidas de aula para toda la clase
+  //   2. Un solo asistente de Copilot para el grupo (habilidad SKILL.md): sabe el plan, adapta y crea materiales
   import { db, type Group, type Teacher } from '../lib/db';
   import { dimName, type FullPack } from '../lib/content';
   import { track } from '../lib/usage';
   import { groupSummary, rankMeasures, type DimNum } from '../engine';
   import Hexagono from './Hexagono.svelte';
   import { colorDim } from './colores';
-  import TarjetaIndicacion from './TarjetaIndicacion.svelte';
   import { groupProfiles, planGate, type StudentProfile } from './profiles';
   import { fechaArchivo, fechaCorta, nombreArchivo, nombreCorto } from '../lib/nombres';
   import CabeceraImpresion from './CabeceraImpresion.svelte';
-  import HabilidadesCopilot from './HabilidadesCopilot.svelte';
   import ComoInstalar from './ComoInstalar.svelte';
-  import { dimDeClave } from '../lib/habilidades';
+  import { asistenteGrupo, nombreAsistente } from '../lib/habilidades';
+  import { textoAlumnado } from './alumnado';
+  import { zipBytes, descargar } from '../lib/zip';
 
   let { id, pack }: { id: string; pack: FullPack } = $props();
 
@@ -58,20 +58,27 @@
   const archivo = $derived(nombreArchivo('Plan', group?.name, teacher?.centro, fechaArchivo(lastData ?? new Date())));
   const kind = (d: DimNum) => pack.dimensions.find(x => x.num === d)?.kind ?? 'support';
   const measure = (d: DimNum) => pack.class_measures?.find(m => m.dimension === d);
-  // Transformaciones de textos de cada dimensión (recetas «de mejora»), primero la clave
-  const mejoras = (d: DimNum) => (pack.prompts ?? []).filter(p => (p.kind ?? 'mejora') === 'mejora' && dimDeClave(p.key) === d)
-    .sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
-  // Dimensiones que el grupo necesita: sus habilidades salen primero
-  const necesita = $derived(summary.filter(s => s.need > 0).map(s => s.dim));
+  // El asistente de Copilot del grupo: plan de clase (sin identificar a nadie) + herramientas
+  let bajado = $state(false);
+  function bajarAsistente() {
+    if (!group) return;
+    const a = asistenteGrupo(pack, {
+      grupo: group.name, etapa: textoAlumnado(group.stage), docente: teacher?.nombre, centro: teacher?.centro,
+      total: group.students.length, observados: gate.observados,
+      necesidades: summary.map(x => ({ dim: x.dim, n: x.need, ratio: x.ratio, prioridad: x.priority, n3: (x.distribution[3] ?? 0) + (x.distribution[4] ?? 0) })),
+      medidas: chosen.flatMap(d => { const m = measure(d); return m ? [{ dim: d, aula: m.classroom }] : []; }),
+      revisar: review.length, fecha: fechaCorta(new Date().toISOString()),
+    });
+    descargar(`${a.nombre}.zip`, zipBytes(a.archivos));
+    bajado = true;
+    void track('prompt_copied', { stage: group.stage, version: pack.version, ref: 'asistente-grupo' });
+  }
 
   async function toggle(d: DimNum) {
     const on = chosen.includes(d);
     chosen = on ? chosen.filter(x => x !== d) : [...chosen, d];
     await db.savePlan(id, $state.snapshot(chosen));
     if (!on) void track('measure_added', { stage: group?.stage, version: pack.version, ref: measure(d)?.key ?? `dim:${d}` });
-  }
-  function copiada(key: string) {
-    void track('prompt_copied', { stage: group?.stage, version: pack.version, ref: key });
   }
   const pct = (r: number) => `${Math.round(r * 100)} %`;
 </script>
@@ -128,11 +135,10 @@
     </div>
 
     <h2>Medidas para toda la clase</h2>
-    <span class="muted" style="margin-top:-12px">Ordenadas por número de alumnos que las necesitan. Cada una dice qué hacer en el aula y cómo transformar tus textos con Copilot para todo el grupo. Añade al plan las que vayas a aplicar.</span>
+    <span class="muted" style="margin-top:-12px">Ordenadas por número de alumnos que las necesitan. Añade al plan las que vayas a aplicar: tu asistente de Copilot las tendrá en cuenta.</span>
     <div class="medidas">
       {#each ranked as s (s.dim)}
         {@const m = measure(s.dim)}
-        {@const ms = mejoras(s.dim)}
         {@const on = chosen.includes(s.dim)}
         <article class="medida" class:on>
           <div class="botonera">
@@ -142,13 +148,7 @@
           </div>
           {#if m}
             <div class="bloque"><span class="etq ok">En el aula</span><span>{m.classroom}</span></div>
-            {#if ms.length}
-              <details class="textos no-print">
-                <summary><span class="etq">Con Copilot</span> Transforma tus textos para toda la clase <span class="muted">({ms.length})</span></summary>
-                <p class="muted nota-textos">Copia la orientación, abre Copilot y pega tu explicación, texto, tarea o examen: lo reescribe para todo el grupo.</p>
-                <div class="lista-textos">{#each ms as pr (pr.key)}<TarjetaIndicacion prompt={pr} stage={group.stage} alCopiar={() => copiada(pr.key)} />{/each}</div>
-              </details>
-            {/if}
+
           {:else}
             <span class="muted">Medida pendiente de redactar en esta versión del contenido.</span>
           {/if}
@@ -162,7 +162,7 @@
         <h2>Además, casos para revisar con orientación</h2>
         <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">
           {#each review as r (r.student.num)}
-            <li><a href={`#/perfil/${id}/${r.student.num}`}><span class="no-print">{r.student.nombre}</span><span class="solo-print">{nombreCorto(r.student.nombre)}</span></a> · {[...(r.orientacion.activa ? ['barreras persistentes en varias áreas en las dos aplicaciones del curso'] : []),
+            <li><a href={`#/perfil/${id}/${r.student.num}`}>{nombreCorto(r.student.nombre)}</a> · {[...(r.orientacion.activa ? ['barreras persistentes en varias áreas en las dos aplicaciones del curso'] : []),
                 ...r.profile!.review.map(x => `${x.reason === 'level3' ? 'nivel 3' : x.reason === 'discrepancy' ? 'discrepancia' : 'posible nivel 4'} en ${dimName(pack, x.dim)}`)].join(', ')}</li>
           {/each}
         </ul>
@@ -170,14 +170,28 @@
     {/if}
   {/if}
 
+  {#if gate.open}
   <section class="copilot-hab">
-    <div class="cab-hab">
-      <h2>Materiales de apoyo con Copilot</h2>
-      <p>Habilidades para que Copilot cree, a partir de tu material, recursos de refuerzo: glosarios, pictogramas, esquemas, imágenes de apoyo… No llevan ningún dato tuyo, del grupo ni del alumnado.</p>
+    <div class="asistente">
+      <img src="icon-192.png" alt="" width="72" height="72" class="logo-as">
+      <div class="cab-hab">
+        <h2>Tu asistente Prisma LEdui en Copilot</h2>
+        <p>Llévate el plan a Copilot y transforma todo esto con IA. Tu asistente de <b>{group.name}</b>:</p>
+        <ul class="sabe">
+          <li>responde sobre tu plan de clase: qué necesidades hay en tu aula y por dónde empezar;</li>
+          <li>adapta tus explicaciones, textos, tareas y exámenes para toda la clase;</li>
+          <li>crea materiales de apoyo: glosarios, agendas, pictogramas, esquemas, imágenes…;</li>
+          <li>te avisa de qué materiales les vendrán especialmente bien a algunos alumnos. Quiénes son lo ves aquí, en Prisma LEdui: el asistente no lleva nombres ni números de lista.</li>
+        </ul>
+        <button type="button" class="btn bajar-as" onclick={bajarAsistente}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>
+          {bajado ? 'Descargado · descargar otra vez' : 'Descargar mi asistente para Copilot'}</button>
+        <span class="muted nombre-as">{nombreAsistente(group.name)}.zip · si cambias el plan, descárgalo y súbelo de nuevo</span>
+      </div>
     </div>
     <ComoInstalar />
-    <HabilidadesCopilot {pack} recomendadas={gate.open ? necesita : []} />
   </section>
+  {/if}
 {/if}
 
 <style>
@@ -195,15 +209,15 @@
   .bloque { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
   .etq { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: var(--bruma); color: #2A3FA8; flex-shrink: 0; }
   .etq.ok { background: var(--hoja-fondo); color: var(--hoja-osc); }
-  .textos { width: 100%; font-size: 14px; }
-  .textos summary { cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 500; color: var(--marino); list-style: none; }
-  .textos summary::-webkit-details-marker { display: none; }
-  .textos summary::after { content: '▾'; margin-left: auto; color: var(--gris); }
-  .textos[open] summary::after { content: '▴'; }
-  .nota-textos { margin: 8px 0; font-size: 13px; }
-  .lista-textos { display: flex; flex-direction: column; gap: 8px; }
   .copilot-hab { display: flex; flex-direction: column; gap: 14px; margin-top: 10px; padding: 22px; border-radius: 16px; background: linear-gradient(180deg, #F2F4FD, #FFF 70%); border: 1px solid #DCE2F6; }
   .cab-hab h2 { margin: 0 0 4px; }
+  .asistente { display: flex; gap: 20px; align-items: flex-start; }
+  .logo-as { border-radius: 18px; box-shadow: 0 6px 18px rgba(28,42,80,.18); flex-shrink: 0; }
+  .sabe { margin: 8px 0 14px; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 15px; color: var(--tinta); }
+  .bajar-as { background: var(--marino); color: #FFF; border-radius: 999px; min-height: 50px; padding: 0 26px; font-size: 16px; font-weight: 700; gap: 10px; display: inline-flex; align-items: center; }
+  .bajar-as:hover { background: var(--azul-jccm); }
+  .nombre-as { display: block; margin-top: 6px; font-size: 12.5px; }
+  @media (max-width: 640px) { .asistente { flex-direction: column; } }
   .cab-hab p { margin: 0; color: var(--gris); font-size: 15px; }
   @media print { .medida:not(.on) { display: none; } .copilot-hab { display: none; } }
 </style>

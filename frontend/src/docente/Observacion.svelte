@@ -1,10 +1,10 @@
 <script lang="ts">
+  import { nombreCorto } from '../lib/nombres';
   import { db, type Group } from '../lib/db';
   import { observationItems, dimName, type FullPack } from '../lib/content';
   import { go } from '../lib/router.svelte';
   import { track } from '../lib/usage';
   import { registrarMomentoAlumno } from './profiles';
-  import AvatarAlumno from './AvatarAlumno.svelte';
   import { colorDim } from './colores';
   import type { DimNum, TeacherAnswers } from '../engine';
 
@@ -59,8 +59,7 @@
   <div>
     <a href={`#/grupo/${id}`}>← {group.name}</a>
     <div class="titular">
-      <span class="retrato"><AvatarAlumno num={student.num} estado="curso" retrato /></span>
-      <div><h1>Observación · {student.nombre}</h1>
+      <div><h1>Observación · {nombreCorto(student.nombre)}</h1>
     <span class="muted">{marcadas === 0 ? 'Todas en "Nunca"' : `${marcadas} de ${items.length} conductas observadas`}</span></div>
     </div>
   </div>
@@ -91,7 +90,7 @@
       {@const sig = group.students.find(s => s.num === proximo)}
       <button type="button" class="btn primario validar" disabled={guardando} onclick={() => validar(true)}>
         Validar y próximo alumno
-        <small class="sig">nº {proximo}{sig ? ` · ${sig.nombre.split(',')[1]?.trim() ?? sig.nombre}` : ''}</small> →</button>
+        <small class="sig">nº {proximo}{sig ? ` · ${nombreCorto(sig.nombre)}` : ''}</small> →</button>
     {/if}
   </div>
 {:else}
@@ -101,7 +100,6 @@
 <style>
   .sig { font-weight: 400; opacity: .85; font-size: 13px; }
   .titular { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
-  .retrato { width: 64px; height: 68px; flex-shrink: 0; }
   .dim { border-top: 6px solid var(--c); }
   .dim h2 { display: flex; align-items: center; gap: 10px; }
   .dim h2::before { content: ''; width: 14px; height: 14px; border-radius: 4px; background: var(--c); }

@@ -61,30 +61,26 @@ El alumnado entra en la prueba solo con su número de lista. Si en tu clase se u
 
 Son obligatorios el nombre del grupo, la etapa y al menos un alumno.`,
 
-  grupo: `## El orden
-1. Observación docente: pulsa el botón del ojo. Va al primer alumno pendiente.
-2. Dar voz al alumnado: se activa cuando has validado la observación de todo el grupo. El recuadro de arriba te dice en qué punto estás.
+  grupo: `## Tres pasos, en orden (arriba a la derecha)
+1. Observación docente: va al primer alumno pendiente.
+2. Dar voz al alumnado: se activa cuando has hecho la observación de todo el grupo.
+3. Plan de clase: las medidas para toda la clase y tu asistente de Copilot. También se activa con la observación de todo el grupo.
+El paso que toca ahora se ilumina.
 
 ## El aula de un vistazo
-Cada ficha es un alumno, con su nombre y las iniciales de sus apellidos.
-- Hexágono gris y dormido: falta tu observación. Al pulsar, la abres.
-- Hexágono despierto, con colores: ya está tu observación. Los sectores resaltados son las dimensiones que conviene atender.
+Cada ficha es un alumno, con su número de lista, su nombre y las iniciales de sus apellidos.
+- Hexágono gris y dormido: falta tu observación. Al pulsar, la haces.
+- Hexágono despierto, con colores: ya está tu observación. Al pulsar, ves sus orientaciones. Los sectores resaltados son las dimensiones que conviene atender.
 - Fondo azul claro: tu observación hecha. Fondo verde: además, el alumno ha dado su voz.
-- Ojo: tu observación. Persona hablando: la voz del alumnado. Son los mismos iconos de los botones de arriba.
-
-Con la observación hecha, al pulsar una ficha eliges "Editar observaciones" o "Ver orientaciones".
+- Ojo: tu observación. Persona hablando: la voz del alumnado.
+- "Valorar con orientación": barreras persistentes en varias áreas en los dos momentos del curso.
 
 ## Dar voz al alumnado
-Se abre aquí mismo: código, QR (también puedes pulsarlo, es un enlace) y "Proyectar en el aula". Si no hay dispositivos, dentro tienes la opción de hacerlo en papel.
-- Mientras esperan, los hexágonos parecen esperar; cuando un alumno se conecta, su ficha se pone naranja claro, su hexágono habla y arriba ves cuántas preguntas lleva (por ejemplo, 7/18).
+Se abre aquí mismo: código, QR (también puedes pulsarlo) y "Proyectar en el aula". Si no hay dispositivos, dentro tienes la opción de hacerlo en papel.
+- Cada alumno escribe el código y su número de lista, y la app le pregunta "¿Eres…?" para que confirme que es él.
+- Mientras esperan, los hexágonos parecen esperar; cuando un alumno responde, su ficha se pone naranja claro y ves cuántas preguntas lleva.
 - Funciona aunque los dispositivos no estén en la misma red: cada alumno envía solo su número de lista y sus respuestas, cifradas para tu equipo.
 - Si cierras la sesión antes de tiempo, lo que llegue después se recoge al volver al grupo (durante 30 días).
-
-## Organizar clase
-Pulsa "Organizar clase" y arrastra cada ficha a su sitio (o toca la ficha y después el sitio). Se guarda sola. La vista "Lista" muestra lo mismo en una tabla.
-
-## Plan para toda la clase
-Aparece cuando empiezas tu observación y se activa cuando has hecho la de todo el alumnado.
 
 ## Editar o borrar el grupo
 Desde Mis grupos.`,
@@ -142,11 +138,8 @@ Es información de contexto: no cuenta en el nivel.
 ## Fichas
 Solo aparecen para los niveles 2 y 3. Cada ficha tiene tres orientaciones "En el aula" y un bloque "Con IA".
 
-## Con IA: toda la clase y refuerzo
-- Los textos (explicaciones, tareas, exámenes) se adaptan para toda la clase: está en el plan de clase.
-- Aquí tienes el refuerzo para este alumno: habilidades de Copilot que crean materiales de apoyo (un glosario, una agenda, pictogramas, imágenes…).
-- Descárgala y, en Copilot, ve a Complementos → Agregar → Cargar habilidad. Solo se instala una vez y sirve para cualquier alumno y grupo.
-- Las habilidades no llevan ningún dato tuyo, del grupo ni del alumno. Cuando la uses, nunca escribas nombres: basta con la etapa y la edad.
+## Con IA
+Todo lo que te llevas a Copilot está en el plan de clase: allí descargas tu asistente Prisma LEdui del grupo, que adapta los textos para toda la clase y crea los materiales de apoyo. En cada ficha verás qué materiales de apoyo le vendrán especialmente bien a este alumno: pídeselos a tu asistente.
 
 ## Imprimir
 Con "Imprimir el perfil". La hoja lleva el nombre del alumno con las iniciales de sus apellidos, el grupo, tus datos, el centro y las fechas del test y de la observación. Al guardar como PDF, el nombre de archivo ya viene puesto (por ejemplo, Ana_EU_Grupo_Centro_2026-12-02).`,
@@ -161,16 +154,16 @@ Con "Imprimir el perfil". La hoja lleva el nombre del alumno con las iniciales d
 Cuando has hecho la observación docente de todo el alumnado.
 
 ## Las medidas para toda la clase
-Cada medida dice qué hacer "En el aula" y, en "Con Copilot · Transforma tus textos para toda la clase", las orientaciones para reescribir tus explicaciones, textos, tareas o exámenes con Copilot: copia, abre Copilot y pega tu material. Ya llevan la etapa y la edad del grupo, nunca datos del alumnado.
+Cada medida dice qué hacer "En el aula". Las que añadas al plan las tiene en cuenta tu asistente de Copilot.
 
 Añade al plan las que vayas a aplicar; puedes imprimirlo. Al imprimir se incluyen el grupo, tus datos y los del centro, y el nombre de archivo propuesto ya los lleva.
 
-## Materiales de apoyo con Copilot
-Habilidades para que Copilot cree recursos de refuerzo a partir de tu material: glosarios, agendas, pictogramas, esquemas, imágenes de apoyo… Salen primero las recomendadas para tu grupo.
-1. Descarga la habilidad (.zip, no hace falta abrirlo).
+## Tu asistente Prisma LEdui en Copilot
+Cuando has hecho la observación de todo el alumnado, puedes descargar un asistente para Copilot con tu plan de clase. Responde sobre las necesidades de tu aula, adapta tus materiales para toda la clase y crea materiales de apoyo (glosarios, pictogramas, imágenes…).
+1. Pulsa "Descargar mi asistente para Copilot" (un .zip; no hace falta abrirlo).
 2. En Copilot: Complementos → Agregar → Cargar habilidad.
-3. En un chat nuevo, pide el material con tus palabras y adjunta o pega el tuyo.
-No llevan ningún dato tuyo, del grupo ni del alumnado.
+3. En un chat nuevo, pregúntale por tu plan de clase o pídele un material y adjunta el tuyo.
+Lleva tu nombre, el centro, la etapa y cuántos alumnos necesitan cada apoyo, pero nunca nombres ni números de lista: para saber quiénes son, consulta Prisma LEdui. Si cambias el plan, descárgalo y súbelo de nuevo.
 
 ## Casos individuales
 Al final aparecen los alumnos que conviene revisar con orientación, además de este plan.`,

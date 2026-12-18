@@ -4,7 +4,7 @@
   // Las respuestas van cifradas con la clave del docente y solo llevan el número de lista y,
   // por posición, la respuesta de cada pregunta. Llegan aunque no se esté en la misma red.
   import { db, type ItemTelemetry } from '../lib/db';
-  import { encryptFor } from '../lib/crypto';
+  import { encryptFor, decrypt, teacherKeyPair } from '../lib/crypto';
   import { studentLink } from '../lib/relay';
   import { verSala, enviarRespuesta, type Compacto } from '../lib/buzon';
   import { packVersion, studentItems, type UITestItem } from '../lib/content';
@@ -13,9 +13,10 @@
   import { barajarTest } from './barajar';
   import { colorDim } from '../docente/colores';
   import Prisma from '../lib/Prisma.svelte';
+  import Beta from '../lib/Beta.svelte';
   import Creditos from '../lib/Creditos.svelte';
 
-  type Fase = 'entrar' | 'cargando' | 'test' | 'confirmar' | 'enviando' | 'fin' | 'error';
+  type Fase = 'entrar' | 'cargando' | 'quien' | 'test' | 'confirmar' | 'enviando' | 'fin' | 'error';
   let fase = $state<Fase>('entrar');
   let codeInput = $state('');
   let numInput = $state('');
@@ -44,11 +45,26 @@
   // ¿Quedó un envío pendiente? Se reintenta solo.
   db.outbox().then(o => { if (o) { room = o.room; num = o.num; fase = 'enviando'; void enviar(); } });
 
-  // El relé en directo solo sirve para que el docente vea el progreso; si falla, el test sigue
+  // El relé en directo sirve para preguntar «¿quién soy?» al equipo del docente y para que vea el progreso.
+  // Si falla, el test sigue igual: las respuestas van por el buzón.
+  let soy = $state<string | null>(null);
+  let claveAlumno: { privateKey: CryptoKey; publicJwk: JsonWebKey } | null = null;
+  let esperaQuien: ReturnType<typeof setTimeout> | undefined;
+  const idQuien = crypto.randomUUID();
   function connect() {
     link?.close();
-    link = studentLink(room, () => {}, () => sendProgress(), (o) => (online = o));
+    link = studentLink(room, async (m) => {
+      if (m.type === 'soy' && m.id === idQuien && claveAlumno && fase === 'cargando') {
+        try { soy = (await decrypt<{ n: string }>(claveAlumno.privateKey, String(m.payload))).n; } catch { soy = null; }
+        clearTimeout(esperaQuien); fase = 'quien';
+      }
+    }, () => {
+      if (fase === 'cargando' && claveAlumno) link?.send({ type: 'quien', id: idQuien, num, pubkey: claveAlumno.publicJwk });
+      else sendProgress();
+    }, (o) => (online = o));
   }
+  function noSoyYo() { link?.close(); link = null; soy = null; numInput = ''; fase = 'entrar'; }
+  function siSoyYo() { fase = 'test'; sendProgress(); }
 
   let reintento: ReturnType<typeof setTimeout> | undefined;
   async function enviar() {
@@ -82,9 +98,14 @@
       const p = await packVersion(meta.version);
       items = barajarTest(studentItems(p, meta.stage), `${room}-${num}`);
       idx = 0; answers = {};
-      fase = 'test';
-      connect();
-    } catch { fase = 'error'; message = 'No se ha podido cargar el test. Avisa a tu profe.'; }
+    } catch { fase = 'error'; message = 'No se ha podido cargar el test. Avisa a tu profe.'; return; }
+    // ¿Eres…? El equipo del docente responde con el nombre corto, cifrado para este dispositivo.
+    // Si no responde en unos segundos, se confirma solo con el número de lista.
+    soy = null;
+    claveAlumno = await teacherKeyPair();
+    connect();
+    clearTimeout(esperaQuien);
+    esperaQuien = setTimeout(() => { if (fase === 'cargando') fase = 'quien'; }, 4000);
   }
 
   function sendProgress(fin = false) { link?.send({ type: 'progress', num, done: fin ? items.length : idx, total: items.length }); }
@@ -120,7 +141,7 @@
     {/key}
   {:else}
     <div class="centro">
-      <Prisma size={64} />
+      <span class="logo-alumno"><Prisma size={64} /><Beta /></span>
 
       {#if fase === 'entrar'}
         <h1>¡Hola! Vamos a empezar</h1>
@@ -135,6 +156,16 @@
 
       {:else if fase === 'cargando'}
         <h1>Conectando…</h1>
+
+      {:else if fase === 'quien'}
+        <div class="quien">
+          <h1>{soy ? `¿Eres ${soy}?` : `¿Eres el número ${num} de la lista?`}</h1>
+          {#if soy}<p class="texto">Número de lista {num}</p>{/if}
+          <div class="si-no">
+            <button type="button" class="btn grande-si" onclick={siSoyYo}>Sí</button>
+            <button type="button" class="btn grande-no" onclick={noSoyYo}>No</button>
+          </div>
+        </div>
 
       {:else if fase === 'confirmar'}
         <div class="listo-enviar">
@@ -182,4 +213,10 @@
   .terminar { min-height: 84px; min-width: min(440px, 88vw); font-size: 32px; font-weight: 700; border-radius: 999px; background: #2E8A4E; color: #FFF; border: 0; box-shadow: 0 10px 28px rgba(28,42,80,.22); }
   .terminar:hover { background: #26773F; }
   .volver { font: inherit; font-size: 17px; background: none; border: 0; color: var(--gris); text-decoration: underline; cursor: pointer; margin-top: 6px; }
+  .logo-alumno { display: inline-flex; align-items: center; gap: 10px; }
+  .quien { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .si-no { display: flex; gap: 18px; margin-top: 8px; }
+  .grande-si, .grande-no { min-width: 150px; min-height: 72px; font-size: 28px; font-weight: 700; border-radius: 999px; border: 0; }
+  .grande-si { background: #2E8A4E; color: #FFF; }
+  .grande-no { background: #FFF; color: var(--marino); border: 3px solid #C9CEEB; }
 </style>

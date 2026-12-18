@@ -6,10 +6,7 @@
   import { track } from '../lib/usage';
   import { activeCoexistence, isProvisional, level4Dims, sheetsFor, type DimNum, type Level, type Profile } from '../engine';
   import Hexagono from './Hexagono.svelte';
-  import AvatarAlumno from './AvatarAlumno.svelte';
   import { colorDim } from './colores';
-  import HabilidadesCopilot from './HabilidadesCopilot.svelte';
-  import ComoInstalar from './ComoInstalar.svelte';
   import { habilidadesPara } from '../lib/habilidades';
   import { buildProfile, registrarMomento } from './profiles';
   import { claveMomento, momentoDe, valorarConOrientacion, type Seguimiento } from '../engine';
@@ -104,7 +101,7 @@
       <a href={`#/grupo/${id}`}>← {group.name}</a>
       <button type="button" class="btn secundario peq" onclick={() => print()}>Imprimir el perfil</button>
     </div>
-    <div class="botonera"><span class="retrato no-print"><AvatarAlumno num={student.num} estado="curso" retrato /></span><h1><span class="no-print">{student.nombre}</span><span class="solo-print">Perfil de {nombreCorto(student.nombre)}</span></h1>
+    <div class="botonera"><h1><span class="no-print">{nombreCorto(student.nombre)}</span><span class="solo-print">Perfil de {nombreCorto(student.nombre)}</span></h1>
       {#each profile.review as r (r.reason + r.dim)}<span class="chip revisar">Revisar · {dimName(pack, r.dim)}: {reasonText[r.reason]}</span>{/each}
     </div>
     <span class="muted">{result ? 'prueba recibida' : 'sin prueba del alumno: cuenta solo tu observación'} · {obs ? 'observación hecha' : 'observación pendiente'} · contenido {pack.version}</span>
@@ -191,9 +188,9 @@
             </div>
             <div class="bloque">
               <strong>Con IA</strong>
-              <p class="para-todos">Los textos se adaptan <b>para toda la clase</b>: en el <a href={`#/plan/${id}`}>plan de clase</a> tienes cómo transformarlos con Copilot. Aquí, el <b>refuerzo para este alumno</b> con materiales de apoyo:</p>
-              <HabilidadesCopilot {pack} compacto lista={habilidadesPara(pack, s.sheet.prompts, s.dim)} />
-              <ComoInstalar breve />
+              <p class="para-todos">Todo lo que te llevas a Copilot está en el <a href={`#/plan/${id}`}>plan de clase</a>: descarga allí tu <b>asistente Prisma LEdui</b> del grupo. Adapta los textos para toda la clase y crea los materiales de apoyo.</p>
+              <p class="refuerzo">A este alumno le vendrán especialmente bien estos materiales de apoyo. Pídeselos a tu asistente:</p>
+              <ul class="mats">{#each habilidadesPara(pack, s.sheet.prompts, s.dim) as h (h.nombre)}<li><b>{h.titulo}</b> · {h.resumen}</li>{/each}</ul>
             </div>
           </div>
         {:else}
@@ -232,7 +229,6 @@
   .seguimiento { display: flex; gap: 6px 14px; flex-wrap: wrap; font-size: 13px; }
   .dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; align-items: start; }
   .punto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
-  .retrato { width: 60px; height: 64px; flex-shrink: 0; }
   .ficha { border-left: 8px solid var(--c); }
   .tarjeta { border: 1px solid var(--linea); border-top: 6px solid var(--marino); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .fichas { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
@@ -241,4 +237,6 @@
   .revisado { font: inherit; font-size: 12px; padding: 2px 10px; border-radius: 999px; border: 1px solid #E0A93A; background: #FFF; color: #8A5A00; cursor: pointer; }
   .revisado:hover { background: #FFF6E5; }
   .para-todos { margin: 0; font-size: 14px; background: #EEF1FD; border-left: 4px solid var(--azul-jccm); padding: 8px 12px; color: var(--marino); }
+  .refuerzo { margin: 4px 0 0; font-size: 14px; color: var(--tinta); }
+  .mats { margin: 0; padding-left: 20px; font-size: 14px; display: flex; flex-direction: column; gap: 4px; }
 </style>

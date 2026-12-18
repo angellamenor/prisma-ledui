@@ -5,6 +5,7 @@
   import { track } from '../lib/usage';
   import { install, REQUIRE_INSTALL } from '../lib/install.svelte';
   import Prisma from '../lib/Prisma.svelte';
+  import Beta from '../lib/Beta.svelte';
   import Creditos from '../lib/Creditos.svelte';
   import { live, resumeSession } from './session.svelte';
   import Instalar from './Instalar.svelte';
@@ -70,7 +71,7 @@
   <div class="marco">
     <div class="principal">
       <header class="app-header">
-        <a class="marca" href="#/" style="display:flex;align-items:center;gap:10px"><Prisma size={34} title="" />Prisma <span>LEdui</span></a>
+        <a class="marca" href="#/" style="display:flex;align-items:center;gap:10px"><Prisma size={34} title="" />Prisma <span>LEdui</span><Beta /></a>
         <span style="margin-left:auto"></span>
         {#if live.session}<a class="en-directo" href={`#/grupo/${live.session.groupId}`}><i aria-hidden="true"></i>Test en curso</a>{/if}
         {#if center && teacher}

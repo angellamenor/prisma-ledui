@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { nombreCorto } from '../lib/nombres';
   // Test del alumnado en papel, para centros donde no se usan dispositivos en el aula.
   // 1. Imprimir: una hoja por alumno (solo su número de lista), con las preguntas y las opciones en su propio orden.
   // 2. Pasar las respuestas: a mano, alumno a alumno, o pegando lo que devuelve Copilot a partir de las hojas escaneadas.
@@ -126,7 +127,7 @@ Reglas:
         <h3>A mano</h3>
         <label class="campo">Nº de lista
           <select bind:value={num} onchange={() => { marcas = {}; aviso = ''; }}>
-            {#each group.students as s (s.num)}<option value={s.num}>{s.num} · {s.nombre}{hechos.has(s.num) ? ' ✓' : ''}</option>{/each}
+            {#each group.students as s (s.num)}<option value={s.num}>{s.num} · {nombreCorto(s.nombre)}{hechos.has(s.num) ? ' ✓' : ''}</option>{/each}
           </select>
         </label>
         <ol class="rejilla">

@@ -1,7 +1,7 @@
 <script lang="ts">
   // Presentación animada que aparece una vez, al pulsar "Empezar": explica los tres pasos.
   import { onDestroy } from 'svelte';
-  import AvatarAlumno from './AvatarAlumno.svelte';
+  import HexAlumno from './HexAlumno.svelte';
 
   let { onclose }: { onclose: () => void } = $props();
 
@@ -44,7 +44,7 @@
           </div>
         {:else if escena === 1}
           <div class="avatares">
-            {#each [3, 6, 9] as n, i (n)}<div class="av"><AvatarAlumno num={n} estado={estado(i)} progreso={Math.max(0, Math.min(1, (t - i) / 3))} /></div>{/each}
+            {#each [3, 6, 9] as n, i (n)}<div class="av"><HexAlumno niveles={{ 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1 }} voz={estado(i) === 'fin' ? null : estado(i) === 'curso' ? 'habla' : 'espera'} progreso={Math.max(0, Math.min(1, (t - i) / 3))} /></div>{/each}
             <div class="docente"><svg viewBox="0 0 48 60"><rect x="4" y="6" width="40" height="50" rx="6" /><path d="M14 22l5 5 11-11M14 38h20M14 46h14" /></svg></div>
           </div>
         {:else}

@@ -13,6 +13,12 @@ Mensajes (JSON):
   tutor → servidor   {"type":"ack","id":"<uuid>"}
   servidor → alumno  {"type":"ack","id":"<uuid>"}
   servidor → alumno  {"type":"teacher_offline"}  si no hay tutor
+  alumno → servidor  {"type":"quien","id":"<uuid>","num":4,"pubkey":<JWK del alumno>}
+  servidor → tutor   lo mismo, tal cual
+  tutor → servidor   {"type":"soy","id":"<uuid>","payload":"<cifrado>"}
+  servidor → alumno  lo mismo (solo a quien preguntó)
+     Para que el alumno confirme «¿Eres Ana P. U.?». El nombre corto va cifrado con la clave
+     del alumno: el servidor no lo ve ni lo guarda.
 El servidor nunca interpreta «payload»: va cifrado con la clave pública del tutor.
 """
 import re
@@ -83,6 +89,11 @@ async def relay(ws: WebSocket, room: str, role: str):
                     student = pending.pop(str(msg.get("id")), None)
                     if student:
                         await _safe_send(student, {"type": "ack", "id": msg["id"]})
+                elif t == "soy":
+                    student = pending.pop(str(msg.get("id")), None)
+                    payload = str(msg.get("payload", ""))
+                    if student and len(payload) <= 4_000:
+                        await _safe_send(student, {"type": "soy", "id": msg["id"], "payload": payload})
         except WebSocketDisconnect:
             pass
         finally:
@@ -111,6 +122,20 @@ async def relay(ws: WebSocket, room: str, role: str):
                     except (KeyError, TypeError, ValueError):
                         continue
                     await _safe_send(teacher, {"type": "progress", "num": num, "done": done, "total": total})
+                continue
+            if t == "quien":
+                pub = msg.get("pubkey")
+                try:
+                    num = int(msg["num"])
+                except (KeyError, TypeError, ValueError):
+                    continue
+                if not teacher or not isinstance(pub, dict) or len(str(pub)) > MAX_JWK:
+                    await _safe_send(ws, {"type": "teacher_offline", "id": msg.get("id")})
+                    continue
+                mid = str(msg.get("id", ""))[:64]
+                pending[mid] = ws
+                my_ids.add(mid)
+                await _safe_send(teacher, {"type": "quien", "id": mid, "num": num, "pubkey": pub})
                 continue
             if t != "result" or len(str(msg.get("payload", ""))) > MAX_PAYLOAD:
                 await ws.send_json({"type": "error", "reason": "invalid"})

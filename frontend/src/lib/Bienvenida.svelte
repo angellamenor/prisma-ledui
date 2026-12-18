@@ -2,6 +2,7 @@
   // Animación de entrada: la luz llega al prisma y se forma el arcoíris.
   // Una vez por sesión; se puede saltar con un toque o una tecla; se omite si el sistema pide menos movimiento.
   import Prisma from './Prisma.svelte';
+  import Beta from './Beta.svelte';
   let { ondone }: { ondone: () => void } = $props();
   let leaving = $state(false);
   let finished = false;
@@ -23,6 +24,7 @@
   <div class="escena"><Prisma size={420} animated wide /></div>
   <span class="nombre">Prisma <b>LEdui</b></span>
   <span class="lema">Cada alumno, su luz</span>
+  <span class="beta-splash"><Beta grande /> Versión en pruebas</span>
 </button>
 
 <style>
@@ -35,4 +37,7 @@
   .lema { font-family: 'Atkinson Hyperlegible Next', sans-serif; font-size: 17px; color: #C8D2EA; animation: aparece .6s ease 2s both; }
   @keyframes aparece { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
   @media (prefers-reduced-motion: reduce) { .nombre, .lema { animation: none; } }
+  .beta-splash { display: inline-flex; align-items: center; gap: 12px; color: #FFE2A8; font-size: 16px; letter-spacing: .04em; opacity: 0; animation: aparece-beta .6s ease-out 1.2s forwards; }
+  @keyframes aparece-beta { to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .beta-splash { animation: none; opacity: 1; } }
 </style>

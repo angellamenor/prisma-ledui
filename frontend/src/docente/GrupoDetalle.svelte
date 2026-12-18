@@ -16,13 +16,7 @@
   let orientar = $state(new Set<number>());
   let niveles = $state<Record<number, Record<number, number>>>({});
   // Vista del grupo: el aula (fichas colocadas como en clase) o la lista
-  let vista = $state<'aula' | 'lista'>((() => { try { return localStorage.getItem('prisma.vistaGrupo') === 'lista' ? 'lista' : 'aula'; } catch { return 'aula'; } })());
-  function cambiarVista(v: 'aula' | 'lista') { vista = v; try { localStorage.setItem('prisma.vistaGrupo', v); } catch { /* sin almacenamiento */ } }
-  async function guardarAsientos(asientos: Record<number, number>, columnas: number) {
-    if (!group) return;
-    group = { ...$state.snapshot(group), asientos, columnas };
-    await db.saveGroup($state.snapshot(group));
-  }
+
 
   async function load() {
     group = (await db.groups()).find(g => g.id === id) ?? null;
@@ -45,6 +39,9 @@
   // Con la sesión abierta, cada test que llega actualiza la ficha
   $effect(() => { if (live.session?.groupId === id && live.received.length) void load(); });
   let errorVoz = $state('');
+  // Recién creado: una página con los tres pasos antes de ver el aula
+  let inicio = $state((() => { try { return sessionStorage.getItem('prisma.grupoNuevo') === id; } catch { return false; } })());
+  function cerrarInicio() { inicio = false; try { sessionStorage.removeItem('prisma.grupoNuevo'); } catch { /* sin almacenamiento */ } }
 
   const withTest = $derived(group ? alumnadoConPrueba(pack, group) : []);
   const sessionHere = $derived(live.session?.groupId === id);
@@ -64,6 +61,7 @@
       voz: sessionHere && !test ? (prog ? 'habla' : 'espera') : null,
       progreso: prog ? prog.done / Math.max(1, prog.total) : 0,
       hechas: prog ? `${prog.done}/${prog.total}` : undefined,
+      orientar: orientar.has(st.num),
     } satisfies EstadoFicha];
   })) as Record<number, EstadoFicha>);
   const aAtender = $derived(Object.values(fichas).filter(f => f.obs && f.niveles && Math.max(...Object.values(f.niveles)) >= 3).length);
@@ -82,6 +80,26 @@
   <p class="muted">Cargando…</p>
 {:else if group === null}
   <div class="aviso error">No se encuentra el grupo en este equipo.</div>
+{:else if inicio}
+  <section class="inicio-grupo">
+    <a href="#/">← Mis grupos</a>
+    <h1>{group.name} está listo</h1>
+    <p class="muted">Tres pasos, en este orden. Los tienes siempre arriba a la derecha del grupo.</p>
+    <ol class="tres">
+      <li style:--c="var(--azul-jccm)"><span class="paso-n">1</span><Iconos tipo="ojo" size={40} />
+        <b>Observación docente</b><span>Marca lo que observas en el aula de cada alumno. Unos 3 minutos por alumno.</span></li>
+      {#if withTest.length}
+        <li style:--c="var(--naranja)"><span class="paso-n">2</span><Iconos tipo="voz" size={40} />
+          <b>Voz del alumnado</b><span>Cuando termines las observaciones, cada alumno responde un test breve desde un dispositivo o en papel (12–15 min).</span></li>
+      {/if}
+      <li style:--c="var(--marino)"><span class="paso-n">{withTest.length ? 3 : 2}</span><Iconos tipo="plan" size={40} />
+        <b>Plan de clase</b><span>Las medidas para toda la clase y tu asistente de Copilot para adaptar y crear materiales.</span></li>
+    </ol>
+    <div class="botonera">
+      <a class="btn fuerte" href={`#/observacion/${id}/${group.students[0]?.num ?? 1}`} onclick={cerrarInicio}>Empezar: 1. Observación docente →</a>
+      <button type="button" class="btn secundario" onclick={cerrarInicio}>Ver el grupo</button>
+    </div>
+  </section>
 {:else}
   <div class="cab-grupo">
     <div>
@@ -91,31 +109,29 @@
     </div>
     <div class="botones-grupo">
       {#if siguienteObs}
-        <a class="boton-grupo" style:--c="var(--azul-jccm)" href={`#/observacion/${id}/${siguienteObs}`}>
-          <Iconos tipo="ojo" /><span><b>Observación docente</b><small>{obsHechas} de {group.students.length}</small></span></a>
+        <a class="boton-grupo activo" style:--c="var(--azul-jccm)" href={`#/observacion/${id}/${siguienteObs}`}>
+          <span class="paso-n">1</span><Iconos tipo="ojo" size={22} /><span><b>Observación docente</b><small>{obsHechas} de {group.students.length} · sigue por el nº {siguienteObs}</small></span></a>
       {:else}
-        <span class="boton-grupo hecho" style:--c="#2E9D52"><Iconos tipo="ojo" /><span><b>Observación completa</b><small>{obsHechas} de {group.students.length}</small></span></span>
+        <span class="boton-grupo hecho" style:--c="#2E9D52"><span class="paso-n">✓</span><Iconos tipo="ojo" size={22} /><span><b>Observación completa</b><small>{obsHechas} de {group.students.length}</small></span></span>
       {/if}
       {#if withTest.length}
-        <button type="button" class="boton-grupo" style:--c="var(--naranja)" disabled={!todasObs} aria-pressed={sessionHere}
-          title={todasObs ? '' : 'Antes, completa la observación docente de todo el alumnado'} onclick={darVoz}>
-          <Iconos tipo="voz" /><span><b>{sessionHere ? 'Voz en curso' : 'Dar voz al alumnado'}</b><small>{testsHechos} de {group.students.length}</small></span></button>
+        <span class="tip" data-tip={todasObs ? null : 'Primero haz la observación docente de todo el alumnado (paso 1)'}>
+          <button type="button" class="boton-grupo" class:activo={todasObs && !vozCompleta} style:--c="var(--naranja)" aria-disabled={!todasObs} aria-pressed={sessionHere}
+            onclick={() => { if (todasObs) void darVoz(); }}>
+            <span class="paso-n">{vozCompleta ? '✓' : '2'}</span><Iconos tipo="voz" size={22} /><span><b>{sessionHere ? 'Voz en curso' : 'Dar voz al alumnado'}</b><small>{testsHechos} de {group.students.length}</small></span></button>
+        </span>
       {/if}
+      <span class="tip" data-tip={gate.open ? null : 'Disponible cuando hayas hecho la observación docente de todo el alumnado (paso 1)'}>
+        {#if gate.open}
+          <a class="boton-grupo" class:activo={vozCompleta || !withTest.length} style:--c="var(--marino)" href={`#/plan/${id}`}>
+            <span class="paso-n">3</span><Iconos tipo="plan" size={22} /><span><b>Plan de clase</b><small>medidas y asistente de Copilot</small></span></a>
+        {:else}
+          <span class="boton-grupo" style:--c="var(--marino)" aria-disabled="true" role="link">
+            <span class="paso-n">3</span><Iconos tipo="plan" size={22} /><span><b>Plan de clase</b><small>tras la observación</small></span></span>
+        {/if}
+      </span>
     </div>
   </div>
-
-  {#if !sessionHere && !(todasObs && (vozCompleta || !withTest.length))}
-    <div class="aviso-paso" class:listo={todasObs}>
-      {#if !todasObs}
-        <Iconos tipo="ojo" size={22} />
-        <p><b>Empieza por tu observación docente</b> ({obsHechas} de {group.students.length}).
-          {#if withTest.length}Cuando hayas validado la de todo el alumnado podrás dar voz al alumnado con el test.{/if}</p>
-      {:else}
-        <Iconos tipo="voz" size={22} />
-        <p><b>Observación completa. Ya puedes dar voz al alumnado.</b> Pulsa «Dar voz al alumnado»: cada alumno responde el test desde un dispositivo (12–15 min).</p>
-      {/if}
-    </div>
-  {/if}
 
   {#if errorVoz}<div class="aviso error">{errorVoz}</div>{/if}
   {#if sessionHere}<PanelVoz {group} onclose={load} />{/if}
@@ -124,42 +140,9 @@
     <span class="dato"><span class="ic obs"><Iconos tipo="ojo" size={15} /></span> Tu observación <b>{obsHechas}/{group.students.length}</b></span>
     {#if withTest.length}<span class="dato"><span class="ic voz"><Iconos tipo="voz" size={15} /></span> Voz del alumnado <b>{testsHechos}/{group.students.length}</b></span>{/if}
     <span class="dato"><span class="ic atn">●</span> A ayudar <b>{aAtender}</b></span>
-    <span class="vistas" role="group" aria-label="Vista">
-      <button type="button" aria-pressed={vista === 'aula'} onclick={() => cambiarVista('aula')}>Aula</button>
-      <button type="button" aria-pressed={vista === 'lista'} onclick={() => cambiarVista('lista')}>Lista</button>
-    </span>
   </div>
 
-  {#if vista === 'aula'}
-    <Aula {group} estado={fichas} onguardar={guardarAsientos} />
-  {:else}
-  <div class="scroll-x">
-    <table class="tabla">
-      <thead><tr><th>Nº</th><th>Apellidos, nombre</th><th>Tu observación</th>{#if withTest.length}<th>Voz del alumno</th>{/if}<th>Perfil</th></tr></thead>
-      <tbody>
-        {#each group.students as s (s.num)}
-          {@const st = status[s.num]}
-          {@const listo = !!st?.obs}
-          <tr class:listo>
-            <td class="mono">{s.num}</td>
-            <td>{s.nombre}</td>
-            <td>
-              {#if st?.obs}<a class="btn peq obs-ok" href={`#/observacion/${id}/${s.num}`} title="Revisar la observación">✓ Hecha</a>
-              {:else}<a class="btn peq obs-falta" href={`#/observacion/${id}/${s.num}`}>Completar</a>{/if}
-            </td>
-            {#if withTest.length}
-              <td>{#if st?.test}<span class="estado-ok">✓ {st.papel ? 'En papel' : 'Recibido'}</span>{:else}<span class="muted">—</span>{/if}</td>
-            {/if}
-            <td>
-              {#if st?.obs}<a class="btn peq ver listo" href={`#/perfil/${id}/${s.num}`}>Ver perfil</a>{:else}<span class="muted" title="El perfil se abre con tu observación">Falta tu observación</span>{/if}
-              {#if orientar.has(s.num)}<span class="chip revisar" title="Barreras persistentes en varias áreas en los dos momentos del curso">Valorar con orientación</span>{/if}
-            </td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
-  </div>
-  {/if}
+  <Aula {group} estado={fichas} />
 
   <details class="historial">
     <summary><h2>Historial del test en el aula</h2><span class="muted">{history.length === 0 ? 'ninguna todavía' : history.length === 1 ? '1 sesión' : `${history.length} sesiones`}</span></summary>
@@ -186,28 +169,6 @@
     {/if}
   </details>
 
-  {#if obsHechas > 0}
-  <section class="plan" class:abierto={gate.open}>
-    <svg class="icono" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 41.3 14v20L24 44 6.7 34V14Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M24 4v40M6.7 14 41.3 34M41.3 14 6.7 34" stroke="currentColor" stroke-width="1.5" opacity=".45"/></svg>
-    <div class="cuerpo">
-      <h2>Plan para toda la clase</h2>
-      <p>Toda mejora pensada para un alumno suele ser útil para toda la clase.</p>
-      {#if !gate.open}
-        <div class="umbral" role="img" aria-label={`${gate.observados} de ${gate.total} observaciones`}>
-          <span class="relleno" style:width={`${(gate.observados / Math.max(1, gate.total)) * 100}%`}></span>
-        </div>
-        <span class="nota">Disponible cuando hayas hecho la observación de todo el alumnado. Llevas {gate.observados} de {gate.total}.</span>
-      {:else}
-        <span class="nota">Con la observación de todo el alumnado.</span>
-      {/if}
-    </div>
-    {#if gate.open}
-      <a class="btn ir" href={`#/plan/${id}`}>Ver el plan de aula</a>
-    {:else}
-      <button type="button" class="btn ir" disabled>Ver el plan de aula</button>
-    {/if}
-  </section>
-  {/if}
 
 {/if}
 
@@ -225,40 +186,31 @@
   .boton-grupo:disabled { border-color: #D5D9E8; color: #A9B0C6; cursor: not-allowed; box-shadow: none; }
   .boton-grupo:disabled span, .boton-grupo:disabled small { color: #A9B0C6; }
   .boton-grupo.hecho { cursor: default; box-shadow: none; }
-  .aviso-paso { display: flex; align-items: center; gap: 14px; padding: 12px 18px; border-radius: 12px; background: #EEF2FF; border-left: 5px solid var(--azul-jccm); color: var(--azul-jccm); }
-  .aviso-paso p { margin: 0; color: var(--tinta); font-size: 15px; }
-  .aviso-paso.listo { background: #FFF2EA; border-left-color: var(--naranja); color: var(--naranja); }
+  .boton-grupo { padding: 9px 20px 9px 9px; }
+  .boton-grupo b { font-size: 16px; }
+  .paso-n { width: 30px; height: 30px; border-radius: 50%; background: var(--c); color: #FFF !important; display: inline-flex !important; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; flex-shrink: 0; }
+  .boton-grupo[aria-disabled="true"] { border-color: #D5D9E8; color: #A9B0C6; cursor: not-allowed; box-shadow: none; }
+  .boton-grupo[aria-disabled="true"] span, .boton-grupo[aria-disabled="true"] small { color: #A9B0C6; }
+  .boton-grupo[aria-disabled="true"] .paso-n { background: #C6CBDB; }
+  /* El paso que toca ahora llama la atención */
+  .boton-grupo.activo { background: var(--c); color: #FFF; animation: llama 2.2s ease-in-out infinite; }
+  .boton-grupo.activo span, .boton-grupo.activo small { color: #FFF; }
+  .boton-grupo.activo .paso-n { background: #FFF; color: var(--c) !important; }
+  @keyframes llama { 0%, 100% { box-shadow: 0 4px 14px rgba(28,42,80,.18), 0 0 0 0 color-mix(in srgb, var(--c) 45%, transparent); } 50% { box-shadow: 0 4px 14px rgba(28,42,80,.18), 0 0 0 8px color-mix(in srgb, var(--c) 0%, transparent); } }
+  @media (prefers-reduced-motion: reduce) { .boton-grupo.activo { animation: none; } }
+  .tip { position: relative; display: inline-flex; }
+  .inicio-grupo { display: flex; flex-direction: column; gap: 14px; }
+  .inicio-grupo h1 { margin: 4px 0 0; }
+  .tres { list-style: none; margin: 10px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  .tres li { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 26px 22px 22px; border-radius: 18px; background: color-mix(in srgb, var(--c) 8%, #FFF); border: 2px solid var(--c); color: var(--c); }
+  .tres li .paso-n { position: absolute; top: -16px; left: 18px; width: 36px; height: 36px; font-size: 18px; box-shadow: 0 3px 10px rgba(28,42,80,.2); }
+  .tres b { font-size: 20px; color: var(--marino); }
+  .tres li > span:last-child { font-size: 15px; line-height: 1.5; color: var(--tinta); }
+  .tip[data-tip]:hover::after, .tip[data-tip]:focus-within::after { content: attr(data-tip); position: absolute; top: calc(100% + 8px); right: 0; z-index: 8; width: 250px; padding: 10px 12px; border-radius: 10px;
+    background: var(--marino); color: #FFF; font-size: 13.5px; line-height: 1.4; box-shadow: 0 10px 24px rgba(28,42,80,.25); }
   .resumen { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font-size: 14px; color: var(--gris); }
   .resumen .ic { display: inline-flex; vertical-align: -3px; }
   .ic.obs { color: var(--azul-jccm); } .ic.voz { color: var(--naranja); } .ic.atn { color: #E0A21B; }
-  .vistas { margin-left: auto; display: inline-flex; border: 1px solid var(--linea); border-radius: 999px; overflow: hidden; }
-  .vistas button { background: #FFF; border: 0; padding: 6px 16px; font: inherit; font-size: 14px; cursor: pointer; color: var(--gris); }
-  .vistas button[aria-pressed="true"] { background: var(--marino); color: #FFF; }
-  @media (max-width: 760px) { .vistas { margin-left: 0; } }
-  .estado-ok { display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 500; }
-  .estado-ok { background: #C9F2D3; color: #146B32; }
-  .obs-falta { background: #FFF; color: #B3261E; border: 2px solid #E7847B; }
-  .obs-falta:hover { background: #FDE4E1; }
-  .obs-ok { background: #C9F2D3; color: #146B32; border: 2px solid #C9F2D3; font-weight: 500; }
-  .obs-ok:hover { border-color: #6CC46F; }
-  .ver { background: #FFF; color: var(--azul); border: 2px solid var(--azul); font-weight: 500; }
-  .ver.listo { background: #3FA35B; border-color: #3FA35B; color: #FFF; }
-  .ver.listo:hover { background: #2F8A49; }
-  tr.listo td { background: #F1FBF3; }
-  .plan { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; border-radius: 18px; padding: 22px 26px; background: #F6F7FB; border: 1px dashed #C5CAE0; color: var(--gris); }
-  .plan .icono { width: 52px; height: 52px; flex-shrink: 0; color: #A9B0CC; }
-  .plan .cuerpo { flex: 1 1 320px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-  .plan h2 { color: var(--gris); }
-  .plan p { margin: 0; font-size: 15px; }
-  .plan .nota { font-size: 13px; }
-  .umbral { height: 8px; border-radius: 4px; background: #E2E5EF; overflow: hidden; max-width: 420px; }
-  .umbral .relleno { display: block; height: 100%; background: #8C9BE6; }
-  .plan .ir { min-height: 52px; padding: 0 28px; font-size: 17px; }
-  .plan.abierto { background: linear-gradient(135deg, var(--azul) 0%, var(--azul-osc) 100%); border: 0; color: #FFF; box-shadow: 0 10px 28px rgba(46,58,122,.22); }
-  .plan.abierto .icono { color: #FFF; }
-  .plan.abierto h2 { color: #FFF; }
-  .plan.abierto .nota { color: #D5DCF5; }
-  .plan.abierto .ir { background: #FFF; color: var(--azul-osc); font-weight: 500; }
   .historial { background: var(--panel); border-radius: 14px; padding: 16px 24px; }
   .historial summary { cursor: pointer; display: flex; align-items: baseline; gap: 12px; list-style: none; }
   .historial summary::-webkit-details-marker { display: none; }

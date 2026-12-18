@@ -7,9 +7,9 @@
   <p class="breve">Descarga la habilidad y, en Copilot, ve a <b>Complementos → Agregar → Cargar habilidad</b>. Después, pídele el material y adjunta el tuyo.</p>
 {:else}
   <ol class="pasos-copilot">
-    <li><span class="n">1</span><span><b>Descarga</b> la habilidad que necesites (un archivo .zip). No hace falta abrirlo.</span></li>
-    <li><span class="n">2</span><span>En <b>Copilot</b> (tu cuenta educativa), ve a <b>Complementos → Agregar → Cargar habilidad</b> y sube el .zip. Solo se hace una vez.</span></li>
-    <li><span class="n">3</span><span>En un chat nuevo, pídelo con tus palabras («Hazme un glosario de este tema para 5.º de Primaria») y <b>adjunta o pega tu material</b>.</span></li>
+    <li><span class="n">1</span><span><b>Descarga</b> tu asistente (un archivo .zip). No hace falta abrirlo.</span></li>
+    <li><span class="n">2</span><span>En <b>Copilot</b> (tu cuenta educativa), ve a <b>Complementos → Agregar → Cargar habilidad</b> y sube el .zip. Solo se repite si cambias el plan.</span></li>
+    <li><span class="n">3</span><span>En un chat nuevo, pregúntale («¿Qué necesidades hay en mi aula?») o pídele un material («Hazme un glosario de este tema») y <b>adjunta o pega el tuyo</b>.</span></li>
   </ol>
 {/if}
 

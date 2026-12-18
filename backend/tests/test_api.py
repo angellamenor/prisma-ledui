@@ -82,6 +82,11 @@ def test_relay_forwards_and_acks(client):
             assert teacher.receive_json() == {"type": "result", "id": "m1", "payload": "cifrado..."}
             teacher.send_json({"type": "ack", "id": "m1"})
             assert student.receive_json() == {"type": "ack", "id": "m1"}
+            # ¿Eres…? El tutor responde cifrado y solo a quien preguntó
+            student.send_json({"type": "quien", "id": "q1", "num": 4, "pubkey": KEY})
+            assert teacher.receive_json() == {"type": "quien", "id": "q1", "num": 4, "pubkey": KEY}
+            teacher.send_json({"type": "soy", "id": "q1", "payload": "nombre-cifrado"})
+            assert student.receive_json() == {"type": "soy", "id": "q1", "payload": "nombre-cifrado"}
 
 
 def test_student_waits_for_teacher(client):
