@@ -91,7 +91,6 @@
   {#each view as v (v.s.label)}
     <text x={v.lx} y={v.ly} text-anchor={v.anchor as 'start' | 'middle' | 'end'} font-family="Roboto, sans-serif">
       <tspan font-size="15" font-weight="700" fill={v.enh ? '#8A4700' : v.color}>●</tspan><tspan font-size="15" font-weight="500" fill={v.enh ? '#8A4700' : '#1A1F33'}> {v.s.label}</tspan>
-      <tspan x={v.lx} dy="17" font-size="12.5" fill={v.enh ? '#8A4700' : '#5A6075'}>{v.status}</tspan>
     </text>
   {/each}
 </svg>

@@ -181,7 +181,7 @@
       <div class="dims no-print" role="tablist" aria-label="Dimensiones">
         {#each porDim as g (g.dim)}
           <button type="button" role="tab" class="dim-b" class:on={dimSel === g.dim} aria-selected={dimSel === g.dim} style:--c={colorDim(g.dim)} onclick={() => (dimSel = g.dim)}>
-            <b>{dimCorto(g.dim)}</b><small>{ETIQUETA[g.nivel]}</small></button>
+            <span class="punto-dim" aria-hidden="true"></span>{dimCorto(g.dim)}</button>
         {/each}
       </div>
       {#each porDim as g (g.dim)}
@@ -274,13 +274,11 @@
   .imprimir:hover { color: var(--azul-jccm); border-color: var(--azul-jccm); }
   .dims { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 6px 0 14px; }
   @media (max-width: 760px) { .dims { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  .dim-b { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border-radius: 12px; font: inherit; cursor: pointer; text-align: left;
-    background: #FFF; border: 2px solid color-mix(in srgb, var(--c) 35%, #FFF); border-top: 5px solid var(--c); color: var(--marino); }
-  .dim-b b { font-size: 14.5px; }
-  .dim-b small { font-size: 11.5px; color: var(--gris); }
-  .dim-b:hover { background: color-mix(in srgb, var(--c) 6%, #FFF); }
-  .dim-b.on { background: var(--c); border-color: var(--c); color: #FFF; }
-  .dim-b.on small { color: #FFF; opacity: .9; }
+  .dim-b { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 7px 10px; border-radius: 999px; font: inherit; font-size: 14px; cursor: pointer;
+    background: #FFF; border: 1px solid var(--linea); color: var(--gris); }
+  .dim-b:hover { border-color: var(--c); color: var(--marino); }
+  .dim-b.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 10%, #FFF); color: var(--marino); font-weight: 600; }
+  .punto-dim { width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex-shrink: 0; }
   .grupo-dim.oculta { display: none; }
   .lista-medidas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   .medida-item { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 12px; background: #FFF; border: 1px solid var(--linea); border-left: 5px solid var(--c); }
