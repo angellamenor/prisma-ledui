@@ -221,7 +221,7 @@ with sync_playwright() as p:
     ficha1.click()                                                             # con observación: sus orientaciones
     expect(doc.get_by_role('heading', level=1)).to_contain_text('Ana P. U.')   # anonimizado
     expect(doc.locator('table.tabla tbody tr')).to_have_count(6)
-    niveles = doc.locator('table.tabla tbody tr td:nth-child(3) .nivel').all_inner_texts()
+    niveles = doc.locator('table.tabla tbody tr td:nth-child(2) .nivel').all_inner_texts()
     print('Niveles del perfil:', niveles)
     assert niveles == ['3', '3', '1', '1', '1', '1'], niveles
     expect(doc.locator('table .alerta[title="Revisar: el alumno informa de necesidades no observadas"]')).to_have_count(2)   # alumno alto, docente bajo
@@ -289,7 +289,7 @@ with sync_playwright() as p:
     doc.get_by_role('button', name='Validar', exact=True).click()
     doc.locator('a.boton-grupo', has_text='Plan de clase').click()
     expect(doc.get_by_role('heading', level=1, name='Plan para toda la clase')).to_be_visible()
-    expect(doc.get_by_text('basado en 3 de 3 alumnos')).to_be_visible()
+    expect(doc.locator('p.linea')).to_contain_text('3 de 3 alumnos')            # datos en una sola línea
     expect(doc.get_by_role('button', name=re.compile('plan de aula'))).to_have_count(0)   # el plan se hace solo
     expect(doc.get_by_role('tab', name='Orientaciones a aplicar')).to_have_attribute('aria-selected', 'true')
     expect(doc.locator('.dim-b')).to_have_count(6)                           # una por dimensión, en el orden de siempre

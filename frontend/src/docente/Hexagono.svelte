@@ -20,7 +20,7 @@
   import { colorDim } from './colores';
   let { sectors, mode = 'alumno' }: { sectors: Sector[]; mode?: 'alumno' | 'grupo' } = $props();
 
-  const CX = 220, CY = 165, R = 112;
+  const CX = 220, CY = 178, R = 134;
   const vtx = (i: number, f = 1) => {
     const a = (-90 + 60 * i) * Math.PI / 180;
     return [CX + R * f * Math.cos(a), CY + R * f * Math.sin(a)] as const;
@@ -43,7 +43,7 @@
       f = ALCANCE[Math.max(1, Math.min(4, l))]!;
       fill = s.kind === 'enhancer' ? REACH[l]! : color;
       op = s.kind === 'enhancer' ? 1 : OPACIDAD[l]!;
-      status = (s.kind === 'enhancer' ? reachText[l] : levelText[l]) + (s.provisional ? ' · provisional' : '');
+      status = (s.kind === 'enhancer' ? reachText[l] : levelText[l])!;
     } else {
       const l = Math.max(1, Math.min(4, s.level ?? 1));
       const n = s.count ?? 0;
@@ -62,7 +62,7 @@
   const desc = $derived(view.map(v => `${v.s.label}: ${v.status}`).join('; '));
 </script>
 
-<svg viewBox="-80 0 600 330" width="100%" role="img" aria-label={`Hexágono de ${mode === 'alumno' ? 'necesidades del alumno' : 'necesidades del grupo'}. ${desc}`}>
+<svg viewBox="-90 0 620 360" width="100%" role="img" aria-label={`Hexágono de ${mode === 'alumno' ? 'necesidades del alumno' : 'necesidades del grupo'}. ${desc}`}>
   {#each [0, 1, 2, 3, 4, 5] as i (i)}
     <polygon points={tri(i, 1)} fill="#FFFFFF" stroke="#E0E3EE" stroke-width="1" />
     <polygon points={tri(i, 1)} fill={view[i]?.enh ? '#FFF8EE' : view[i]?.color} fill-opacity={view[i]?.enh ? 1 : 0.07} />
@@ -84,14 +84,14 @@
   {#each [1, 2, 3, 4] as n (n)}
     {@const r = R * (ALCANCE[n - 1]! + ALCANCE[n]!) / 2}
     <g class="anillo">
-      <circle cx={CX} cy={CY - r} r="7.5" fill="#FFFFFF" stroke="#1C2A50" stroke-opacity=".35" />
-      <text x={CX} y={CY - r} text-anchor="middle" dominant-baseline="central" font-family="Roboto, sans-serif" font-size="9.5" font-weight="700" fill="#1C2A50">{n}</text>
+      <circle cx={CX} cy={CY - r} r="8.5" fill="#FFFFFF" stroke="#1C2A50" stroke-opacity=".35" />
+      <text x={CX} y={CY - r} text-anchor="middle" dominant-baseline="central" font-family="Roboto, sans-serif" font-size="10.5" font-weight="700" fill="#1C2A50">{n}</text>
     </g>
   {/each}
   {#each view as v (v.s.label)}
     <text x={v.lx} y={v.ly} text-anchor={v.anchor as 'start' | 'middle' | 'end'} font-family="Roboto, sans-serif">
-      <tspan font-size="13" font-weight="700" fill={v.enh ? '#8A4700' : v.color}>●</tspan><tspan font-size="13" font-weight="500" fill={v.enh ? '#8A4700' : '#1A1F33'}> {v.s.label}</tspan>
-      <tspan x={v.lx} dy="15" font-size="11.5" fill={v.enh ? '#8A4700' : '#5A6075'}>{v.status}</tspan>
+      <tspan font-size="15" font-weight="700" fill={v.enh ? '#8A4700' : v.color}>●</tspan><tspan font-size="15" font-weight="500" fill={v.enh ? '#8A4700' : '#1A1F33'}> {v.s.label}</tspan>
+      <tspan x={v.lx} dy="17" font-size="12.5" fill={v.enh ? '#8A4700' : '#5A6075'}>{v.status}</tspan>
     </text>
   {/each}
 </svg>

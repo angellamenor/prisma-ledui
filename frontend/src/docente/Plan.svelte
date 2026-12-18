@@ -127,7 +127,6 @@
     <div class="botonera" style="justify-content:space-between">
       <h1>Plan para toda la clase</h1>
     </div>
-    <span class="muted">{group.name} · basado en {profiles.length} de {group.students.length} alumnos</span>
   </div>
 
   {#if !gate.open}
@@ -150,18 +149,18 @@
           <h3>Alumnos por nivel</h3>
           <div class="scroll-x">
             <table class="tabla niveles-grupo">
-              <thead><tr><th>Dimensión</th><th title="LEdui base">1 · Base</th><th title="Apoyo puntual">2 · Puntual</th><th title="Apoyo sistemático">3 · Sistemático</th><th title="Con orientación">4 · Orientación</th></tr></thead>
+              <thead><tr><th>Dimensión</th><th title="LEdui base">1</th><th title="Apoyo puntual">2</th><th title="Apoyo sistemático">3</th><th title="Con orientación">4</th></tr></thead>
               <tbody>
                 {#each summary as s (s.dim)}
                   <tr>
-                    <td><span class="punto" style:background={colorDim(s.dim)}></span>{dimName(pack, s.dim)}</td>
+                    <td><span class="punto" style:background={colorDim(s.dim)}></span>{dimCorto(s.dim)}</td>
                     {#each [1, 2, 3, 4] as l (l)}<td class="cifra-n" class:cero={!(s.distribution as Record<number, number>)[l]}>{(s.distribution as Record<number, number>)[l] ?? 0}</td>{/each}
                   </tr>
                 {/each}
               </tbody>
             </table>
           </div>
-          <span class="muted" style="font-size:12px">Número de alumnos de la clase en cada nivel. Todos parten del LEdui base.</span>
+          <span class="muted" style="font-size:12px">Alumnos en cada nivel: 1 Base · 2 Puntual · 3 Sistemático · 4 Orientación.</span>
         </section>
       </div>
     </div>
@@ -243,7 +242,10 @@
 
 <style>
   .punto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
-  .dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; align-items: start; }
+  /* El hexágono manda: ocupa la mayor parte; la tabla, compacta, a su lado */
+  .dos { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(250px, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 860px) { .dos { grid-template-columns: 1fr; } }
+  .niveles-grupo th, .niveles-grupo td { padding: 8px 6px; }
   .tarjeta { border: 1px solid var(--linea); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
   .copilot-hab { display: flex; flex-direction: column; gap: 14px; margin-top: 10px; padding: 22px; border-radius: 16px; background: linear-gradient(180deg, #F2F4FD, #FFF 70%); border: 1px solid #DCE2F6; }
   .cab-hab h2 { margin: 0 0 4px; }

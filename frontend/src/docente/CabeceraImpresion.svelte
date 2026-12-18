@@ -34,14 +34,17 @@
   ]);
 </script>
 
-<section class="cab-impresion" aria-label="Datos del documento">
-  <div class="titulo"><strong>{titulo}</strong><span class="solo-print">Prisma LEdui · impreso el {fechaCorta(new Date())}</span></div>
+<!-- En pantalla, una sola línea discreta; la ficha completa solo al imprimir -->
+<p class="linea no-print" aria-label="Datos del documento">{todas.map(([, v]) => v).filter(v => v && v !== '—').join(' · ')}</p>
+<section class="cab-impresion solo-print" aria-label="Datos del documento para imprimir">
+  <div class="titulo"><strong>{titulo}</strong><span>Prisma LEdui · impreso el {fechaCorta(new Date())}</span></div>
   <dl>
     {#each todas as [k, v] (k)}<div><dt>{k}</dt><dd>{v}</dd></div>{/each}
   </dl>
 </section>
 
 <style>
+  .linea { margin: -6px 0 0; font-size: 13px; color: var(--gris-2, #8A90A8); }
   .cab-impresion { border: 1px solid var(--linea); border-radius: 12px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; background: #FAFBFD; }
   .titulo { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 14px; color: var(--noche); }
   .titulo span { font-size: 12px; color: var(--gris-2); }
@@ -49,6 +52,7 @@
   dl div { display: flex; flex-direction: column; min-width: 0; }
   dt { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--gris-2); }
   dd { margin: 0; font-size: 14px; }
+  @media screen { .cab-impresion { display: none; } }
   @media print {
     .cab-impresion { border-color: #999; background: #FFF; break-inside: avoid; }
     dl { grid-template-columns: repeat(3, 1fr); }

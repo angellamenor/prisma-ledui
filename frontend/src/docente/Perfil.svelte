@@ -128,21 +128,20 @@
       <h3>Niveles por dimensión</h3>
       <div class="scroll-x">
       <table class="tabla">
-        <thead><tr><th>Dimensión</th><th>Alumno · tutor</th><th>Nivel</th><th></th></tr></thead>
+        <thead><tr><th>Dimensión</th><th>Nivel</th><th></th></tr></thead>
         <tbody>
           {#each profile.dims as d (d.dim)}
             {@const lvl = profile.adjusted[d.dim]}
             {@const prov = isProvisional(profile, d.dim)}
             {@const rv = profile.review.find(r => r.dim === d.dim)}
             <tr>
-              <td><span class="punto" style:background={colorDim(d.dim)}></span>{dimName(pack, d.dim)}</td>
-              <td class="muted">{d.student ? d.student.level : '—'} · {d.teacher ? d.teacher.level : '—'}</td>
+              <td><span class="punto" style:background={colorDim(d.dim)}></span>{pack.dimensions.find(x => x.num === d.dim)?.short_name ?? dimName(pack, d.dim)}</td>
               <td style="white-space:nowrap">
-                <span class="nivel n{lvl}" title={prov ? 'Provisional: revisar con orientación' : `Medido ${d.measured}`}>{lvl}</span>
+                <span class="nivel n{lvl}" title={`Alumno ${d.student ? d.student.level : '—'} · docente ${d.teacher ? d.teacher.level : '—'}${prov ? ' · provisional' : ''}`}>{lvl}</span>
                 {#if rv}<span class="alerta" title={`Revisar: ${reasonText[rv.reason]}`} aria-label={`Revisar: ${reasonText[rv.reason]}`}>!</span>{/if}
                 {#if lvl !== d.measured}<span class="muted" style="font-size:12px"> (medido {d.measured})</span>{/if}
               </td>
-              <td style="white-space:nowrap">
+              <td class="ajuste">
                 <button type="button" class="btn secundario peq" aria-label="Bajar nivel" disabled={lvl <= 1} onclick={() => setLevel(d.dim, (lvl - 1) as Level)}>−</button>
                 <button type="button" class="btn secundario peq" aria-label="Subir nivel" disabled={lvl >= (pack.dimensions.find(x => x.num === d.dim)?.kind === 'enhancer' ? 3 : 4)} onclick={() => setLevel(d.dim, (lvl + 1) as Level)}>+</button>
                 {#if profile.review.some(r => r.dim === d.dim)}
@@ -233,7 +232,9 @@
 
 <style>
   .seguimiento { display: flex; gap: 6px 14px; flex-wrap: wrap; font-size: 13px; }
-  .dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; align-items: start; }
+  /* El hexágono manda: ocupa la mayor parte; la tabla, compacta, a su lado */
+  .dos { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 860px) { .dos { grid-template-columns: 1fr; } }
   .punto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
   .ficha { border-left: 8px solid var(--c); }
   .tarjeta { border: 1px solid var(--linea); border-top: 6px solid var(--marino); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -251,4 +252,7 @@
   .cab-fichas { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .imprimir { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 13px; color: var(--gris); background: none; border: 1px solid var(--linea); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
   .imprimir:hover { color: var(--azul-jccm); border-color: var(--azul-jccm); }
+  .ajuste { white-space: nowrap; }
+  .ajuste :global(.btn.peq) { min-width: 30px; min-height: 30px; padding: 0; }
+  .ajuste .revisado { display: block; margin-top: 4px; }
 </style>
