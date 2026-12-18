@@ -12,7 +12,9 @@
   } = $props();
 
   const despierto = $derived(!!niveles);
-  const OP = [0, 0.22, 0.5, 1, 1];
+  const OP = [0, 0.3, 0.55, 0.9, 1];
+  // Como en el perfil: el nivel 1 (LEdui base) llena el interior y cada nivel más hace crecer el sector
+  const RADIO = [0, 21, 25, 29, 31];
   const pt = (i: number, r: number) => { const a = (-90 + 60 * i) * Math.PI / 180; return [32 + r * Math.cos(a), 32 + r * Math.sin(a)] as const; };
   const sector = (i: number, r: number) => { const [x1, y1] = pt(i, r); const [x2, y2] = pt(i + 1, r); return `32,32 ${x1.toFixed(1)},${y1.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`; };
   const interior = [0, 1, 2, 3, 4, 5].map(i => pt(i, 14).map(n => n.toFixed(1)).join(',')).join(' ');
@@ -24,7 +26,7 @@
   <g class="sectores">
     {#each [0, 1, 2, 3, 4, 5] as i (i)}
       {@const alto = despierto && nivel(i) >= 3}
-      <polygon points={sector(i, alto ? 31 : 29)} class:alto
+      <polygon points={sector(i, despierto ? RADIO[nivel(i)]! : 29)} class:alto
         fill={despierto ? colorDim(i + 1) : '#DADDE8'} fill-opacity={despierto ? OP[nivel(i)] : 1}
         stroke="#FFF" stroke-width="1.4" stroke-linejoin="round" />
     {/each}

@@ -280,7 +280,11 @@ with sync_playwright() as p:
     doc.locator('a.boton-grupo', has_text='Plan de clase').click()
     expect(doc.get_by_role('heading', level=1, name='Plan para toda la clase')).to_be_visible()
     expect(doc.get_by_text('basado en 3 de 3 alumnos')).to_be_visible()
-    expect(doc.get_by_role('button', name='✓ En el plan de aula')).to_have_count(2)   # Lingüística y Estructura, propuestas por defecto
+    expect(doc.get_by_role('button', name=re.compile('plan de aula'))).to_have_count(0)   # el plan se hace solo
+    expect(doc.locator('.medida.on')).to_have_count(2)                       # Lingüística y Estructura crecen; el resto, LEdui base
+    expect(doc.locator('.medida').first).to_contain_text('Refuerzo sistemático')
+    expect(doc.locator('.medida', has_text='Implicación')).to_contain_text('LEdui base')
+    expect(doc.get_by_role('heading', name='Cómo funciona este plan')).to_be_visible()
     # Transformar los textos para toda la clase con Copilot
     # Un solo asistente de Copilot para el grupo, con el plan y sin identificar a nadie
     expect(doc.locator('.copilot-hab h2')).to_have_text('Tu asistente Prisma LEdui en Copilot')
@@ -300,9 +304,7 @@ with sync_playwright() as p:
     for nombre in ('Ana', 'Luis', 'Pepe', 'Prueba Uno'):
         assert not re.search(rf'\b{nombre}\b', todo), f'el asistente no debe llevar nombres: {nombre}'
     assert '{{' not in todo
-    doc.get_by_role('button', name='Añadir al plan de aula').first.click()
-    expect(doc.get_by_role('button', name='✓ En el plan de aula')).to_have_count(3)
-    expect(doc.get_by_role('complementary', name='Ayuda')).to_contain_text('Toda mejora pensada para un alumno')
+    expect(doc.get_by_role('complementary', name='Ayuda')).to_contain_text('Toda mejora inclusiva ayuda a todo el alumnado')
     doc.screenshot(path=f'{SHOTS}/6-docente-plan.png', full_page=True)
 
     # ---- Mi perfil: descargar la copia

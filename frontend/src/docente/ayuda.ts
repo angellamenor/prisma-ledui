@@ -103,12 +103,12 @@ Las hojas llevan solo el número de lista, no el nombre.`,
 - En Primaria tu observación pesa un 65 % del resultado; en Secundaria, Bachillerato y FP, un 50 %. Si el alumno no ha hecho la prueba, y en Infantil, cuenta solo tu observación.`,
 
   perfil: `## Cómo leer el hexágono
-Cada sector es una dimensión. Cuanto más relleno e intenso, más apoyo necesita. Un sector vacío no requiere nada específico.
-- Cada dimensión tiene su color, el mismo en la observación, el perfil y el plan de aula.
-- Color suave: apoyo puntual (nivel 2).
-- Color intenso: apoyo sistemático (nivel 3).
-- Color pleno, hasta el borde: con orientación (nivel 4).
-- Implicación se lee igual: más relleno, más apoyo para que se implique (sentido de la tarea, reto ajustado, poder elegir). Incluye al alumno al que la tarea se le queda corta y necesita más reto.
+Cada sector es una dimensión. Todo alumno parte del LEdui base (nivel 1), que llena el interior del hexágono. Cuanto más crece e intensifica un sector, más apoyo necesita.
+- Cada dimensión tiene su color, el mismo en la observación, el perfil y el plan de clase.
+- Interior suave: LEdui base (nivel 1).
+- Más grande: apoyo puntual (nivel 2).
+- Más grande e intenso: apoyo sistemático (nivel 3).
+- Hasta el borde: con orientación (nivel 4).
 
 ## Los niveles
 - 1: base. Le basta con el DUA y el plan para toda la clase.
@@ -144,19 +144,24 @@ Todo lo que te llevas a Copilot está en el plan de clase: allí descargas tu as
 ## Imprimir
 Con "Imprimir el perfil". La hoja lleva el nombre del alumno con las iniciales de sus apellidos, el grupo, tus datos, el centro y las fechas del test y de la observación. Al guardar como PDF, el nombre de archivo ya viene puesto (por ejemplo, Ana_EU_Grupo_Centro_2026-12-02).`,
 
-  plan: `Toda mejora pensada para un alumno suele ser útil para toda la clase. Este plan reúne las medidas que más alumnos necesitan, para aplicarlas a todo el grupo.
+  plan: `El plan de clase reúne, dimensión a dimensión, las medidas para aplicar a todo el grupo.
 
-## Cómo leerlo
-- El hexágono del grupo muestra qué parte de la clase necesita apoyo en cada dimensión.
-- Prioridad alta: lo necesita el 40 % o más de la clase; media: entre el 20 % y el 39 %.
+## Cómo funciona
+Toda mejora inclusiva ayuda a todo el alumnado, tenga o no necesidades reconocidas. El plan se construye solo, dimensión a dimensión:
+- LEdui base: para todas las dimensiones, las reglas LEdui.
+- Refuerzo puntual: si algún alumno necesita apoyo en esa dimensión, se añade su medida de aula.
+- Refuerzo sistemático: si alguno necesita apoyo sistemático, se intensifica.
+- Con orientación: si alguno llega al nivel 4, además se coordina con orientación.
+Se actualiza cada vez que completas observaciones o llegan tests.
+
+## El hexágono del grupo
+Toda la clase parte del LEdui base, que llena el interior. Un sector crece en cuanto algún alumno necesita más apoyo en esa dimensión, hasta su nivel más alto.
 
 ## Cuándo está disponible
 Cuando has hecho la observación docente de todo el alumnado.
 
-## Las medidas para toda la clase
-Cada medida dice qué hacer "En el aula". Las que añadas al plan las tiene en cuenta tu asistente de Copilot.
-
-Añade al plan las que vayas a aplicar; puedes imprimirlo. Al imprimir se incluyen el grupo, tus datos y los del centro, y el nombre de archivo propuesto ya los lleva.
+## Imprimir
+Al imprimir se incluyen el grupo, tus datos y los del centro, y el nombre de archivo propuesto ya los lleva.
 
 ## Tu asistente Prisma LEdui en Copilot
 Cuando has hecho la observación de todo el alumnado, puedes descargar un asistente para Copilot con tu plan de clase. Responde sobre las necesidades de tu aula, adapta tus materiales para toda la clase y crea materiales de apoyo (glosarios, pictogramas, imágenes…).

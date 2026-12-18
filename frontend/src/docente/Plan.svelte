@@ -5,7 +5,7 @@
   import { db, type Group, type Teacher } from '../lib/db';
   import { dimName, type FullPack } from '../lib/content';
   import { track } from '../lib/usage';
-  import { groupSummary, rankMeasures, type DimNum } from '../engine';
+  import { groupSummary, type DimNum } from '../engine';
   import Hexagono from './Hexagono.svelte';
   import { colorDim } from './colores';
   import { groupProfiles, planGate, type StudentProfile } from './profiles';
@@ -20,7 +20,6 @@
 
   let group = $state<Group | null | undefined>(undefined);
   let rows = $state<StudentProfile[]>([]);
-  let chosen = $state<DimNum[]>([]);
   let loaded = $state(false);
   let teacher = $state<Teacher | null>(null);
   db.teacher().then(t => (teacher = t ?? null));
@@ -30,15 +29,20 @@
     if (!group) return;
     rows = await groupProfiles(pack, group);
     loaded = true;
-    const saved = await db.plan(id);
-    // Propuesta inicial: las dimensiones de apoyo que necesita al menos el 20 % de la clase
-    chosen = saved ?? summary.filter(s => s.ratio >= 0.2 && pack.dimensions.find(d => d.num === s.dim)?.kind === 'support').map(s => s.dim);
   }
   load();
 
   const profiles = $derived(rows.flatMap(r => (r.profile ? [r.profile] : [])));
   const summary = $derived(groupSummary(pack, profiles));
-  const ranked = $derived(rankMeasures(summary));
+  // El plan se construye solo, por dimensiones. Todas parten del LEdui base (nivel 1) y crecen
+  // con lo que se ha detectado en el alumnado: con algún apoyo puntual, se añade la medida de aula;
+  // con algún apoyo sistemático, se intensifica; con nivel 4, además, se coordina con orientación.
+  // Idea de fondo: toda mejora inclusiva ayuda a todo el alumnado, tenga o no necesidades reconocidas.
+  const nivelPlan = (x: { distribution: Record<number, number> }) => (x.distribution[4] ? 4 : x.distribution[3] ? 3 : x.distribution[2] ? 2 : 1);
+  const ranked = $derived([...summary].sort((a, b) => nivelPlan(b) - nivelPlan(a) || b.need - a.need || a.dim - b.dim));
+  const reglasDim = (d: DimNum) => (pack.rules ?? []).filter(r => r.dimension_num === d);
+  const pautas = (d: DimNum, nivel: number) => pack.sheets?.find(x => x.dimension === d && x.level === Math.min(3, nivel))?.classroom ?? [];
+  const ETIQUETA = ['', 'LEdui base', 'Refuerzo puntual', 'Refuerzo sistemático', 'Refuerzo sistemático + orientación'];
   const review = $derived(rows.filter(r => r.profile && (r.profile.review.length || r.orientacion.activa)));
   const gate = $derived(planGate(group?.students.length ?? 0, rows.filter(r => r.hasObs).length));
   // Fecha de los datos: la más reciente de los tests y observaciones del grupo
@@ -66,7 +70,7 @@
       grupo: group.name, etapa: textoAlumnado(group.stage), docente: teacher?.nombre, centro: teacher?.centro,
       total: group.students.length, observados: gate.observados,
       necesidades: summary.map(x => ({ dim: x.dim, n: x.need, ratio: x.ratio, prioridad: x.priority, n3: (x.distribution[3] ?? 0) + (x.distribution[4] ?? 0) })),
-      medidas: chosen.flatMap(d => { const m = measure(d); return m ? [{ dim: d, aula: m.classroom }] : []; }),
+      medidas: summary.filter(x => nivelPlan(x) >= 2).map(x => ({ dim: x.dim, aula: [measure(x.dim)?.classroom, ...pautas(x.dim, nivelPlan(x))].filter(Boolean).join(' ') })),
       revisar: review.length, fecha: fechaCorta(new Date().toISOString()),
     });
     descargar(`${a.nombre}.zip`, zipBytes(a.archivos));
@@ -74,12 +78,7 @@
     void track('prompt_copied', { stage: group.stage, version: pack.version, ref: 'asistente-grupo' });
   }
 
-  async function toggle(d: DimNum) {
-    const on = chosen.includes(d);
-    chosen = on ? chosen.filter(x => x !== d) : [...chosen, d];
-    await db.savePlan(id, $state.snapshot(chosen));
-    if (!on) void track('measure_added', { stage: group?.stage, version: pack.version, ref: measure(d)?.key ?? `dim:${d}` });
-  }
+
   const pct = (r: number) => `${Math.round(r * 100)} %`;
 </script>
 
@@ -112,7 +111,7 @@
     <div class="dos">
       <section class="tarjeta">
         <h3>Necesidades del grupo</h3>
-        <Hexagono mode="grupo" sectors={summary.map(s => ({ label: pack.dimensions.find(d => d.num === s.dim)?.short_name ?? '', kind: kind(s.dim), ratio: s.ratio }))} />
+        <Hexagono mode="grupo" sectors={summary.map(s => ({ label: pack.dimensions.find(d => d.num === s.dim)?.short_name ?? '', kind: kind(s.dim), ratio: s.ratio, count: s.need, level: nivelPlan(s) }))} />
       </section>
       <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
         <section class="tarjeta">
@@ -134,25 +133,36 @@
       </div>
     </div>
 
+    <section class="como-plan">
+      <h2>Cómo funciona este plan</h2>
+      <p><b>Toda mejora inclusiva ayuda a todo el alumnado</b>, tenga o no necesidades reconocidas. Por eso el plan se aplica a toda la clase y se construye solo, dimensión a dimensión, con lo que han detectado tu observación y la voz del alumnado:</p>
+      <ol class="escalera">
+        <li style:--o=".3"><b>LEdui base</b><span>Para todas las dimensiones y todo el alumnado: las reglas LEdui.</span></li>
+        <li style:--o=".55"><b>Refuerzo puntual</b><span>Si algún alumno necesita apoyo en una dimensión, se añade su medida de aula.</span></li>
+        <li style:--o=".82"><b>Refuerzo sistemático</b><span>Si alguno necesita apoyo sistemático, la medida se intensifica.</span></li>
+        <li style:--o="1"><b>Con orientación</b><span>Si alguno llega al nivel 4, además se coordina con orientación.</span></li>
+      </ol>
+      <p class="muted" style="margin:0;font-size:13.5px">Se actualiza solo cada vez que completas observaciones o llegan tests.</p>
+    </section>
+
     <h2>Medidas para toda la clase</h2>
-    <span class="muted" style="margin-top:-12px">Ordenadas por número de alumnos que las necesitan. Añade al plan las que vayas a aplicar: tu asistente de Copilot las tendrá en cuenta.</span>
     <div class="medidas">
       {#each ranked as s (s.dim)}
         {@const m = measure(s.dim)}
-        {@const on = chosen.includes(s.dim)}
-        <article class="medida" class:on>
+        {@const nv = nivelPlan(s)}
+        <article class="medida" class:on={nv >= 2} style:--c={colorDim(s.dim)}>
           <div class="botonera">
             <strong><span class="punto" style:background={colorDim(s.dim)}></span>{dimName(pack, s.dim)}</strong>
-            <span class="chip" class:revisar={s.priority === 'Reto' || s.priority === 'Prioridad media'} class:gris={s.priority === 'Prioridad baja'}>{s.priority}</span>
-            <span class="muted" style="margin-left:auto">Beneficia a <strong>{s.need}</strong> · {pct(s.ratio)}</span>
+            <span class="chip nivel-plan" style:--o={[0, .12, .55, .82, 1][nv]} style:color={nv <= 1 ? '#1C2A50' : '#FFF'}>{ETIQUETA[nv]}</span>
+            {#if s.need}<span class="muted" style="margin-left:auto">{s.need} {s.need === 1 ? 'alumno' : 'alumnos'} · {pct(s.ratio)}</span>{/if}
           </div>
-          {#if m}
-            <div class="bloque"><span class="etq ok">En el aula</span><span>{m.classroom}</span></div>
-
-          {:else}
-            <span class="muted">Medida pendiente de redactar en esta versión del contenido.</span>
+          <div class="bloque"><span class="etq">LEdui base</span>
+            <span>{#each reglasDim(s.dim) as r, k (r.num)}{k ? ' · ' : ''}<b>{r.name}</b>: {r.description}{/each}</span></div>
+          {#if nv >= 2}
+            {#if m}<div class="bloque"><span class="etq ok">En el aula</span><span>{m.classroom}</span></div>{/if}
+            <ul class="pautas">{#each pautas(s.dim, nv) as t (t)}<li>{t}</li>{/each}</ul>
+            {#if nv === 4}<div class="bloque"><span class="etq orient">Orientación</span><span>Hay alumnado con nivel 4: coordina con orientación, el aula sola no basta.</span></div>{/if}
           {/if}
-          <button type="button" class="btn peq no-print" class:primario={on} class:secundario={!on} onclick={() => toggle(s.dim)}>{on ? '✓ En el plan de aula' : 'Añadir al plan de aula'}</button>
         </article>
       {/each}
     </div>
@@ -211,6 +221,17 @@
   .etq.ok { background: var(--hoja-fondo); color: var(--hoja-osc); }
   .copilot-hab { display: flex; flex-direction: column; gap: 14px; margin-top: 10px; padding: 22px; border-radius: 16px; background: linear-gradient(180deg, #F2F4FD, #FFF 70%); border: 1px solid #DCE2F6; }
   .cab-hab h2 { margin: 0 0 4px; }
+  .como-plan { background: #F6F7FB; border-radius: 16px; padding: 20px 22px; display: flex; flex-direction: column; gap: 10px; }
+  .como-plan h2 { margin: 0; }
+  .como-plan p { margin: 0; font-size: 15px; line-height: 1.55; }
+  .escalera { list-style: none; margin: 4px 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .escalera li { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 12px; background: #FFF; border-top: 6px solid rgba(28,42,80,var(--o)); font-size: 13.5px; line-height: 1.45; color: var(--gris); }
+  .escalera b { color: var(--marino); font-size: 15px; }
+  @media (max-width: 760px) { .escalera { grid-template-columns: 1fr 1fr; } }
+  .nivel-plan { background: rgba(28,42,80,var(--o)) !important; }
+  .medida { border-left: 6px solid var(--c) !important; }
+  .pautas { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+  .etq.orient { background: #FFF1D6; color: #8A5A00; }
   .asistente { display: flex; gap: 20px; align-items: flex-start; }
   .logo-as { border-radius: 18px; box-shadow: 0 6px 18px rgba(28,42,80,.18); flex-shrink: 0; }
   .sabe { margin: 8px 0 14px; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 15px; color: var(--tinta); }

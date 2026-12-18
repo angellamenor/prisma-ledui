@@ -4,15 +4,18 @@
     kind: 'support' | 'enhancer';
     /** Alumno: nivel 1–4 */
     level?: number;
-    /** Grupo: proporción de la clase con nivel ≥ 2 (0–1) */
+    /** Grupo: proporción de la clase con nivel ≥ 2 (0–1) y cuántos alumnos son */
     ratio?: number;
+    count?: number;
     provisional?: boolean;
   }
 </script>
 
 <script lang="ts">
   // Hexágono por sectores. Cada dimensión es un sector: cuanto más relleno e intenso, más apoyo.
-  // El sector vacío = nada específico que atender. Desde el contenido 0.7 las seis dimensiones son de apoyo;
+  // Todo alumno tiene como mínimo el nivel 1 (LEdui base), así que el hexágono nunca está vacío:
+  // el nivel 1 llena la parte interior y cada nivel más hace crecer el sector.
+  // En el grupo, el sector crece hasta el nivel más alto que tenga algún alumno. Desde el contenido 0.7 las seis dimensiones son de apoyo;
   // el ámbar ("reto") solo aparece con contenido anterior, que tenía Pensamiento crítico como potenciadora.
   import { colorDim } from './colores';
   let { sectors, mode = 'alumno' }: { sectors: Sector[]; mode?: 'alumno' | 'grupo' } = $props();
@@ -26,9 +29,10 @@
   const tri = (i: number, f: number) => `${CX},${CY} ${pt(vtx(i, f))} ${pt(vtx(i + 1, f))}`;
 
   // Cada sector lleva el color de su dimensión; la intensidad marca el nivel de apoyo
-  const OPACIDAD = [0, 0, 0.4, 0.75, 1];
+  const OPACIDAD = [0, 0.3, 0.55, 0.82, 1];
+  const ALCANCE = [0, 0.42, 0.62, 0.82, 1];   // nivel 1 → interior; nivel 4 → hasta el borde
   const REACH = ['', '', '#F6C98B', '#E08600', '#E08600'];
-  const levelText = ['', 'Sin apoyo específico', 'Apoyo puntual', 'Apoyo sistemático', 'Con orientación'];
+  const levelText = ['', 'LEdui base', 'Apoyo puntual', 'Apoyo sistemático', 'Con orientación'];
   const reachText = ['', 'Sin reto adicional', 'Reto: más profundidad', 'Reto: profundidad y autonomía', ''];
 
   const view = $derived(sectors.map((s, i) => {
@@ -36,16 +40,17 @@
     const color = colorDim(i + 1);
     if (mode === 'alumno') {
       const l = s.level ?? 1;
-      f = l <= 1 ? 0 : l / 4;
+      f = ALCANCE[Math.max(1, Math.min(4, l))]!;
       fill = s.kind === 'enhancer' ? REACH[l]! : color;
       op = s.kind === 'enhancer' ? 1 : OPACIDAD[l]!;
       status = (s.kind === 'enhancer' ? reachText[l] : levelText[l]) + (s.provisional ? ' · provisional' : '');
     } else {
-      const r = s.ratio ?? 0;
-      f = r === 0 ? 0 : Math.max(r, 0.06);
+      const l = Math.max(1, Math.min(4, s.level ?? 1));
+      const n = s.count ?? 0;
+      f = ALCANCE[l]!;
       fill = s.kind === 'enhancer' ? '#E08600' : color;
-      op = s.kind === 'enhancer' ? 1 : r >= 0.4 ? 1 : r >= 0.2 ? 0.65 : 0.35;
-      status = s.kind === 'enhancer' ? `Reto: ${Math.round(r * 100)} %` : `${Math.round(r * 100)} % de la clase`;
+      op = s.kind === 'enhancer' ? 1 : OPACIDAD[l]!;
+      status = n === 0 ? 'LEdui base' : `${n} ${n === 1 ? 'alumno' : 'alumnos'} · ${levelText[l]!.toLowerCase()}`;
     }
     const a = (-60 + 60 * i) * Math.PI / 180;
     const lx = CX + (R + 24) * Math.cos(a), ly = CY + (R + 24) * Math.sin(a);
@@ -62,7 +67,7 @@
     <polygon points={tri(i, 1)} fill="#FFFFFF" stroke="#E0E3EE" stroke-width="1" />
     <polygon points={tri(i, 1)} fill={view[i]?.enh ? '#FFF8EE' : view[i]?.color} fill-opacity={view[i]?.enh ? 1 : 0.07} />
   {/each}
-  {#each [0.25, 0.5, 0.75] as f (f)}
+  {#each [0.42, 0.62, 0.82] as f (f)}
     <polygon points={[0, 1, 2, 3, 4, 5].map(i => pt(vtx(i, f))).join(' ')} fill="none" stroke="#E7E9F1" stroke-dasharray="3 4" />
   {/each}
   {#each view as v, i (v.s.label)}
@@ -81,25 +86,17 @@
 </svg>
 
 <div class="leyenda" aria-hidden="true">
-  {#if mode === 'alumno'}
-    <span><i style="background:#F6F7FC;border:1px solid #E0E3EE"></i>Sin apoyo específico</span>
-    <span><i style="background:#1C2A50;opacity:.4"></i>Apoyo puntual</span>
-    <span><i style="background:#1C2A50;opacity:.75"></i>Apoyo sistemático</span>
-    <span><i style="background:#1C2A50"></i>Con orientación</span>
-    <span class="nota">Cada dimensión, con su color</span>
-    {#if hayReto}<span><i style="background:#E08600"></i>Reto (pensamiento crítico)</span>{/if}
-    <span><i style="background:#FFF;border:2px dashed #B85F00"></i>Provisional</span>
-  {:else}
-    <span><i style="background:#1C2A50"></i>40 % o más: prioridad alta</span>
-    <span><i style="background:#1C2A50;opacity:.65"></i>20–39 %: media</span>
-    <span><i style="background:#1C2A50;opacity:.35"></i>Menos del 20 %</span>
-    <span class="nota">Cada dimensión, con su color</span>
-    {#if hayReto}<span><i style="background:#E08600"></i>Reto</span>{/if}
-  {/if}
+  <span><i style="background:#1C2A50;opacity:.3"></i>LEdui base (nivel 1, para todos)</span>
+  <span><i style="background:#1C2A50;opacity:.55"></i>Apoyo puntual</span>
+  <span><i style="background:#1C2A50;opacity:.82"></i>Apoyo sistemático</span>
+  <span><i style="background:#1C2A50"></i>Con orientación</span>
+  <span class="nota">Cada dimensión, con su color</span>
+  {#if hayReto}<span><i style="background:#E08600"></i>Reto</span>{/if}
+  {#if mode === 'alumno'}<span><i style="background:#FFF;border:2px dashed #B85F00"></i>Provisional</span>{/if}
 </div>
 <p class="muted" style="margin:0;font-size:13px">
-  {mode === 'alumno' ? 'Cuanto más relleno e intenso es un sector, más apoyo necesita en esa dimensión. Un sector vacío no requiere nada específico.'
-    : 'Cada sector muestra qué parte de la clase necesita apoyo en esa dimensión. Cuanto más relleno, más útil es una medida para toda la clase.'}
+  {mode === 'alumno' ? 'Todo alumno parte del LEdui base, que llena el interior. Cuanto más crece e intensifica un sector, más apoyo necesita en esa dimensión.'
+    : 'Toda la clase parte del LEdui base, que llena el interior. Un sector crece en cuanto algún alumno necesita más apoyo en esa dimensión, hasta su nivel más alto.'}
 </p>
 
 <style>

@@ -29,7 +29,7 @@ export interface FullPack extends ContentPack {
   prompts: Prompt[] | null;
   class_measures: ClassMeasure[] | null;
   /** Las 10 reglas LEdui (base para toda la clase) */
-  rules?: { num: number; name: string; description: string }[] | null;
+  rules?: { num: number; name: string; description: string; dimension_num?: number }[] | null;
 }
 
 async function fetchJson<T>(path: string): Promise<T> {

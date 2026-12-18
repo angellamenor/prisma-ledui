@@ -201,14 +201,14 @@
       <span class="ante">Preguntas frecuentes</span>
       <h2>Para las familias y el profesorado</h2>
       <p class="intro-txt">Si tu centro utiliza Prisma LEdui, esto es lo que conviene saber.</p>
-      <div class="faq">
-        {#each FAQ as f, i (f.p)}
-          <details class="pregunta" style:--c={f.c} open={i < 2}>
-            <summary><span class="icono-faq" aria-hidden="true">{f.i}</span><span class="p">{f.p}</span><span class="mas" aria-hidden="true"></span></summary>
-            <p>{f.r}</p>
-          </details>
+      <dl class="faq">
+        {#each FAQ as f (f.p)}
+          <div class="qa" style:--c={f.c}>
+            <dt><span class="icono-faq" aria-hidden="true">{f.i}</span>{f.p}</dt>
+            <dd>{f.r}</dd>
+          </div>
         {/each}
-      </div>
+      </dl>
       <p class="muted marco-nota">Marco: Decreto 85/2018 de inclusión educativa de Castilla-La Mancha. Se actualizará cuando se publique el nuevo decreto.</p>
     </section>
   </div>
@@ -242,19 +242,11 @@
   .intro-txt { margin: -6px 0 18px; color: var(--gris); }
   .fases { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
   .faq-zona .ante { display: block; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--azul-jccm); font-weight: 500; margin-bottom: 6px; }
-  .faq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px; align-items: start; }
+  .faq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 40px; margin: 22px 0 0; }
   @media (max-width: 760px) { .faq { grid-template-columns: 1fr; } }
-  .pregunta { background: color-mix(in srgb, var(--c) 9%, #FFF); border-radius: 14px; border-left: 6px solid var(--c); box-shadow: 0 4px 14px rgba(28,42,80,.06); transition: box-shadow .2s, transform .2s; }
-  .pregunta:hover { box-shadow: 0 8px 22px rgba(28,42,80,.12); transform: translateY(-1px); }
-  .pregunta summary { list-style: none; display: flex; align-items: center; gap: 14px; padding: 16px 18px; cursor: pointer; }
-  .pregunta summary::-webkit-details-marker { display: none; }
-  .icono-faq { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; background: var(--c); color: #FFF; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; }
-  .pregunta .p { flex: 1; font-size: 18px; font-weight: 500; color: var(--marino); }
-  .mas { width: 22px; height: 22px; position: relative; flex-shrink: 0; }
-  .mas::before, .mas::after { content: ''; position: absolute; left: 3px; right: 3px; top: 10px; height: 2.5px; border-radius: 2px; background: var(--c); transition: transform .2s; }
-  .mas::after { transform: rotate(90deg); }
-  .pregunta[open] .mas::after { transform: rotate(0); }
-  .pregunta p { margin: 0; padding: 0 20px 18px 72px; font-size: 16px; line-height: 1.6; color: var(--tinta); }
+  .qa dt { display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 500; color: var(--marino); margin-bottom: 6px; }
+  .icono-faq { flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; background: var(--c); color: #FFF; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; }
+  .qa dd { margin: 0 0 0 44px; font-size: 16px; line-height: 1.6; color: var(--tinta); }
   .marco-nota { margin-top: 18px; font-size: 14px; }
   .aviso-beta { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--gris); margin-right: auto; margin-left: 14px; }
   .por-que { display: flex; flex-direction: column; gap: 22px; }

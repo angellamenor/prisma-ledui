@@ -185,7 +185,7 @@ export function asistenteGrupo(pack: FullPack, d: DatosAsistente): { nombre: str
     : 'No se han detectado necesidades específicas: basta con las reglas LEdui para toda la clase.';
   const medidas = d.medidas.length
     ? d.medidas.map(m => `- **${nombreDim(pack, m.dim)}**: ${m.aula}`).join('\n')
-    : '- Aún no ha elegido medidas: propón empezar por las dimensiones con más alumnos.';
+    : '- Solo LEdui base: no se han detectado necesidades de refuerzo.';
   const menuMateriales = materiales.map(h => `- **${h.titulo}** (${nombreDim(pack, h.dim)}): ${h.resumen}`).join('\n');
 
   const skill = `---
@@ -217,7 +217,7 @@ Si el docente saluda o pide ayuda sin concretar, preséntate en dos líneas y of
 
 ${tabla}
 
-- **Medidas elegidas para toda la clase:**
+- **Medidas del plan, para toda la clase** (además del LEdui base en todas las dimensiones):
 ${medidas}
 ${d.revisar ? `- **Casos para revisar con orientación:** ${d.revisar}. Quiénes son está en Prisma LEdui.\n` : ''}
 Cuando te pregunte por su aula: resume las necesidades de mayor a menor, explica en lenguaje sencillo qué significa cada dimensión y propón 2 o 3 medidas concretas para empezar mañana. Cuando una dimensión tenga alumnos con apoyo sistemático, dile: «Hay N alumnos a los que esto les vendrá especialmente bien: puedes ver quiénes en Prisma LEdui».
