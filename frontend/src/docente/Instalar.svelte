@@ -13,17 +13,17 @@
   // ¿Te suena esta situación? Tres alumnos, tres formas de ayudar (dos con TEA y necesidades distintas, uno sin informe)
   const CASOS = [
     { nombre: 'Pedro', informe: 'Con diagnóstico TEA', retrato: { piel: '#F6C9A0', pelo: '#3B2A20', camiseta: '#3D5AD6', tipo: 'corto' as const },
-      titulo: 'Entiende cada palabra al pie de la letra',
-      texto: '"Échale un ojo al ejercicio" le desconcierta. Si el enunciado no le dice por dónde empezar, no empieza.',
-      necesita: 'Necesita apoyo en el lenguaje y en la estructura de la tarea.' },
+      titulo: 'Las palabras no siempre significan lo que parecen',
+      texto: 'Tiene dificultades para comprender expresiones, dobles sentidos y mensajes que no son literales. Cuando el lenguaje es ambiguo o demasiado complejo, pierde parte de la información.',
+      necesita: 'Necesita apoyo en la comprensión del lenguaje y en el acceso al significado de los mensajes.' },
     { nombre: 'Prado', informe: 'Con diagnóstico TEA', retrato: { piel: '#F6C9A0', pelo: '#7A4A2A', camiseta: '#F590AE', tipo: 'largo' as const },
-      titulo: 'Comprende las instrucciones sin dificultad',
-      texto: 'Pero el ruido del aula la desborda, el trabajo en grupo la bloquea y un error inesperado acaba con su sesión.',
-      necesita: 'Necesita apoyo en la regulación emocional y sensorial, y en lo social.' },
+      titulo: 'La regulación condiciona su aprendizaje',
+      texto: 'Comprende las instrucciones y sabe qué tiene que hacer, pero el ruido del aula, el trabajo en grupo o una situación inesperada pueden desbordarla y bloquear su participación.',
+      necesita: 'Necesita apoyo en la regulación emocional y sensorial, y en la interacción social.' },
     { nombre: 'José', informe: 'Sin informe', retrato: { piel: '#C98B5E', pelo: '#1E1A18', camiseta: '#4CAF6A', tipo: 'rizado' as const, gafas: true },
-      titulo: 'Nadie lo ha detectado',
-      texto: 'Es tímido y no da problemas de conducta, así que nadie ha mirado más allá. Su tutora ve que, como Pedro, se pierde con las instrucciones abiertas y no sabe por dónde empezar.',
-      necesita: 'Necesita apoyo en la estructura de la tarea, aunque no tenga informe.' },
+      titulo: 'Se bloquea cuando tiene que trabajar solo',
+      texto: 'No presenta problemas de conducta ni llama especialmente la atención, pero cuando tiene que realizar una tarea de forma autónoma le cuesta organizarse, decidir por dónde empezar y secuenciar los pasos.',
+      necesita: 'Necesita apoyo en la planificación, la organización y la secuenciación del trabajo, aunque no cuente con un informe.' },
   ];
 
 
@@ -37,10 +37,10 @@
   function instalar() { if (install.canPrompt) void promptInstall(); else pasosInstalar = true; }
 
   const FASES = [
-    { n: 1, t: 'Crea el grupo', d: 'Pega la lista de clase, por ejemplo desde Delphos. Los nombres se quedan en tu equipo.', c: 'var(--magenta)' },
-    { n: 2, t: 'Tu observación', d: 'Conductas del aula, cinco por dimensión: nunca, a veces, con frecuencia o casi siempre. Unos 10 minutos por alumno.', c: 'var(--azul-jccm)' },
-    { n: 3, t: 'Voz del alumnado', d: 'Un test breve en tableta, móvil o papel. Todos a la vez: nadie queda señalado y nadie se puntúa.', c: 'var(--naranja)' },
-    { n: 4, t: 'Orientaciones, con y sin IA', d: 'Cada alumno dibuja su hexágono de apoyos y la herramienta transforma sus necesidades en orientaciones: pautas directas para el aula y orientaciones para adaptar tus materiales con IA.', c: 'var(--cian)' },
+    { n: 1, t: 'Crea el grupo', d: 'Los datos se almacenan exclusivamente en el equipo personal del docente y se mantienen cifrados. El grupo se crea de forma ágil copiando y pegando el listado de alumnos y alumnas de la clase.', c: 'var(--magenta)' },
+    { n: 2, t: 'Observación profesional', d: 'A partir de la información facilitada por orientación y de su propia observación, el docente registra las conductas del alumnado mediante un formulario ágil que recoge cinco dimensiones. Unos 10 minutos por alumno.', c: 'var(--azul-jccm)' },
+    { n: 3, t: 'Voz del alumnado', d: 'El docente puede activar un breve cuestionario para que cada alumno o alumna manifieste por sí mismo qué situaciones de su experiencia educativa le resultan más complicadas. Puede responder desde una tablet, el móvil o en papel, aportando una perspectiva complementaria a la observación docente.', c: 'var(--naranja)' },
+    { n: 4, t: 'Perfiles y orientaciones, con y sin IA', d: 'La herramienta genera un perfil de necesidades para cada alumno y ofrece orientaciones prácticas adaptadas a su situación, tanto individuales como generales para el conjunto de la clase. Incluye pautas para la intervención en el aula y propuestas para adaptar materiales con IA.', c: 'var(--cian)' },
   ];
 
   // Marco normativo (presentación de Prisma LEdui, diapositiva "Marco de referencia")
@@ -49,14 +49,14 @@
     { a: 'Castilla-La Mancha', t: 'Estrategia Regional de Educación Inclusiva. Horizonte 2028', d: 'Valoración funcional de barreras, mirada inclusiva y no clínica, prácticas basadas en la evidencia y herramientas prácticas de detección.' },
     { a: 'Ministerio', t: 'Plan Estratégico de Educación Inclusiva 2026-2031', d: 'Evaluación preventiva y universal, sin depender de categorías diagnósticas, con la voz del alumnado y una IA con criterios éticos.' },
   ];
-  const NIVELES = ['Sin apoyo específico: basta el DUA para todo el grupo', 'Apoyo puntual, en momentos concretos', 'Apoyo sistemático, continuo y planificado', 'Con orientación. Nunca lo asigna el test solo'];
+  const NIVELES = ['Sin apoyo específico: orientaciones base a nivel de grupo.', 'Apoyo puntual, orientaciones para momentos concretos', 'Apoyo sistemático, continuo y planificado', 'Necesidad de trabajo específico con el orientador'];
 
   const FAQ = [
-    { i: '?', c: 'var(--magenta)', p: '¿Qué es Prisma LEdui?', r: 'Una herramienta de la Consejería de Educación, Cultura y Deportes que ayuda al profesorado a descubrir qué barreras encuentra cada alumno para aprender y qué apoyos le ayudan en el aula.' },
+    { i: '?', c: 'var(--magenta)', p: '¿Qué es Prisma LEdui?', r: 'Una herramienta de la Consejería de Educación, Cultura y Deportes que ayuda al profesorado a trabajar las necesidades de cada alumno, ofreciendo apoyos que le ayudan en el aula.' },
     { i: '✚', c: 'var(--azul-jccm)', p: '¿Es un diagnóstico?', r: 'No. No diagnostica ni sustituye la evaluación psicopedagógica que realiza orientación, que es la que permite adoptar medidas extraordinarias (Decreto 85/2018, art. 9.3).' },
-    { i: '★', c: 'var(--naranja)', p: '¿Para quién es?', r: 'Para todo el alumnado de la clase, tenga o no un diagnóstico. Está pensada para el alumnado con TEA y lo que se aprende sirve a todo el grupo (art. 4.5).' },
-    { i: '⌂', c: 'var(--cian)', p: '¿Quién decide usarla?', r: 'El centro. Es una medida de inclusión a nivel de centro (art. 6), acordada entre el equipo directivo, el profesorado y orientación, que informan a las familias.' },
-    { i: '✎', c: 'var(--lima)', p: '¿Qué hace mi hijo o hija?', r: 'El profesorado observa en el aula. Después, el alumnado puede responder un test breve, en tableta o en papel, todos a la vez: nadie queda señalado y no se pone nota.' },
+    { i: '★', c: 'var(--naranja)', p: '¿Para quién es?', r: 'Para todo el alumnado de la clase, tenga o no un diagnóstico. Está pensada para el alumnado con TEA y lo que se aprende sirve a todo el grupo.' },
+    { i: '⌂', c: 'var(--cian)', p: '¿Quién decide usarla?', r: 'El centro. Es una medida de inclusión a nivel de centro, acordada entre el equipo directivo, el profesorado y orientación, que informan a las familias.' },
+    { i: '✎', c: 'var(--lima)', p: '¿Qué hace mi hijo o hija?', r: 'El profesorado observa en el aula. Después, el alumnado puede responder un test breve, en tableta o en papel, todos a la vez.' },
     { i: '🔒', c: '#8E6CC1', p: '¿Qué pasa con los datos?', r: 'Se guardan solo en el equipo del docente. No se recogen diagnósticos ni datos clínicos. Las respuestas del test viajan cifradas y solo llevan el número de lista, nunca el nombre.' },
     { i: '💬', c: 'var(--jccm)', p: '¿Y si tengo dudas?', r: 'Habla con el tutor o la tutora de tu hijo o hija, o con el departamento de orientación del centro.' },
   ];
@@ -147,17 +147,17 @@
         <p class="destacado">Porque un mismo diagnóstico no implica las mismas necesidades y no tener un diagnóstico no significa no necesitar apoyo.</p>
         <div>
           <p>Cada alumno experimenta el aprendizaje de una manera diferente. Mientras algunos pueden encontrar barreras en la comprensión del lenguaje, otros pueden necesitar apoyo para gestionar los cambios, regular sus emociones o estructurar las tareas.</p>
-          <p>Prisma LEdui ayuda a identificar estas barreras a partir de la información aportada por el propio alumnado y de la observación docente, favoreciendo la coordinación con el orientador para construir una respuesta educativa compartida y ajustada a cada situación.</p>
+          <p>Prisma LEdui parte de lo que el docente observa en el aula y de la información disponible desde orientación, incorporando también la voz del propio alumnado como complemento. A partir de toda esta información, la herramienta ayuda a identificar posibles barreras de aprendizaje y ofrece orientaciones para abordar cada situación y ajustar la respuesta educativa a las necesidades detectadas.</p>
         </div>
       </div>
-      <p class="clave"><strong>Pensada para el alumnado con TEA y a la vez útil para toda la clase. No diagnostica: ayuda a detectar barreras de aprendizaje, como medida de centro siempre acordada con orientación.</strong></p>
+      <p class="clave"><strong>Herramienta de apoyo que no diagnostica ni sustituye la valoración profesional. Ofrece pistas para identificar posibles barreras de aprendizaje y orientar la respuesta educativa. Pensada especialmente para el alumnado con TEA, pero útil para toda la clase. Su uso es complementario y debe plantearse siempre como una medida de centro, consensuada con orientación.</strong></p>
     </section>
   </main>
   {:else if tab === 'como'}
   <main class="cont cuerpo">
     <section>
       <h2>Cómo funciona</h2>
-      <p class="intro-txt">Docentes y orientación trabajan de la mano: Prisma LEdui apoya y potencia ese trabajo conjunto.</p>
+      <p class="intro-txt">Docentes y orientación trabajan de forma coordinada. Prisma LEdui les ayuda a transformar la información del aula en perfiles de necesidades y orientaciones prácticas para mejorar la respuesta educativa.</p>
       <ol class="fases">
         {#each FASES as f (f.n)}
           <li style:--c={f.c}><span class="n">{f.n}</span><div><b>{f.t}</b><span>{f.d}</span></div></li>
@@ -175,6 +175,12 @@
       <p class="intro-txt">Cubren las necesidades más habituales del alumnado con TEA. Elige una para verla en el hexágono.</p>
       <DimensionesHex />
     </section>
+    <section>
+      <h2>Orientaciones de apoyo en 4 niveles</h2>
+      <ol class="niveles">
+        {#each NIVELES as nv, i (i)}<li><span class="n">{i + 1}</span><span>{nv}</span></li>{/each}
+      </ol>
+    </section>
 
   </main>
   {:else if tab === 'familias'}
@@ -182,24 +188,18 @@
   <div class="cont cuerpo">
     <section>
       <h2>Alineada con la normativa de inclusión</h2>
-      <p class="intro-txt">La LOMLOE sitúa el Diseño Universal para el Aprendizaje como principio para atender a la diversidad. Prisma LEdui toma como referencia tres marcos:</p>
+      <p class="intro-txt">Prisma LEdui toma como referencia tres marcos:</p>
       <ul class="marco">
         {#each MARCO as m (m.t)}
           <li><span class="ambito">{m.a}</span><b>{m.t}</b><span>{m.d}</span></li>
         {/each}
       </ul>
     </section>
-    <section>
-      <h2>Cuatro niveles de apoyo, escalonados como el decreto</h2>
-      <ol class="niveles">
-        {#each NIVELES as nv, i (i)}<li><span class="n">{i + 1}</span><span>{nv}</span></li>{/each}
-      </ol>
-    </section>
   </div>
   <div class="cont cuerpo sin-arriba">
     <section class="faq-zona">
       <span class="ante">Preguntas frecuentes</span>
-      <h2>Para las familias y el profesorado</h2>
+      <h2>Para las familias</h2>
       <p class="intro-txt">Si tu centro utiliza Prisma LEdui, esto es lo que conviene saber.</p>
       <dl class="faq">
         {#each FAQ as f (f.p)}

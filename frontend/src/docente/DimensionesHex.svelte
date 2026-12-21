@@ -5,7 +5,7 @@
   const DIMS = [
     { t: 'Lingüística', r: 'Reglas 1 y 3', q: '¿Entiende el lenguaje? ¿Lo interpreta al pie de la letra?', tea: 'Interpretación literal: ironías, metáforas y dobles sentidos.' },
     { t: 'Estructura y autonomía', r: 'Reglas 2, 5 y 6', q: '¿Sabe por dónde empezar y qué se espera de él?', tea: 'Necesidad de anticipación y rutinas; dificultad para iniciar y organizar la tarea.' },
-    { t: 'Regulación emocional y sensorial', r: 'Regla 4', q: '¿Se bloquea ante el error? ¿Le afectan el ruido o la luz?', tea: 'Ansiedad ante lo nuevo o el error; sensibilidad al ruido, la luz o los estímulos.' },
+    { t: 'Regulación emocional y sensorial', r: 'Regla 4', q: '¿Se bloquea ante el error? ¿Le afectan el ruido o la luz intensa?', tea: 'Ansiedad ante lo nuevo o el error; sensibilidad al ruido, la luz intensa o los estímulos.' },
     { t: 'Multimodal y visual', r: 'Regla 10', q: '¿Comprende y se expresa mejor con apoyos visuales?', tea: 'Pensamiento visual: agendas, pictogramas y esquemas.' },
     { t: 'Social y comunicativa', r: 'Regla 7', q: '¿Necesita apoyo para interactuar y trabajar con otros?', tea: 'Interacción social, trabajo en grupo y lectura de situaciones sociales.' },
     { t: 'Implicación', r: 'Reglas 8 y 9', q: '¿Encuentra sentido a la tarea? ¿El reto se ajusta a lo que necesita?', tea: 'Intereses intensos como motor de motivación; reto ajustado a cada alumno.' },
