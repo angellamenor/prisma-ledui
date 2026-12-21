@@ -302,13 +302,15 @@ with sync_playwright() as p:
     doc.get_by_role('tab', name='Apoyo IA').click()
     # Transformar los textos para toda la clase con Copilot
     # El plan para el agente Prisma LEdui de Copilot: un archivo de texto, sin identificar a nadie
-    expect(doc.locator('.copilot-hab h2')).to_contain_text('La IA te ayuda a aplicar tu plan')
+    expect(doc.locator('.copilot-hab h2')).to_contain_text('Tu mejor aliado para llevar el plan al aula')
     with doc.expect_download() as d:
-        doc.get_by_role('button', name='1. Descargar mi plan para Copilot').click()
+        doc.get_by_role('button', name='Descargar plan de clase').click()
     assert d.value.suggested_filename == 'Plan-Prisma-LEdui-5-a-prueba.txt', d.value.suggested_filename
     plan = open(d.value.path(), encoding='utf-8').read()
     assert '| Lingüística | 2 | 0 | 1 | 0 | Refuerzo sistemático |' in plan, plan
     assert 'Docente: Docente de Prueba' in plan
+    assert 'PERFILES DEL ALUMNADO' in plan and '- 1 alumno: apoyo sistemático en Lingüística y Estructura.' in plan, plan
+    print(plan[plan.index('PERFILES'):].split('\n\n')[0])
     for nombre in ('Ana', 'Luis', 'Pepe', 'Prueba Uno'):
         assert not re.search(rf'\b{nombre}\b', plan), f'el plan no debe llevar nombres: {nombre}'
     expect(doc.get_by_role('complementary', name='Ayuda')).to_contain_text('Toda mejora inclusiva ayuda a todo el alumnado')

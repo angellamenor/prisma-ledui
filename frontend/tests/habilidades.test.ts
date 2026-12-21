@@ -52,6 +52,7 @@ describe('plan para el agente de Copilot', () => {
     total: 22, observados: 22, revisar: 2, fecha: '18/12/2026',
     niveles: [{ dim: 1, n: [15, 4, 3, 0] }, { dim: 4, n: [22, 0, 0, 0] }],
     medidas: [{ dim: 1, nivel: 3, aula: 'Enunciados claros.' }],
+    perfiles: [{ 1: 1, 4: 1 }, { 1: 3, 4: 2 }, { 1: 2, 4: 1 }, { 1: 3, 4: 2 }, { 1: 1, 4: 1 }],
   });
   it('lleva el plan por nivel y dimensión, sin identificar a nadie', () => {
     expect(t).toContain('| Lingüística | 15 | 4 | 3 | 0 | Refuerzo sistemático |');
@@ -60,6 +61,16 @@ describe('plan para el agente de Copilot', () => {
     expect(t).toContain('Docente: Docente de Prueba');
     expect(t).toContain('Casos para revisar con orientación: 2');
     expect(t).not.toMatch(/n\.?º\s*\d/);
+  });
+  it('agrupa los perfiles de más a menos necesidad, sin identificar', () => {
+    const i = t.indexOf('PERFILES DEL ALUMNADO');
+    expect(i).toBeGreaterThan(0);
+    const bloque = t.slice(i).split('\n').filter(l => l.startsWith('- ')).slice(0, 3);
+    expect(bloque).toEqual([
+      '- 2 alumnos: apoyo sistemático en Lingüística; apoyo puntual en Multimodal y visual.',
+      '- 1 alumno: apoyo puntual en Lingüística.',
+      '- 2 alumnos: sin necesidad de refuerzo (les basta el LEdui base).',
+    ]);
   });
   it('nombre de archivo sencillo', () => {
     expect(archivoPlan('5.º A · Prueba')).toBe('Plan-Prisma-LEdui-5-a-prueba.txt');

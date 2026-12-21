@@ -83,7 +83,7 @@
       <div class="lema">
         <span class="ante-banda">Respuesta educativa inclusiva para el alumnado TEA</span>
         <h1>Abriendo la mirada para acompañar todas las formas de aprender</h1>
-        <p>Una herramienta para identificar barreras de aprendizaje y comprender mejor las necesidades individuales del alumnado. Prisma LEdui fomenta el diálogo y la colaboración entre docentes, orientadores y alumnos para construir una mirada compartida.</p>
+        <p>Prisma LEdui fomenta el diálogo y la colaboración entre docentes, orientadores y alumnos para construir una mirada compartida. Una herramienta para comprender y trabajar mejor las necesidades individuales del alumnado.</p>
         <p>Ofrece orientaciones claras, partiendo del DUA y con el apoyo de la Inteligencia Artificial, que empoderan al docente para decidir qué apoyos ofrecer y cómo adaptar la enseñanza, creando oportunidades para que TODOS los alumnos puedan aprender y participar.</p>
         {#if install.installed}
           <div class="ok-banda" role="status"><span class="tick" aria-hidden="true">✓</span><span><b>Ya está instalada.</b> Ábrela desde el escritorio o el menú de aplicaciones.</span></div>

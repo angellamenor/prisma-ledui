@@ -155,6 +155,31 @@ export interface DatosPlan {
   /** Cuántos casos conviene revisar con orientación (sin identificar) */
   revisar: number;
   fecha: string;
+  /** Nivel final de cada alumno por dimensión, sin identificar y en cualquier orden: se agrupan por perfil */
+  perfiles?: Partial<Record<DimNum, number>>[];
+}
+
+const NIVEL_ALUMNO = ['', '', 'apoyo puntual', 'apoyo sistemático', 'apoyo sistemático y orientación'];
+
+/** Agrupa a los alumnos con el mismo perfil, de más a menos necesidad, sin identificar a nadie */
+export function perfilesAgrupados(pack: FullPack, perfiles: Partial<Record<DimNum, number>>[]): string[] {
+  const grupos = new Map<string, { n: number; max: number; suma: number; partes: string[] }>();
+  for (const p of perfiles) {
+    const dims = (Object.entries(p) as [string, number][]).map(([d, l]) => [Number(d) as DimNum, l] as const).filter(([, l]) => l >= 2).sort((a, b) => b[1] - a[1] || a[0] - b[0]);
+    const porNivel = [4, 3, 2].flatMap(l => {
+      const ds = dims.filter(([, x]) => x === l).map(([d]) => pack.dimensions.find(x => x.num === d)?.short_name || nombreDim(pack, d));
+      if (!ds.length) return [];
+      const lista = ds.length > 1 ? `${ds.slice(0, -1).join(', ')} y ${ds.at(-1)}` : ds[0];
+      return [`${NIVEL_ALUMNO[l]} en ${lista}`];
+    });
+    const clave = porNivel.join('; ') || 'base';
+    const g = grupos.get(clave) ?? { n: 0, max: dims[0]?.[1] ?? 1, suma: dims.reduce((t, [, l]) => t + l, 0), partes: porNivel };
+    g.n++; grupos.set(clave, g);
+  }
+  return [...grupos.values()].sort((a, b) => b.max - a.max || b.suma - a.suma || b.n - a.n).map(g => {
+    const quien = g.n === 1 ? '1 alumno' : `${g.n} alumnos`;
+    return g.partes.length ? `- ${quien}: ${g.partes.join('; ')}.` : `- ${quien}: sin necesidad de refuerzo (les basta el LEdui base).`;
+  });
 }
 
 const nombreDim = (pack: FullPack, d: DimNum) => pack.dimensions.find(x => x.num === d)?.name ?? `Dimensión ${d}`;
@@ -189,7 +214,10 @@ ${filas.join('\n')}
 MEDIDAS DEL PLAN PARA TODA LA CLASE
 (además del LEdui base en todas las dimensiones)
 ${medidas}
-${d.revisar ? `\nCasos para revisar con orientación: ${d.revisar}. Quiénes son está en Prisma LEdui.\n` : ''}
+${d.perfiles?.length ? `
+PERFILES DEL ALUMNADO (anónimos, agrupados de más a menos necesidad)
+${perfilesAgrupados(pack, d.perfiles).join('\n')}
+` : ''}${d.revisar ? `\nCasos para revisar con orientación: ${d.revisar}. Quiénes son está en Prisma LEdui.\n` : ''}
 Para saber qué alumnos concretos necesitan cada apoyo, consulta Prisma LEdui.
 `;
 }

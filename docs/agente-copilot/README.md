@@ -15,12 +15,17 @@ No lleva archivos de conocimiento: con Copilot Chat básico, un agente con archi
 ## Indicaciones sugeridas
 | Título | Mensaje |
 |---|---|
-| Subir mi plan de clase | Te subo mi plan de clase de Prisma LEdui. ¿Qué necesidades hay en mi aula y por dónde empiezo? |
-| Adaptar un material | Adapta este material para toda la clase con las reglas LEdui. |
-| Glosario del tema | Hazme un glosario de este tema. |
-| Agenda de la sesión | Crea la agenda visual de esta sesión. |
-| Imágenes de apoyo | Crea imágenes de apoyo para las ideas clave de este tema. |
-| Sin plan todavía | No tengo plan de clase. Trabajamos con el LEdui base. |
+| Subir mi plan de clase | Te subo mi plan de clase de Prisma LEdui. Explícame qué necesita mi grupo. |
+| Adaptar un texto | Adapta este texto para toda mi clase según mi plan. |
+| Adaptar un examen | Adapta este examen para toda mi clase sin cambiar las preguntas ni la puntuación. |
+| ¿Qué material preparo? | ¿Qué material de apoyo me conviene preparar para los alumnos que más lo necesitan? |
+| ¿Cómo consigo el plan? | Todavía no tengo el plan de clase. ¿Cómo lo consigo? |
+
+## Cómo se comporta
+- Sin el plan de clase no adapta ni crea materiales: explica cómo conseguirlo en Prisma LEdui.
+- Con el plan, lo primero es explicarlo: dónde está la necesidad y cuántos alumnos necesitan más o menos apoyo (perfiles anónimos y agrupados), sin nombres ni números de lista.
+- Después empuja a adaptar textos para toda la clase y, tras cada adaptación, propone un material de apoyo concreto según el plan.
+- No da teoría: propone, prepara y deja que el docente solo tenga que decir "sí".
 
 ## Compartir
 Crear → Compartir → "Cualquier persona de la organización" y copiar el enlace. Ese enlace se pone en la variable `VITE_AGENTE_COPILOT` del servicio web (Railway): entonces el plan de clase muestra el botón "Abrir el agente Prisma LEdui".

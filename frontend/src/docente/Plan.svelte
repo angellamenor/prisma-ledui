@@ -106,6 +106,7 @@
       niveles: summary.map(x => ({ dim: x.dim, n: [1, 2, 3, 4].map(l => (x.distribution as Record<number, number>)[l] ?? 0) as [number, number, number, number] })),
       medidas: summary.filter(x => nivelPlan(x) >= 2).map(x => ({ dim: x.dim, nivel: nivelPlan(x), aula: [measure(x.dim)?.classroom, ...pautas(x.dim, nivelPlan(x))].filter(Boolean).join(' ') })),
       revisar: review.length, fecha: fechaCorta(new Date().toISOString()),
+      perfiles: rows.flatMap(r => (r.profile ? [{ ...r.profile.adjusted }] : [])),
     });
     descargar(archivoPlan(group.name), texto, 'text/plain;charset=utf-8');
     bajado = true;
@@ -168,7 +169,7 @@
     <h2>Medidas para toda la clase</h2>
     <div class="pestanas no-print" role="tablist" aria-label="Medidas para toda la clase">
       <button type="button" role="tab" aria-selected={pestana === 'aula'} class:on={pestana === 'aula'} onclick={() => (pestana = 'aula')}>Orientaciones a aplicar</button>
-      <button type="button" role="tab" aria-selected={pestana === 'ia'} class:on={pestana === 'ia'} onclick={() => (pestana = 'ia')}>Apoyo IA</button>
+      <button type="button" role="tab" aria-selected={pestana === 'ia'} class:on={pestana === 'ia'} onclick={() => (pestana = 'ia')}><img class="copilot-tab" src="copilot.png" alt="" width="20" height="20">Apoyo IA</button>
     </div>
 
     <div class="panel-pestana" class:oculta={pestana !== 'aula'} role="tabpanel">
@@ -202,25 +203,31 @@
     <div class="panel-pestana no-print" class:oculta={pestana !== 'ia'} role="tabpanel">
   <section class="copilot-hab">
     <div class="asistente">
-      <img src="icon-192.png" alt="" width="72" height="72" class="logo-as">
+      <img src="copilot.png" alt="Microsoft Copilot" width="64" height="64" class="logo-as">
       <div class="cab-hab">
-        <h2>La IA te ayuda a aplicar tu plan de clase</h2>
-        <p>Poner en práctica todas estas medidas lleva tiempo. Apóyate en el agente Prisma LEdui de Copilot: conoce tu plan y te ayuda a llevarlo al aula. Descarga tu plan, súbelo al agente y:</p>
-        <ul class="sabe">
-          <li>te responde sobre tu plan: qué necesidades hay en tu aula y por dónde empezar;</li>
-          <li>adapta tus explicaciones, textos, tareas y exámenes para toda la clase;</li>
-          <li>crea materiales de apoyo: glosarios, agendas, pictogramas, esquemas, imágenes…;</li>
-          <li>te dice qué materiales les vendrán especialmente bien a algunos alumnos. Quiénes son lo ves aquí: el plan no lleva nombres ni números de lista.</li>
-        </ul>
+        <h2>Tu mejor aliado para llevar el plan al aula</h2>
+        <p>Prisma LEdui dispone de un agente de inteligencia artificial desarrollado en Microsoft Copilot que te ayuda a poner en práctica tu plan de clase.</p>
+        <h3 class="paso-as">1. Descarga tu plan de clase</h3>
         <div class="botones-as">
           <button type="button" class="btn bajar-as" onclick={bajarPlan}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>
-            {bajado ? 'Plan descargado · otra vez' : '1. Descargar mi plan para Copilot'}</button>
-          {#if AGENTE_COPILOT}
-            <a class="btn abrir-as" href={AGENTE_COPILOT} target="_blank" rel="noopener">2. Abrir el agente Prisma LEdui ↗</a>
-          {/if}
+            {bajado ? 'Plan descargado · descargar otra vez' : 'Descargar plan de clase'}</button>
         </div>
-        <span class="muted nombre-as">{archivoPlan(group.name)} · {AGENTE_COPILOT ? 'en el agente, pulsa + y súbelo al empezar' : 'en Copilot, busca el agente "Prisma LEdui" en Agentes y súbelo al empezar'}. Si cambia el plan, descárgalo de nuevo.</span>
+        <span class="muted nombre-as">{archivoPlan(group.name)}. Si cambia el plan, descárgalo de nuevo.</span>
+        <h3 class="paso-as">2. Llévalo a Copilot</h3>
+        <p>Sube el plan al agente Prisma LEdui y empieza a trabajar con él:</p>
+        <ul class="sabe">
+          <li><b>Consulta tu plan:</b> resuelve dudas y descubre por dónde empezar.</li>
+          <li><b>Adapta materiales:</b> explicaciones, textos, actividades y exámenes.</li>
+          <li><b>Crea recursos:</b> pictogramas, glosarios, agendas visuales, esquemas e imágenes.</li>
+          <li><b>Personaliza los apoyos:</b> identifica qué recursos pueden ayudar especialmente a determinados alumnos.</li>
+        </ul>
+        {#if AGENTE_COPILOT}
+          <div class="botones-as"><a class="btn abrir-as" href={AGENTE_COPILOT} target="_blank" rel="noopener"><img src="copilot.png" alt="" width="20" height="20">Abrir el agente Prisma LEdui ↗</a></div>
+        {:else}
+          <span class="muted nombre-as">En Copilot, busca el agente "Prisma LEdui" en Agentes y sube el plan al empezar.</span>
+        {/if}
+        <p class="lema-as"><b>Del plan a la acción, con la IA como aliada de tu trabajo docente.</b></p>
       </div>
     </div>
   </section>
@@ -254,8 +261,8 @@
   .cifra-n { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--marino); }
   .cifra-n.cero { color: #C3C7D4; font-weight: 400; }
   .asistente { display: flex; gap: 20px; align-items: flex-start; }
-  .logo-as { border-radius: 18px; box-shadow: 0 6px 18px rgba(28,42,80,.18); flex-shrink: 0; }
-  .sabe { margin: 8px 0 14px; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 15px; color: var(--tinta); }
+  .logo-as { flex-shrink: 0; object-fit: contain; }
+  .sabe { margin: 6px 0 4px; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 15px; color: var(--tinta); }
   .bajar-as { background: var(--marino); color: #FFF; border-radius: 999px; min-height: 50px; padding: 0 26px; font-size: 16px; font-weight: 700; gap: 10px; display: inline-flex; align-items: center; }
   .bajar-as:hover { background: var(--azul-jccm); }
   .botones-as { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -266,6 +273,11 @@
   .cab-hab p { margin: 0; color: var(--gris); font-size: 15px; }
   .pestanas { display: flex; gap: 6px; border-bottom: 2px solid var(--linea); margin-top: -8px; }
   .pestanas button { font: inherit; font-size: 15.5px; font-weight: 500; padding: 10px 18px; border: 0; background: none; color: var(--gris); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+  .pestanas button { display: inline-flex; align-items: center; gap: 8px; }
+  .copilot-tab { width: 20px; height: 20px; }
+  .paso-as { margin: 14px 0 0; font-size: 17px; color: var(--marino); }
+  .lema-as { margin: 14px 0 0; color: var(--marino); }
+  .abrir-as { display: inline-flex; align-items: center; gap: 8px; }
   .pestanas button.on { color: var(--marino); border-bottom-color: var(--azul-jccm); font-weight: 700; }
   .panel-pestana.oculta { display: none; }
   .intro-medidas { margin: 0 0 10px; font-size: 14px; }
