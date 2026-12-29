@@ -3,6 +3,8 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  // Fecha de la última versión publicada, visible en la página de inicio
+  define: { __FECHA_ACTUALIZACION__: JSON.stringify(new Date().toISOString().slice(0, 10)) },
   plugins: [
     svelte(),
     VitePWA({

@@ -7,6 +7,7 @@
   import RetratoInicio from './RetratoInicio.svelte';
   import DuaMapa from './DuaMapa.svelte';
   import DimensionesHex from './DimensionesHex.svelte';
+  import HexAlumno from './HexAlumno.svelte';
   import { colorDim } from './colores';
   import { install, promptInstall } from '../lib/install.svelte';
 
@@ -15,21 +16,28 @@
     { nombre: 'Pedro', informe: 'Con diagnóstico TEA', retrato: { piel: '#F6C9A0', pelo: '#3B2A20', camiseta: '#3D5AD6', tipo: 'corto' as const },
       titulo: 'Las palabras no siempre significan lo que parecen',
       texto: 'Tiene dificultades para comprender expresiones, dobles sentidos y mensajes que no son literales. Cuando el lenguaje es ambiguo o demasiado complejo, pierde parte de la información.',
-      necesita: 'Necesita apoyo en la comprensión del lenguaje y en el acceso al significado de los mensajes.' },
+      necesita: 'Necesita apoyo en la comprensión del lenguaje y en el acceso al significado de los mensajes.',
+      niveles: { 1: 3, 2: 2 } as Record<number, number>, dims: [1, 2] },
     { nombre: 'Prado', informe: 'Con diagnóstico TEA', retrato: { piel: '#F6C9A0', pelo: '#7A4A2A', camiseta: '#F590AE', tipo: 'largo' as const },
       titulo: 'La regulación condiciona su aprendizaje',
       texto: 'Comprende las instrucciones y sabe qué tiene que hacer, pero el ruido del aula, el trabajo en grupo o una situación inesperada pueden desbordarla y bloquear su participación.',
-      necesita: 'Necesita apoyo en la regulación emocional y sensorial, y en la interacción social.' },
+      necesita: 'Necesita apoyo en la regulación emocional y sensorial, y en la interacción social.',
+      niveles: { 3: 3, 5: 2 } as Record<number, number>, dims: [3, 5] },
     { nombre: 'José', informe: 'Sin informe', retrato: { piel: '#C98B5E', pelo: '#1E1A18', camiseta: '#4CAF6A', tipo: 'rizado' as const, gafas: true },
       titulo: 'Se bloquea cuando tiene que trabajar solo',
       texto: 'No presenta problemas de conducta ni llama especialmente la atención, pero cuando tiene que realizar una tarea de forma autónoma le cuesta organizarse, decidir por dónde empezar y secuenciar los pasos.',
-      necesita: 'Necesita apoyo en la planificación, la organización y la secuenciación del trabajo, aunque no cuente con un informe.' },
+      necesita: 'Necesita apoyo en la planificación, la organización y la secuenciación del trabajo, aunque no cuente con un informe.',
+      niveles: { 2: 3 } as Record<number, number>, dims: [2] },
   ];
 
 
+  const DIM_CORTO = ['', 'Lingüística', 'Estructura y autonomía', 'Regulación', 'Multimodal', 'Social', 'Implicación'];
+  // Fecha de la última versión publicada (se fija al construir la aplicación)
+  const ACTUALIZADO = new Date(__FECHA_ACTUALIZACION__).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+
   // Menú de la pantalla inicial: cada apartado en su sitio
-  type Tab = 'que' | 'como' | 'familias';
-  const TABS: [Tab, string][] = [['que', 'Qué es'], ['como', 'Cómo funciona'], ['familias', 'Normativa y familias']];
+  type Tab = 'que' | 'como' | 'normativa' | 'familias';
+  const TABS: [Tab, string][] = [['que', 'Qué es'], ['como', 'Cómo funciona'], ['normativa', 'Normativa'], ['familias', 'Para las familias']];
   let tab = $state<Tab>('que');
   function ir(t: Tab) { tab = t; window.scrollTo({ top: 0, behavior: 'smooth' }); }
   // Instalar está en "Qué es": si el navegador no ofrece el botón, se muestran los pasos debajo
@@ -45,18 +53,18 @@
 
   // Marco normativo: la ley de partida y los tres marcos que la concretan
   const MARCO = [
-    { a: 'Estado', t: 'LOMLOE (Ley Orgánica 2/2006, modificada por la Ley Orgánica 3/2020)', d: 'Define las necesidades educativas especiales por las barreras que afronta el alumnado y los apoyos que necesita, no por el diagnóstico (arts. 71 y 73). En Castilla-La Mancha la desarrollan la Ley 7/2010 de Educación y el Decreto 85/2018.' },
-    { a: 'Castilla-La Mancha', t: 'Decreto 85/2018 de inclusión educativa', d: 'De su continuo de medidas salen los cuatro niveles: primero las medidas de aula (art. 7) y, si las dificultades persisten, el cauce con orientación (art. 19) hacia medidas individualizadas o extraordinarias (arts. 8 y 9).' },
-    { a: 'Castilla-La Mancha', t: 'Estrategia Regional de Educación Inclusiva. Horizonte 2028', d: 'Una mirada inclusiva que destierra el modelo clínico (Eje 1, acción 4.3.1), la valoración funcional de las barreras y herramientas prácticas para el profesorado.' },
-    { a: 'Ministerio', t: 'Plan Estratégico de Educación Inclusiva 2026-2031', d: 'Reducir la dependencia de las categorías diagnósticas y usar herramientas que identifiquen barreras y facilitadores, con la voz del alumnado (Ámbito 6, objetivo 2).' },
+    { a: 'Estado', t: 'LOMLOE (Ley Orgánica 2/2006, modificada por la Ley Orgánica 3/2020)', d: 'Plantea las necesidades educativas especiales desde las barreras que afronta el alumnado y los apoyos que necesita (arts. 71 y 73). En Castilla-La Mancha la desarrollan la Ley 7/2010 de Educación y el Decreto 85/2018.' },
+    { a: 'Castilla-La Mancha', t: 'Decreto 85/2018 de inclusión educativa', d: 'Los cuatro niveles se inspiran en su continuo de medidas: primero las de aula (art. 7) y, si las dificultades persisten, el cauce con orientación (art. 19) hacia medidas individualizadas o extraordinarias (arts. 8 y 9).' },
+    { a: 'Castilla-La Mancha', t: 'Estrategia Regional de Educación Inclusiva. Horizonte 2028', d: 'Pone el acento en una mirada inclusiva, alejada del modelo clínico (Eje 1, acción 4.3.1), en la valoración funcional de las barreras y en herramientas prácticas para el profesorado.' },
+    { a: 'Ministerio', t: 'Plan Estratégico de Educación Inclusiva 2026-2031', d: 'Apuesta por reducir la dependencia de las categorías diagnósticas y por herramientas que ayuden a identificar barreras y facilitadores, contando con la voz del alumnado (Ámbito 6, objetivo 2).' },
   ];
 
   // LEdui: el estándar se apoya en cuatro referentes
   const REFERENTES = [
-    { t: 'DUA', s: 'Diseño Universal para el Aprendizaje (CAST)', d: 'Múltiples formas de representación, de acción y expresión y de implicación.' },
-    { t: 'Lectura Fácil', s: 'Norma UNE 153101', d: 'Textos claros, frases cortas y vocabulario cotidiano.' },
-    { t: 'Materiales digitales', s: 'Norma UNE 71362', d: 'Calidad de los materiales educativos digitales: didáctica, accesibilidad y usabilidad.' },
-    { t: 'Accesibilidad', s: 'Pautas WCAG', d: 'Contenidos perceptibles, comprensibles y utilizables por todas las personas.' },
+    { t: 'DUA', s: 'Diseño Universal para el Aprendizaje (CAST)', d: 'Marco de referencia para diseñar el aprendizaje desde el inicio, ofreciendo distintas formas de representación, de acción y expresión y de implicación.' },
+    { t: 'Lectura Fácil', s: 'Norma UNE 153101', d: 'Pautas para elaborar textos comprensibles, especialmente útiles para quien encuentra barreras en la comprensión lectora.' },
+    { t: 'Materiales digitales', s: 'Norma UNE 71362', d: 'Criterios de calidad de los materiales educativos digitales, con especial atención a su diseño didáctico, accesibilidad y usabilidad.' },
+    { t: 'Accesibilidad', s: 'Pautas WCAG', d: 'Recomendaciones internacionales de accesibilidad de contenidos, con énfasis en que sean perceptibles, comprensibles y utilizables.' },
   ];
 
   // Cuatro niveles por dimensión, con su encaje en el Decreto 85/2018
@@ -68,12 +76,13 @@
   ];
 
   const FAQ = [
-    { i: '?', c: 'var(--magenta)', p: '¿Qué es Prisma LEdui?', r: 'Una herramienta de la Consejería de Educación, Cultura y Deportes que ayuda al profesorado a trabajar las necesidades de cada alumno o alumna, ofreciendo apoyos que le ayudan en el aula.' },
-    { i: '✚', c: 'var(--azul-jccm)', p: '¿Es un diagnóstico?', r: 'No. No diagnostica ni sustituye la evaluación psicopedagógica que realiza orientación, que es la que permite adoptar medidas extraordinarias (Decreto 85/2018, art. 9.3).' },
-    { i: '★', c: 'var(--naranja)', p: '¿Para quién es?', r: 'Para todo el alumnado de la clase, tenga o no un diagnóstico. Está pensada para el alumnado con TEA y lo que se aprende sirve a todo el grupo.' },
-    { i: '⌂', c: 'var(--cian)', p: '¿Quién decide usarla?', r: 'El centro. Es una medida de inclusión a nivel de centro, acordada entre el equipo directivo, el profesorado y orientación, que informan a las familias.' },
-    { i: '✎', c: 'var(--lima)', p: '¿Qué hace mi hijo o hija?', r: 'El profesorado observa en el aula. Después, el alumnado puede responder un test breve, en tableta o en papel, toda la clase a la vez.' },
-    { i: '🔒', c: '#8E6CC1', p: '¿Qué pasa con los datos?', r: 'Se guardan solo en el equipo del docente. No se recogen diagnósticos ni datos clínicos. Las respuestas del test viajan cifradas y solo llevan el número de lista, nunca el nombre.' },
+    { i: '?', c: 'var(--magenta)', p: '¿Qué es Prisma LEdui?', r: 'Una herramienta de la Consejería de Educación, Cultura y Deportes que ayuda al profesorado a conocer mejor cómo aprende cada alumno o alumna y qué apoyos le ayudan en clase.' },
+    { i: '♥', c: 'var(--naranja)', p: '¿Por qué es útil para mi hijo o hija?', r: 'Porque ayuda a que el profesorado ajuste sus explicaciones, tareas y materiales a su forma de aprender: instrucciones más claras, apoyos visuales, anticipar los cambios o trabajar en pareja antes que en grupo. Son ajustes que suelen beneficiar a toda la clase.' },
+    { i: '✚', c: 'var(--azul-jccm)', p: '¿Es un diagnóstico?', r: 'No. No diagnostica ni pone etiquetas. Tampoco sustituye la evaluación psicopedagógica, que corresponde a orientación (Decreto 85/2018, art. 9.3).' },
+    { i: '★', c: 'var(--lima)', p: '¿Para quién es?', r: 'Para todo el alumnado de la clase, tenga o no un diagnóstico o un informe. Está pensada especialmente para el alumnado con TEA, y lo que se aprende con ella sirve a todo el grupo.' },
+    { i: '⌂', c: 'var(--cian)', p: '¿Quién decide usarla?', r: 'El centro. Es una medida de inclusión acordada entre el equipo directivo, el profesorado y orientación, que informan a las familias.' },
+    { i: '✎', c: '#E08A2E', p: '¿Qué tiene que hacer mi hijo o hija?', r: 'Nada especial. El profesorado observa en el aula. Si el centro lo decide, el alumnado responde además un cuestionario breve sobre situaciones de clase, en tableta o en papel y toda la clase a la vez.' },
+    { i: '🔒', c: '#8E6CC1', p: '¿Qué pasa con sus datos?', r: 'Se guardan solo en el equipo del docente, cifrados. No se recogen diagnósticos ni datos clínicos. Las respuestas del cuestionario viajan cifradas y solo llevan el número de lista, nunca el nombre.' },
     { i: '💬', c: 'var(--jccm)', p: '¿Y si tengo dudas?', r: 'Habla con el tutor o la tutora de tu hijo o hija, o con el departamento de orientación del centro.' },
   ];
 </script>
@@ -147,26 +156,27 @@
         <h3>Tres estudiantes, tres formas de ayudar</h3>
         <ul>
           {#each CASOS as c (c.nombre)}
-            <li>
+            <li style:--c={colorDim(c.dims[0]!)}>
               <div class="quien">
                 <RetratoInicio {...c.retrato} />
-                <span><strong>{c.nombre}</strong><small>{c.informe}</small></span>
+                <span><strong>{c.nombre}</strong><small class="informe" class:sin={c.informe === 'Sin informe'}>{c.informe}</small></span>
+                <span class="mini-hex" title="Su hexágono de apoyos"><HexAlumno niveles={c.niveles} /></span>
               </div>
               <b class="titulo">{c.titulo}</b>
               <span class="texto-caso">{c.texto}</span>
               <span class="necesita">{c.necesita}</span>
+              <span class="chips-dim">{#each c.dims as d (d)}<span class="chip-dim" style:--c={colorDim(d)}>{DIM_CORTO[d]}</span>{/each}</span>
             </li>
           {/each}
         </ul>
       </div>
+      <p class="destacado">Porque un mismo diagnóstico no implica las mismas necesidades, y no tener un diagnóstico no significa no necesitar apoyo.</p>
       <div class="dos textos">
-        <p class="destacado">Porque un mismo diagnóstico no implica las mismas necesidades y no tener un diagnóstico no significa no necesitar apoyo.</p>
-        <div>
           <p>Cada estudiante vive el aprendizaje de una manera diferente. Mientras unas personas encuentran barreras en la comprensión del lenguaje, otras pueden necesitar apoyo para gestionar los cambios, regular sus emociones o estructurar las tareas.</p>
           <p>Prisma LEdui parte de lo que el docente observa en el aula y de la información disponible desde orientación, incorporando también la voz del propio alumnado como complemento. A partir de toda esta información, la herramienta ayuda a identificar posibles barreras de aprendizaje y ofrece orientaciones para abordar cada situación y ajustar la respuesta educativa a las necesidades detectadas.</p>
-        </div>
       </div>
       <p class="clave"><strong>Herramienta de apoyo que no diagnostica ni sustituye la valoración profesional. Ofrece pistas para identificar posibles barreras de aprendizaje y orientar la respuesta educativa. Pensada especialmente para el alumnado con TEA, pero útil para toda la clase. Su uso es complementario y debe plantearse siempre como una medida de centro, consensuada con orientación.</strong></p>
+      <p class="actualizado">Última actualización: {ACTUALIZADO}</p>
     </section>
   </main>
   {:else if tab === 'como'}
@@ -181,18 +191,9 @@
       </ol>
     </section>
     <section>
-      <span class="ante azul">La base: el estándar LEdui</span>
-      <h2>Cuatro referentes, un estándar</h2>
-      <p class="intro-txt">LEdui es un estándar de diez reglas que integra cuatro referentes de inclusión y accesibilidad. Para diseñar Prisma LEdui, el estándar se complementa con el marco normativo de inclusión (apartado «Normativa y familias»).</p>
-      <ul class="referentes">
-        {#each REFERENTES as r (r.t)}
-          <li><b>{r.t}</b><span class="sub">{r.s}</span><span>{r.d}</span></li>
-        {/each}
-      </ul>
-    </section>
-    <section>
       <span class="ante azul">LEdui aterriza el DUA: lo vuelve operativo y aplicable en el aula</span>
-      <h2>Del <b>DUA</b> a las seis dimensiones</h2>
+      <h2>Del <b>DUA</b> a las orientaciones</h2>
+      <p class="intro-txt">Los tres principios del DUA se concretan en las diez reglas de LEdui, que forman las seis dimensiones. De cada dimensión salen orientaciones en el aula y con IA, tanto individuales como para toda la clase.</p>
       <DuaMapa />
     </section>
 
@@ -210,24 +211,43 @@
     </section>
 
   </main>
-  {:else if tab === 'familias'}
-  <main>
-  <div class="cont cuerpo">
+  {:else if tab === 'normativa'}
+  <main class="cont cuerpo">
     <section>
+      <span class="ante azul">La base: el estándar LEdui</span>
+      <h2>LEdui, un estándar con cuatro referentes</h2>
+      <p class="intro-txt">LEdui (Lectura Educativa Inclusiva) es un estándar de diez reglas que concreta el DUA en decisiones aplicables en el aula. Integra cuatro referentes de inclusión y accesibilidad:</p>
+      <ul class="referentes">
+        {#each REFERENTES as r (r.t)}
+          <li><b>{r.t}</b><span class="sub">{r.s}</span><span>{r.d}</span></li>
+        {/each}
+      </ul>
+      <div class="uclm">
+        <span class="sello" aria-hidden="true">★</span>
+        <div>
+          <b>Desarrollado en conexión con la Universidad de Castilla-La Mancha</b>
+          <p>LEdui nace de un trabajo de fin de grado en Ingeniería Informática (Escuela Superior de Informática de Ciudad Real), con validación de expertos y de profesorado de varias comunidades. El trabajo obtuvo el <strong>primer premio de los Premios UCLM a Trabajos Fin de Grado sobre Necesidades Educativas Especiales</strong> (curso 2025-2026), convocados por el Vicerrectorado de Estudiantes con el Banco Santander. Más información en <a href="https://www.ledui.org" target="_blank" rel="noopener">www.ledui.org</a>.</p>
+        </div>
+      </div>
+    </section>
+    <section>
+      <span class="ante azul">El marco</span>
       <h2>Alineada con la normativa de inclusión</h2>
-      <p class="intro-txt">Prisma LEdui parte de la ley y de los tres marcos que la concretan:</p>
+      <p class="intro-txt">Para diseñar Prisma LEdui, el estándar se complementa con la ley y con los tres marcos que la concretan:</p>
       <ul class="marco">
         {#each MARCO as m (m.t)}
           <li><span class="ambito">{m.a}</span><b>{m.t}</b><span>{m.d}</span></li>
         {/each}
       </ul>
+      <p class="muted marco-nota">La herramienta se actualizará cuando se publique el nuevo decreto de inclusión educativa.</p>
     </section>
-  </div>
-  <div class="cont cuerpo sin-arriba">
+  </main>
+  {:else if tab === 'familias'}
+  <main class="cont cuerpo">
     <section class="faq-zona">
       <span class="ante">Preguntas frecuentes</span>
       <h2>Para las familias</h2>
-      <p class="intro-txt">Si tu centro utiliza Prisma LEdui, esto es lo que conviene saber.</p>
+      <p class="intro-txt">Si el centro de tu hijo o hija utiliza Prisma LEdui, esto es lo que conviene saber.</p>
       <dl class="faq">
         {#each FAQ as f (f.p)}
           <div class="qa" style:--c={f.c}>
@@ -236,11 +256,10 @@
           </div>
         {/each}
       </dl>
-      <p class="muted marco-nota">Marco: Decreto 85/2018 de inclusión educativa de Castilla-La Mancha. Se actualizará cuando se publique el nuevo decreto.</p>
     </section>
-  </div>
   </main>
   {/if}
+
   <Creditos />
 </div>
 
@@ -271,22 +290,34 @@
   .niveles li { display: flex; gap: 12px; align-items: flex-start; background: #F2F3F5; padding: 16px 18px; font-size: 15px; line-height: 1.45; color: var(--tinta); }
   .niveles .n { flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--jccm); color: #FFF; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
   .niveles li:last-child .n { background: var(--marino); }
-  .sin-arriba { padding-top: 0; }
   .intro-txt { margin: -6px 0 18px; color: var(--gris); }
   .fases { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
   .faq-zona .ante { display: block; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--azul-jccm); font-weight: 500; margin-bottom: 6px; }
-  .faq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 40px; margin: 22px 0 0; }
+  .faq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 22px 0 0; }
+  .qa { background: #F6F7FB; border-left: 5px solid var(--c); padding: 20px 22px; border-radius: 0 8px 8px 0; }
   @media (max-width: 760px) { .faq { grid-template-columns: 1fr; } }
-  .qa dt { display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 500; color: var(--marino); margin-bottom: 6px; }
+  .qa dt { display: flex; align-items: center; gap: 12px; font-size: 19px; font-weight: 500; color: var(--marino); margin-bottom: 6px; }
   .icono-faq { flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; background: var(--c); color: #FFF; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; }
-  .qa dd { margin: 0 0 0 44px; font-size: 16px; line-height: 1.6; color: var(--tinta); }
+  .qa dd { margin: 8px 0 0 44px; font-size: 16px; line-height: 1.6; color: var(--tinta); }
   .marco-nota { margin-top: 18px; font-size: 14px; }
   .aviso-beta { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--gris); margin-right: auto; margin-left: 14px; }
-  .por-que { display: flex; flex-direction: column; gap: 22px; }
+  .por-que { display: flex; flex-direction: column; gap: 28px; }
   .por-que h2 { margin-bottom: 0; }
-  .textos { align-items: start; gap: 28px; }
-  .textos p { margin: 0 0 12px; line-height: 1.65; color: var(--gris); font-size: 16px; }
-  .destacado { font-size: 22px !important; line-height: 1.4 !important; font-weight: 500; color: var(--marino) !important; border-left: 5px solid var(--jccm); padding-left: 18px; }
+  .textos { align-items: start; gap: 36px; }
+  .textos p { margin: 0; line-height: 1.65; color: var(--gris); font-size: 16px; }
+  .destacado { margin: 12px auto 0; max-width: 880px; text-align: center; font-size: 26px; line-height: 1.4; font-weight: 500; color: var(--marino); }
+  .destacado::before, .destacado::after { content: ''; display: block; width: 64px; height: 4px; margin: 0 auto 18px; background: linear-gradient(90deg, #C34BAE, #3D7CC9, #E07A3C, #4CAF6A); border-radius: 2px; }
+  .destacado::after { margin: 18px auto 0; }
+  .actualizado { margin: -12px 0 0; text-align: right; font-size: 13px; color: var(--gris); }
+  .mini-hex { margin-left: auto; width: 62px; flex-shrink: 0; background: #FFF; border-radius: 14px; padding: 4px 5px 2px; }
+  .informe { display: inline-block; margin-top: 3px; padding: 1px 9px; border-radius: 999px; background: rgba(159,176,240,.18); color: #C9D3FA !important; font-size: 12.5px !important; }
+  .informe.sin { background: rgba(255,255,255,.08); border: 1px dashed #9FB0F0; }
+  .chips-dim { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 6px; }
+  .chip-dim { font-size: 12.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--c); color: #FFF; }
+  .uclm { display: flex; gap: 18px; align-items: flex-start; margin-top: 18px; padding: 22px 24px; background: #FFF7F0; border-left: 5px solid #C8102E; }
+  .uclm .sello { flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%; background: #C8102E; color: #FFF; display: inline-flex; align-items: center; justify-content: center; font-size: 22px; }
+  .uclm b { font-size: 18px; font-weight: 500; color: var(--marino); }
+  .uclm p { margin: 6px 0 0; font-size: 15.5px; line-height: 1.6; color: var(--tinta); }
   .clave { margin: 0; padding: 18px 22px; background: #EEF2FF; border-left: 5px solid var(--azul-jccm); color: var(--marino); font-size: 17px; line-height: 1.55; }
   .fases li { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; background: #F2F3F5; padding: 18px 18px; border-top: 4px solid var(--c); }
   .fases .n { flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; background: var(--c); color: #FFF; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
@@ -326,12 +357,14 @@
   .ante.azul { color: var(--jccm); }
   .suena h3 { margin: 0 0 20px; font-size: 30px; font-weight: 500; color: #FFF; }
   .suena ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-  .suena li { display: flex; flex-direction: column; gap: 8px; background: #363D74; padding: 18px 20px; border-radius: 8px; color: #FFF; }
+  .suena li { display: flex; flex-direction: column; gap: 10px; background: #363D74; padding: 18px 20px 20px; border-radius: 8px; border-top: 5px solid var(--c); color: #FFF; transition: transform .2s ease, box-shadow .2s ease; }
+  .suena li:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0,0,0,.25); }
+  @media (prefers-reduced-motion: reduce) { .suena li { transition: none; } .suena li:hover { transform: none; } }
   .quien { display: flex; align-items: center; gap: 14px; }
   .quien strong { display: block; font-size: 20px; font-weight: 500; }
   .quien small { font-size: 14px; color: #9FB0F0; }
   .titulo { font-size: 18px; font-weight: 500; line-height: 1.3; }
-  .necesita { font-size: 14.5px; line-height: 1.45; font-weight: 700; }
+  .necesita { font-size: 14.5px; line-height: 1.45; font-weight: 600; color: #DCE2FB; }
   .cuerpo h2 b { color: var(--marino); font-weight: 700; }
   .cuerpo h2:has(b) { color: var(--jccm); font-size: 34px; }
 
