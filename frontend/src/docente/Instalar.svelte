@@ -10,7 +10,7 @@
   import { colorDim } from './colores';
   import { install, promptInstall } from '../lib/install.svelte';
 
-  // ¿Te suena esta situación? Tres alumnos, tres formas de ayudar (dos con TEA y necesidades distintas, uno sin informe)
+  // ¿Te suena esta situación? Tres estudiantes, tres formas de ayudar (dos con TEA y necesidades distintas, uno sin informe)
   const CASOS = [
     { nombre: 'Pedro', informe: 'Con diagnóstico TEA', retrato: { piel: '#F6C9A0', pelo: '#3B2A20', camiseta: '#3D5AD6', tipo: 'corto' as const },
       titulo: 'Las palabras no siempre significan lo que parecen',
@@ -38,25 +38,41 @@
 
   const FASES = [
     { n: 1, t: 'Crea el grupo', d: 'Los datos se almacenan exclusivamente en el equipo personal del docente y se mantienen cifrados. El grupo se crea de forma ágil copiando y pegando el listado de alumnos y alumnas de la clase.', c: 'var(--magenta)' },
-    { n: 2, t: 'Observación profesional', d: 'A partir de la información facilitada por orientación y de su propia observación, el docente registra las conductas del alumnado mediante un formulario ágil que recoge cinco dimensiones. Unos 10 minutos por alumno.', c: 'var(--azul-jccm)' },
-    { n: 3, t: 'Voz del alumnado', d: 'El docente puede activar un breve cuestionario para que cada alumno o alumna manifieste por sí mismo qué situaciones de su experiencia educativa le resultan más complicadas. Puede responder desde una tablet, el móvil o en papel, aportando una perspectiva complementaria a la observación docente.', c: 'var(--naranja)' },
-    { n: 4, t: 'Perfiles y orientaciones, con y sin IA', d: 'La herramienta genera un perfil de necesidades para cada alumno y ofrece orientaciones prácticas adaptadas a su situación, tanto individuales como generales para el conjunto de la clase. Incluye pautas para la intervención en el aula y propuestas para adaptar materiales con IA.', c: 'var(--cian)' },
+    { n: 2, t: 'Observación profesional', d: 'A partir de la información facilitada por orientación y de su propia observación, el docente registra las conductas del alumnado mediante un formulario ágil que recoge las seis dimensiones. Unos 10 minutos por estudiante.', c: 'var(--azul-jccm)' },
+    { n: 3, t: 'Voz del alumnado', d: 'El docente puede activar un breve cuestionario para que cada alumno o alumna exprese en primera persona qué situaciones de su experiencia educativa le resultan más complicadas. Puede responder desde una tablet, el móvil o en papel, aportando una perspectiva complementaria a la observación docente.', c: 'var(--naranja)' },
+    { n: 4, t: 'Perfiles y orientaciones, con y sin IA', d: 'La herramienta genera un perfil de necesidades para cada estudiante y ofrece orientaciones prácticas adaptadas a su situación, tanto individuales como generales para el conjunto de la clase. Incluye pautas para la intervención en el aula y propuestas para adaptar materiales con IA.', c: 'var(--cian)' },
   ];
 
-  // Marco normativo (presentación de Prisma LEdui, diapositiva "Marco de referencia")
+  // Marco normativo: la ley de partida y los tres marcos que la concretan
   const MARCO = [
-    { a: 'Castilla-La Mancha', t: 'Decreto 85/2018 de inclusión educativa', d: 'Ordena las medidas de forma escalonada: de aula, individualizadas y extraordinarias. Los niveles de la herramienta siguen esa misma lógica.' },
-    { a: 'Castilla-La Mancha', t: 'Estrategia Regional de Educación Inclusiva. Horizonte 2028', d: 'Valoración funcional de barreras, mirada inclusiva y no clínica, prácticas basadas en la evidencia y herramientas prácticas de detección.' },
-    { a: 'Ministerio', t: 'Plan Estratégico de Educación Inclusiva 2026-2031', d: 'Evaluación preventiva y universal, sin depender de categorías diagnósticas, con la voz del alumnado y una IA con criterios éticos.' },
+    { a: 'Estado', t: 'LOMLOE (Ley Orgánica 2/2006, modificada por la Ley Orgánica 3/2020)', d: 'Define las necesidades educativas especiales por las barreras que afronta el alumnado y los apoyos que necesita, no por el diagnóstico (arts. 71 y 73). En Castilla-La Mancha la desarrollan la Ley 7/2010 de Educación y el Decreto 85/2018.' },
+    { a: 'Castilla-La Mancha', t: 'Decreto 85/2018 de inclusión educativa', d: 'De su continuo de medidas salen los cuatro niveles: primero las medidas de aula (art. 7) y, si las dificultades persisten, el cauce con orientación (art. 19) hacia medidas individualizadas o extraordinarias (arts. 8 y 9).' },
+    { a: 'Castilla-La Mancha', t: 'Estrategia Regional de Educación Inclusiva. Horizonte 2028', d: 'Una mirada inclusiva que destierra el modelo clínico (Eje 1, acción 4.3.1), la valoración funcional de las barreras y herramientas prácticas para el profesorado.' },
+    { a: 'Ministerio', t: 'Plan Estratégico de Educación Inclusiva 2026-2031', d: 'Reducir la dependencia de las categorías diagnósticas y usar herramientas que identifiquen barreras y facilitadores, con la voz del alumnado (Ámbito 6, objetivo 2).' },
   ];
-  const NIVELES = ['Sin apoyo específico: orientaciones base a nivel de grupo.', 'Apoyo puntual, orientaciones para momentos concretos', 'Apoyo sistemático, continuo y planificado', 'Necesidad de trabajo específico con el orientador'];
+
+  // LEdui: el estándar se apoya en cuatro referentes
+  const REFERENTES = [
+    { t: 'DUA', s: 'Diseño Universal para el Aprendizaje (CAST)', d: 'Múltiples formas de representación, de acción y expresión y de implicación.' },
+    { t: 'Lectura Fácil', s: 'Norma UNE 153101', d: 'Textos claros, frases cortas y vocabulario cotidiano.' },
+    { t: 'Materiales digitales', s: 'Norma UNE 71362', d: 'Calidad de los materiales educativos digitales: didáctica, accesibilidad y usabilidad.' },
+    { t: 'Accesibilidad', s: 'Pautas WCAG', d: 'Contenidos perceptibles, comprensibles y utilizables por todas las personas.' },
+  ];
+
+  // Cuatro niveles por dimensión, con su encaje en el Decreto 85/2018
+  const NIVELES = [
+    { t: 'Sin apoyo específico', d: 'Orientaciones base para todo el grupo.', ref: 'Medidas de aula (art. 7) y diseño universal (art. 3.4)' },
+    { t: 'Apoyo puntual', d: 'Orientaciones para momentos concretos.', ref: 'Ajustes metodológicos de aula (art. 7.2.g)' },
+    { t: 'Apoyo sistemático', d: 'Orientaciones para un apoyo continuo y planificado.', ref: 'En el aula; paso previo a valorar medidas individualizadas (art. 8)' },
+    { t: 'Trabajo específico con orientación', d: 'Lo deciden siempre tutoría y orientación.', ref: 'Cauce de detección y atención (art. 19)' },
+  ];
 
   const FAQ = [
-    { i: '?', c: 'var(--magenta)', p: '¿Qué es Prisma LEdui?', r: 'Una herramienta de la Consejería de Educación, Cultura y Deportes que ayuda al profesorado a trabajar las necesidades de cada alumno, ofreciendo apoyos que le ayudan en el aula.' },
+    { i: '?', c: 'var(--magenta)', p: '¿Qué es Prisma LEdui?', r: 'Una herramienta de la Consejería de Educación, Cultura y Deportes que ayuda al profesorado a trabajar las necesidades de cada alumno o alumna, ofreciendo apoyos que le ayudan en el aula.' },
     { i: '✚', c: 'var(--azul-jccm)', p: '¿Es un diagnóstico?', r: 'No. No diagnostica ni sustituye la evaluación psicopedagógica que realiza orientación, que es la que permite adoptar medidas extraordinarias (Decreto 85/2018, art. 9.3).' },
     { i: '★', c: 'var(--naranja)', p: '¿Para quién es?', r: 'Para todo el alumnado de la clase, tenga o no un diagnóstico. Está pensada para el alumnado con TEA y lo que se aprende sirve a todo el grupo.' },
     { i: '⌂', c: 'var(--cian)', p: '¿Quién decide usarla?', r: 'El centro. Es una medida de inclusión a nivel de centro, acordada entre el equipo directivo, el profesorado y orientación, que informan a las familias.' },
-    { i: '✎', c: 'var(--lima)', p: '¿Qué hace mi hijo o hija?', r: 'El profesorado observa en el aula. Después, el alumnado puede responder un test breve, en tableta o en papel, todos a la vez.' },
+    { i: '✎', c: 'var(--lima)', p: '¿Qué hace mi hijo o hija?', r: 'El profesorado observa en el aula. Después, el alumnado puede responder un test breve, en tableta o en papel, toda la clase a la vez.' },
     { i: '🔒', c: '#8E6CC1', p: '¿Qué pasa con los datos?', r: 'Se guardan solo en el equipo del docente. No se recogen diagnósticos ni datos clínicos. Las respuestas del test viajan cifradas y solo llevan el número de lista, nunca el nombre.' },
     { i: '💬', c: 'var(--jccm)', p: '¿Y si tengo dudas?', r: 'Habla con el tutor o la tutora de tu hijo o hija, o con el departamento de orientación del centro.' },
   ];
@@ -83,8 +99,8 @@
       <div class="lema">
         <span class="ante-banda">Respuesta educativa inclusiva para el alumnado TEA</span>
         <h1>Abriendo la mirada para acompañar todas las formas de aprender</h1>
-        <p>Prisma LEdui fomenta el diálogo y la colaboración entre docentes, orientadores y alumnos para construir una mirada compartida. Una herramienta para comprender y trabajar mejor las necesidades individuales del alumnado.</p>
-        <p>Ofrece orientaciones claras, partiendo del DUA y con el apoyo de la Inteligencia Artificial, que empoderan al docente para decidir qué apoyos ofrecer y cómo adaptar la enseñanza, creando oportunidades para que TODOS los alumnos puedan aprender y participar.</p>
+        <p>Prisma LEdui fomenta el diálogo y la colaboración entre docentes, orientación y alumnado para construir una mirada compartida. Una herramienta para comprender y trabajar mejor las necesidades individuales del alumnado.</p>
+        <p>Ofrece orientaciones claras, partiendo del DUA y con el apoyo de la Inteligencia Artificial, que empoderan al docente para decidir qué apoyos ofrecer y cómo adaptar la enseñanza, creando oportunidades para que TODO el alumnado pueda aprender y participar.</p>
         {#if install.installed}
           <div class="ok-banda" role="status"><span class="tick" aria-hidden="true">✓</span><span><b>Ya está instalada.</b> Ábrela desde el escritorio o el menú de aplicaciones.</span></div>
         {:else}
@@ -128,7 +144,7 @@
       <h2>¿Por qué utilizar Prisma LEdui?</h2>
       <div class="suena">
         <span class="ante">¿Te suena esta situación?</span>
-        <h3>Tres alumnos, tres formas de ayudar</h3>
+        <h3>Tres estudiantes, tres formas de ayudar</h3>
         <ul>
           {#each CASOS as c (c.nombre)}
             <li>
@@ -146,7 +162,7 @@
       <div class="dos textos">
         <p class="destacado">Porque un mismo diagnóstico no implica las mismas necesidades y no tener un diagnóstico no significa no necesitar apoyo.</p>
         <div>
-          <p>Cada alumno experimenta el aprendizaje de una manera diferente. Mientras algunos pueden encontrar barreras en la comprensión del lenguaje, otros pueden necesitar apoyo para gestionar los cambios, regular sus emociones o estructurar las tareas.</p>
+          <p>Cada estudiante vive el aprendizaje de una manera diferente. Mientras unas personas encuentran barreras en la comprensión del lenguaje, otras pueden necesitar apoyo para gestionar los cambios, regular sus emociones o estructurar las tareas.</p>
           <p>Prisma LEdui parte de lo que el docente observa en el aula y de la información disponible desde orientación, incorporando también la voz del propio alumnado como complemento. A partir de toda esta información, la herramienta ayuda a identificar posibles barreras de aprendizaje y ofrece orientaciones para abordar cada situación y ajustar la respuesta educativa a las necesidades detectadas.</p>
         </div>
       </div>
@@ -165,20 +181,31 @@
       </ol>
     </section>
     <section>
+      <span class="ante azul">La base: el estándar LEdui</span>
+      <h2>Cuatro referentes, un estándar</h2>
+      <p class="intro-txt">LEdui es un estándar de diez reglas que integra cuatro referentes de inclusión y accesibilidad. Para diseñar Prisma LEdui, el estándar se complementa con el marco normativo de inclusión (apartado «Normativa y familias»).</p>
+      <ul class="referentes">
+        {#each REFERENTES as r (r.t)}
+          <li><b>{r.t}</b><span class="sub">{r.s}</span><span>{r.d}</span></li>
+        {/each}
+      </ul>
+    </section>
+    <section>
       <span class="ante azul">LEdui aterriza el DUA: lo vuelve operativo y aplicable en el aula</span>
-      <h2>Todo nace del <b>DUA</b></h2>
+      <h2>Del <b>DUA</b> a las seis dimensiones</h2>
       <DuaMapa />
     </section>
 
     <section>
-      <h2>Seis dimensiones para identificar las necesidades de cada alumno</h2>
+      <h2>Seis dimensiones para identificar las necesidades del alumnado</h2>
       <p class="intro-txt">Cubren las necesidades más habituales del alumnado con TEA. Elige una para verla en el hexágono.</p>
       <DimensionesHex />
     </section>
     <section>
-      <h2>Orientaciones de apoyo en 4 niveles</h2>
+      <h2>Cada dimensión, un nivel de apoyo del 1 al 4</h2>
+      <p class="intro-txt">Cada alumno o alumna recibe un nivel en cada una de las seis dimensiones. Los niveles siguen la lógica escalonada del Decreto 85/2018 y todos tienen sus orientaciones, también el nivel 1: la inclusión es de todas y todos.</p>
       <ol class="niveles">
-        {#each NIVELES as nv, i (i)}<li><span class="n">{i + 1}</span><span>{nv}</span></li>{/each}
+        {#each NIVELES as nv, i (i)}<li><span class="n">{i + 1}</span><span class="nv"><b>{nv.t}</b><span>{nv.d}</span><small>{nv.ref}</small></span></li>{/each}
       </ol>
     </section>
 
@@ -188,7 +215,7 @@
   <div class="cont cuerpo">
     <section>
       <h2>Alineada con la normativa de inclusión</h2>
-      <p class="intro-txt">Prisma LEdui toma como referencia tres marcos:</p>
+      <p class="intro-txt">Prisma LEdui parte de la ley y de los tres marcos que la concretan:</p>
       <ul class="marco">
         {#each MARCO as m (m.t)}
           <li><span class="ambito">{m.a}</span><b>{m.t}</b><span>{m.d}</span></li>
@@ -229,7 +256,13 @@
   .menu button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 14px; font: inherit; font-size: 14px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--marino); cursor: pointer; }
   .menu button:hover { color: var(--jccm); }
   .menu button.activo { border-bottom-color: var(--jccm); color: var(--jccm); }
-  .marco { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .marco { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .referentes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .referentes li { display: flex; flex-direction: column; gap: 4px; background: #F2F3F5; border-top: 4px solid var(--azul-jccm); padding: 16px 18px; font-size: 14.5px; line-height: 1.45; color: var(--tinta); }
+  .referentes b { font-size: 18px; font-weight: 600; color: var(--marino); }
+  .referentes .sub { font-size: 13px; color: var(--azul-jccm); font-weight: 500; margin-bottom: 4px; }
+  .niveles .nv { display: flex; flex-direction: column; gap: 4px; }
+  .niveles .nv small { font-size: 12.5px; color: var(--gris); margin-top: 4px; }
   .marco li { display: flex; flex-direction: column; gap: 8px; background: var(--jccm-marino); color: #FFF; padding: 22px 24px; }
   .ambito { font-size: 12px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: #9FB0F0; }
   .marco b { font-size: 18px; font-weight: 500; line-height: 1.3; }
@@ -306,7 +339,7 @@
   ol { margin: 8px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; line-height: 1.5; }
 
   @media (max-width: 860px) {
-    .dos, .suena ul, .fases, .marco, .niveles { grid-template-columns: 1fr; gap: 14px; }
+    .dos, .suena ul, .fases, .marco, .niveles, .referentes { grid-template-columns: 1fr; gap: 14px; }
     .fila { flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 0; }
     .menu { justify-content: flex-start; } .menu button { padding: 8px 10px; font-size: 12.5px; }
     .suena { padding: 22px 18px; }

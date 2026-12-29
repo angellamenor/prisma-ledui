@@ -45,8 +45,8 @@
   let guia = $state<number | null>((() => { try { return sessionStorage.getItem('prisma.grupoNuevo') === id ? 0 : null; } catch { return null; } })());
   function cerrarGuia() { guia = null; try { sessionStorage.removeItem('prisma.grupoNuevo'); } catch { /* sin almacenamiento */ } }
   const GUIA = [
-    { t: '1 · Observación docente', d: 'Empieza aquí. Marca lo que observas en el aula de cada alumno: unos 3 minutos por alumno.' },
-    { t: '2 · Voz del alumnado', d: 'Cuando termines las observaciones, se activa: cada alumno responde un test breve desde un dispositivo o en papel.' },
+    { t: '1 · Observación docente', d: 'Empieza aquí. Marca lo que observas en el aula: unos 3 minutos por estudiante.' },
+    { t: '2 · Voz del alumnado', d: 'Cuando termines las observaciones, se activa: el alumnado responde un test breve desde un dispositivo o en papel.' },
     { t: '3 · Plan de clase', d: 'Con las observaciones hechas, tienes las medidas para toda la clase y tu plan para el agente de Copilot.' },
   ];
 
@@ -93,7 +93,7 @@
     <div>
       <a href="#/">← Mis grupos</a>
       <h1>{group.name}</h1>
-      <span class="muted">{pack.stages.find(s => s.code === group!.stage)?.name ?? group.stage} · {group.students.length} alumnos</span>
+      <span class="muted">{pack.stages.find(s => s.code === group!.stage)?.name ?? group.stage} · {group.students.length} estudiantes</span>
     </div>
     <!-- Tres pasos: lo que se puede pulsar va en color sólido; lo que aún no, gris y con candado.
          El paso que toca ahora, además, late. -->

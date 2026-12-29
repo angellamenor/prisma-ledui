@@ -131,13 +131,13 @@
   </div>
 
   {#if !gate.open}
-    <section class="panel"><h2>Falta tu observación de algún alumno</h2>
+    <section class="panel"><h2>Falta alguna observación</h2>
       <p style="margin:0">El plan para toda la clase estará disponible cuando hayas hecho la observación docente de todo el grupo. Llevas {gate.observados} de {gate.total}.</p>
       <div><a class="btn primario" href={`#/grupo/${id}`}>Volver al grupo</a></div></section>
   {:else}
     <CabeceraImpresion titulo="Plan para toda la clase" {archivo} filas={[
       ['Grupo', `${group.name} · ${pack.stages.find(s => s.code === group!.stage)?.name ?? group.stage}`],
-      ['Basado en', `${profiles.length} de ${group.students.length} alumnos`],
+      ['Basado en', `${profiles.length} de ${group.students.length} estudiantes`],
       ['Datos hasta el', lastData ? fechaCorta(lastData) : '—'],
     ]} />
     <div class="dos">
@@ -147,7 +147,7 @@
       </section>
       <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
         <section class="tarjeta">
-          <h3>Alumnos por nivel</h3>
+          <h3>Alumnado por nivel</h3>
           <div class="scroll-x">
             <table class="tabla niveles-grupo">
               <thead><tr><th>Dimensión</th><th title="LEdui base">1</th><th title="Apoyo puntual">2</th><th title="Apoyo sistemático">3</th><th title="Con orientación">4</th></tr></thead>
@@ -161,7 +161,7 @@
               </tbody>
             </table>
           </div>
-          <span class="muted" style="font-size:12px">Alumnos en cada nivel: 1 Base · 2 Puntual · 3 Sistemático · 4 Orientación.</span>
+          <span class="muted" style="font-size:12px">Alumnado en cada nivel: 1 Base · 2 Puntual · 3 Sistemático · 4 Orientación.</span>
         </section>
       </div>
     </div>
@@ -220,7 +220,7 @@
           <li><b>Consulta tu plan:</b> resuelve dudas y descubre por dónde empezar.</li>
           <li><b>Adapta materiales:</b> explicaciones, textos, actividades y exámenes.</li>
           <li><b>Crea recursos:</b> pictogramas, glosarios, agendas visuales, esquemas e imágenes.</li>
-          <li><b>Personaliza los apoyos:</b> identifica qué recursos pueden ayudar especialmente a determinados alumnos.</li>
+          <li><b>Personaliza los apoyos:</b> identifica qué recursos pueden ayudar especialmente a parte del alumnado.</li>
         </ul>
         {#if AGENTE_COPILOT}
           <div class="botones-as"><a class="btn abrir-as" href={AGENTE_COPILOT} target="_blank" rel="noopener"><img src="copilot.png" alt="" width="20" height="20">Abrir el agente Prisma LEdui ↗</a></div>

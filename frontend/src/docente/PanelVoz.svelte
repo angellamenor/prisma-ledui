@@ -63,7 +63,7 @@
         <button type="button" class="btn cerrar" onclick={finish}>Cerrar la sesión</button>
       </div>
     </div>
-    <p class="muted nota">Funciona aunque los dispositivos no estén en la misma red: cada alumno envía solo su número de lista y sus respuestas, cifradas. Sigue su progreso en las fichas del aula.</p>
+    <p class="muted nota">Funciona aunque los dispositivos no estén en la misma red: cada dispositivo envía solo el número de lista y las respuestas, cifradas. Sigue su progreso en las fichas del aula.</p>
   </section>
 
   {#if projecting}

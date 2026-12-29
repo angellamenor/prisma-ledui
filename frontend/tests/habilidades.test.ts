@@ -67,9 +67,9 @@ describe('plan para el agente de Copilot', () => {
     expect(i).toBeGreaterThan(0);
     const bloque = t.slice(i).split('\n').filter(l => l.startsWith('- ')).slice(0, 3);
     expect(bloque).toEqual([
-      '- 2 alumnos: apoyo sistemático en Lingüística; apoyo puntual en Multimodal y visual.',
-      '- 1 alumno: apoyo puntual en Lingüística.',
-      '- 2 alumnos: sin necesidad de refuerzo (les basta el LEdui base).',
+      '- 2 estudiantes: apoyo sistemático en Lingüística; apoyo puntual en Multimodal y visual.',
+      '- 1 estudiante: apoyo puntual en Lingüística.',
+      '- 2 estudiantes: sin necesidad de refuerzo (les basta el LEdui base).',
     ]);
   });
   it('nombre de archivo sencillo', () => {

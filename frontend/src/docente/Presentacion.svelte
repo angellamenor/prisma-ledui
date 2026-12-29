@@ -26,8 +26,8 @@
   ];
   const TEXTOS = [
     'Pega la lista de tu clase. Los nombres se quedan en este equipo.',
-    'Aportas tu observación de cada alumno. Si quieres, el alumnado da su opinión desde su dispositivo o en papel.',
-    'Cada alumno tiene su perfil con apoyos para el aula, y el grupo, su plan para toda la clase.',
+    'Aportas tu observación de cada alumno o alumna. Si quieres, el alumnado da su opinión desde su dispositivo o en papel.',
+    'Cada alumno o alumna tiene su perfil con apoyos para el aula, y el grupo, su plan para toda la clase.',
   ];
   const NOMBRES = ['García López, Ana', 'Martín Ruiz, Hugo', 'Sánchez Gil, Lucía', 'Pérez Díaz, Mario'];
 </script>

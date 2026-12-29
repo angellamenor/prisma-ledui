@@ -61,7 +61,7 @@ with sync_playwright() as p:
     expect(doc.get_by_role('button', name='Crear grupo')).to_be_disabled()   # nombre, etapa y alumnado obligatorios
     doc.get_by_label(re.compile('Nombre del grupo')).fill('5.º A · Prueba')
     doc.get_by_label(re.compile('pega aquí la lista')).fill(LISTA)
-    expect(doc.get_by_text('3 alumnos detectados')).to_be_visible()
+    expect(doc.get_by_text('3 estudiantes detectados')).to_be_visible()
     expect(doc.get_by_role('button', name='Crear grupo')).to_be_disabled()   # falta la etapa: no hay etapa por defecto
     expect(doc.get_by_text('Falta la etapa.')).to_be_visible()
     doc.get_by_label(re.compile('Etapa')).select_option(label='Primaria')
@@ -99,7 +99,7 @@ with sync_playwright() as p:
         expect(fs.get_by_role('button', name='Nunca')).to_have_attribute('aria-pressed', 'true')   # por defecto
         fs.get_by_role('button', name=etiqueta).click()
     expect(doc.get_by_role('link', name='Ver perfil')).to_have_count(0)
-    expect(doc.get_by_role('button', name=re.compile('Validar y próximo alumno'))).to_contain_text('nº 2')   # para hacerlas una a una
+    expect(doc.get_by_role('button', name=re.compile('Validar y siguiente'))).to_contain_text('nº 2')   # para hacerlas una a una
     doc.screenshot(path=f'{SHOTS}/4c-docente-observacion.png', full_page=True)
     doc.get_by_role('button', name='Validar', exact=True).click()
     expect(doc.get_by_role('heading', level=1, name='5.º A · Prueba')).to_be_visible()
@@ -110,9 +110,9 @@ with sync_playwright() as p:
     # nº 2 y nº 3: todo en "Nunca" (valor por defecto). Validar y pasar al siguiente, una a una
     doc.get_by_role('link', name=re.compile('Observación docente')).click()
     expect(doc.get_by_role('heading', level=1)).to_contain_text('Luis')
-    doc.get_by_role('button', name=re.compile('Validar y próximo alumno')).click()
+    doc.get_by_role('button', name=re.compile('Validar y siguiente')).click()
     expect(doc.get_by_role('heading', level=1)).to_contain_text('Eva')
-    expect(doc.get_by_role('button', name=re.compile('Validar y próximo alumno'))).to_have_count(0)   # era la última
+    expect(doc.get_by_role('button', name=re.compile('Validar y siguiente'))).to_have_count(0)   # era la última
     doc.get_by_role('button', name='Validar', exact=True).click()
     expect(doc.get_by_role('heading', level=1, name='5.º A · Prueba')).to_be_visible()
     expect(doc.locator('a.boton-grupo', has_text='Plan de clase')).to_be_visible()      # paso 3 encendido
@@ -224,7 +224,7 @@ with sync_playwright() as p:
     niveles = doc.locator('table.tabla tbody tr td:nth-child(2) .nivel').all_inner_texts()
     print('Niveles del perfil:', niveles)
     assert niveles == ['3', '3', '1', '1', '1', '1'], niveles
-    expect(doc.locator('table .alerta[title="Revisar: el alumno informa de necesidades no observadas"]')).to_have_count(2)   # alumno alto, docente bajo
+    expect(doc.locator('table .alerta[title="Revisar: el test recoge necesidades no observadas"]')).to_have_count(2)   # alumno alto, docente bajo
     expect(doc.get_by_text('Revisar · Lingüística')).to_have_count(0)        # sin textos arriba
     expect(doc.locator('.niveles-leyenda')).to_contain_text('3 · Sistemático')
     expect(doc.locator('.mats li svg.icono-apoyo').first).to_be_visible()
@@ -259,8 +259,8 @@ with sync_playwright() as p:
     doc.emulate_media(media='print')
     doc.pdf(path=f'{SHOTS}/5d-hojas-papel.pdf', format='A4')   # lo que sale al imprimir o guardar en PDF
     doc.emulate_media(media='screen')
-    doc.get_by_role('button', name='Guardar 1 alumno').click()
-    expect(doc.get_by_text('Guardadas las respuestas de 1 alumno.')).to_be_visible()
+    doc.get_by_role('button', name='Guardar 1 estudiante').click()
+    expect(doc.get_by_text('Guardadas las respuestas de 1 estudiante.')).to_be_visible()
     doc.get_by_role('link', name='← 5.º A · Prueba').click()
     doc.once('dialog', lambda d: d.accept())
     doc.get_by_role('button', name='Cerrar la sesión').click()
@@ -289,7 +289,7 @@ with sync_playwright() as p:
     doc.get_by_role('button', name='Validar', exact=True).click()
     doc.locator('a.boton-grupo', has_text='Plan de clase').click()
     expect(doc.get_by_role('heading', level=1, name='Plan para toda la clase')).to_be_visible()
-    expect(doc.locator('p.linea')).to_contain_text('3 de 3 alumnos')            # datos en una sola línea
+    expect(doc.locator('p.linea')).to_contain_text('3 de 3 estudiantes')            # datos en una sola línea
     expect(doc.get_by_role('button', name=re.compile('plan de aula'))).to_have_count(0)   # el plan se hace solo
     expect(doc.get_by_role('tab', name='Orientaciones a aplicar')).to_have_attribute('aria-selected', 'true')
     expect(doc.locator('.dim-b')).to_have_count(6)                           # una por dimensión, en el orden de siempre
@@ -309,7 +309,7 @@ with sync_playwright() as p:
     plan = open(d.value.path(), encoding='utf-8').read()
     assert '| Lingüística | 2 | 0 | 1 | 0 | Refuerzo sistemático |' in plan, plan
     assert 'Docente: Docente de Prueba' in plan
-    assert 'PERFILES DEL ALUMNADO' in plan and '- 1 alumno: apoyo sistemático en Lingüística y Estructura.' in plan, plan
+    assert 'PERFILES DEL ALUMNADO' in plan and '- 1 estudiante: apoyo sistemático en Lingüística y Estructura.' in plan, plan
     print(plan[plan.index('PERFILES'):].split('\n\n')[0])
     for nombre in ('Ana', 'Luis', 'Pepe', 'Prueba Uno'):
         assert not re.search(rf'\b{nombre}\b', plan), f'el plan no debe llevar nombres: {nombre}'

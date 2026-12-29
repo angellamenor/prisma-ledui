@@ -17,7 +17,7 @@
     'P-MUL-EVALUAR': { t: 'Audio', dim: 4, s: 'Otras formas de responder' },
     imagenes: { t: 'Picto', dim: 4, s: 'Imagen o esquema' },
     'P-SOC-ROLES': { t: 'Rol', dim: 5, s: 'Saber qué me toca' },
-    'P-SOC-SITUACION': { t: 'Pareja', dim: 5, s: 'Un compañero de apoyo' },
+    'P-SOC-SITUACION': { t: 'Pareja', dim: 5, s: 'Pareja de apoyo' },
     'P-IMP-CONEXION': { t: 'Reto', dim: 6, s: 'Conectado con su vida' },
     'P-IMP-PROYECTO': { t: 'Reto', dim: 6, s: 'Conectado con su vida' },
     'P-IMP-DILEMA': { t: 'Elegir', dim: 6, s: 'Elegir cómo responder' },

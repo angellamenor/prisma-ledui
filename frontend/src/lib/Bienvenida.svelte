@@ -23,7 +23,7 @@
 <button type="button" class="splash" class:leaving onclick={end} aria-label="Prisma LEdui. Pulsa para continuar">
   <div class="escena"><Prisma size={420} animated wide /></div>
   <span class="nombre">Prisma <b>LEdui</b></span>
-  <span class="lema">Cada alumno, su luz</span>
+  <span class="lema">A cada cual, su luz</span>
   <span class="beta-splash"><Beta grande /> Versión en pruebas</span>
 </button>
 

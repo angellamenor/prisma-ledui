@@ -54,7 +54,7 @@
   {#if e?.voz === 'habla' && e.hechas}<span class="hechas" title="Preguntas respondidas">{e.hechas}</span>{/if}
   <span class="estado">
     <span class="ic" class:si={e?.obs} title={e?.obs ? 'Tu observación: hecha' : 'Tu observación: pendiente'}><Iconos tipo="ojo" size={17} /></span>
-    <span class="ic voz" class:si={e?.test} title={e?.test ? `Voz del alumno: recibida${e.papel ? ' (papel)' : ''}` : 'Voz del alumno: pendiente'}><Iconos tipo="voz" size={17} /></span>
+    <span class="ic voz" class:si={e?.test} title={e?.test ? `Voz del alumnado: recibida${e.papel ? ' (papel)' : ''}` : 'Voz del alumnado: pendiente'}><Iconos tipo="voz" size={17} /></span>
   </span>
 {/snippet}
 

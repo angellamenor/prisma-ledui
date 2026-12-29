@@ -89,7 +89,7 @@
     {#if proximo !== null}
       {@const sig = group.students.find(s => s.num === proximo)}
       <button type="button" class="btn primario validar" disabled={guardando} onclick={() => validar(true)}>
-        Validar y próximo alumno
+        Validar y siguiente
         <small class="sig">nº {proximo}{sig ? ` · ${nombreCorto(sig.nombre)}` : ''}</small> →</button>
     {/if}
   </div>

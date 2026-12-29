@@ -62,7 +62,7 @@
   const desc = $derived(view.map(v => `${v.s.label}: ${v.status}`).join('; '));
 </script>
 
-<svg viewBox="-90 0 620 360" width="100%" role="img" aria-label={`Hexágono de ${mode === 'alumno' ? 'necesidades del alumno' : 'necesidades del grupo'}. ${desc}`}>
+<svg viewBox="-90 0 620 360" width="100%" role="img" aria-label={`Hexágono de ${mode === 'alumno' ? 'necesidades del alumno o alumna' : 'necesidades del grupo'}. ${desc}`}>
   {#each [0, 1, 2, 3, 4, 5] as i (i)}
     <polygon points={tri(i, 1)} fill="#FFFFFF" stroke="#E0E3EE" stroke-width="1" />
     <polygon points={tri(i, 1)} fill={view[i]?.enh ? '#FFF8EE' : view[i]?.color} fill-opacity={view[i]?.enh ? 1 : 0.07} />

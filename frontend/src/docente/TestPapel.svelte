@@ -60,7 +60,7 @@
   }
 
   // ---------- con Copilot ----------
-  const indicacion = $derived(`Te adjunto hojas escaneadas de un test escolar. Cada hoja tiene un "Nº de lista" arriba y preguntas numeradas; en cada pregunta el alumno ha rodeado o marcado una letra (A, B, C, D…).
+  const indicacion = $derived(`Te adjunto hojas escaneadas de un test escolar. Cada hoja tiene un "Nº de lista" arriba y preguntas numeradas; en cada pregunta se ha rodeado o marcado una letra (A, B, C, D…).
 
 Para cada hoja, devuelve UNA sola línea con este formato exacto:
 Nº: pregunta+letra pregunta+letra …
@@ -98,7 +98,7 @@ Reglas:
   async function guardarPegado() {
     const validas = filas.filter(f => !f.error);
     for (const f of validas) await guardar(f.num, f.marcas);
-    avisoCopilot = `Guardadas las respuestas de ${validas.length} ${validas.length === 1 ? 'alumno' : 'alumnos'}.`;
+    avisoCopilot = `Guardadas las respuestas de ${validas.length} ${validas.length === 1 ? 'estudiante' : 'estudiantes'}.`;
     pegado = '';
   }
 </script>
@@ -116,7 +116,7 @@ Reglas:
 
   <section class="panel no-print paso">
     <h2><span class="n">1</span> Imprime las hojas</h2>
-    <p>Una hoja por alumno, con su número de lista y las preguntas en un orden distinto, para que no se copien. Puedes leer las preguntas en voz alta.</p>
+    <p>Una hoja por estudiante, con su número de lista y las preguntas en un orden distinto, para que no se copien. Puedes leer las preguntas en voz alta.</p>
     <div><button type="button" class="btn primario" onclick={() => window.print()}>Imprimir o guardar en PDF</button></div>
   </section>
 
@@ -169,7 +169,7 @@ Reglas:
               </li>
             {/each}
           </ul>
-          <div class="acciones"><button type="button" class="btn primario" onclick={guardarPegado}>Guardar {nValidas} {nValidas === 1 ? 'alumno' : 'alumnos'}</button></div>
+          <div class="acciones"><button type="button" class="btn primario" onclick={guardarPegado}>Guardar {nValidas} {nValidas === 1 ? 'estudiante' : 'estudiantes'}</button></div>
         {/if}
         {#if avisoCopilot}<span class="ok" role="status">✓ {avisoCopilot}</span>{/if}
       </div>

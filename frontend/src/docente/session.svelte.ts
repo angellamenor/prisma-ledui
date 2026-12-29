@@ -48,7 +48,7 @@ function connect(s: Session) {
           const r = await decrypt<Omit<TestResult, 'receivedAt'>>(s.privateKey, String(m.payload));
           if (await guardar(s.groupId, s.version, r)) link?.send({ type: 'ack', id: String(m.id) });
         } catch {
-          live.lastError = 'Ha llegado una respuesta que no se ha podido abrir. Pide al alumno que la envíe de nuevo.';
+          live.lastError = 'Ha llegado una respuesta que no se ha podido abrir. Pide que la envíen de nuevo.';
         }
       }
     },
@@ -100,7 +100,7 @@ async function recoger(b: Buzon) {
       await guardar(b.groupId, c.v, await abrir(b, c));
       await confirmarRespuesta(b.room, b.token, m.id);
     } catch {
-      live.lastError = 'Ha llegado una respuesta que no se ha podido abrir. Pide al alumno que la envíe de nuevo.';
+      live.lastError = 'Ha llegado una respuesta que no se ha podido abrir. Pide que la envíen de nuevo.';
     }
   }
 }

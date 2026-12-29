@@ -26,7 +26,7 @@
   const pending = $derived(rows.filter(r => r.aviso === 'sin_coma').length);
   const noTest = $derived(pack.stages.find(s => s.code === stage)?.student_test === 'none');
   // Obligatorio: nombre, etapa y al menos un alumno
-  const falta = $derived([!name.trim() && 'el nombre del grupo', !stage && 'la etapa', valid.length === 0 && 'al menos un alumno'].filter(Boolean) as string[]);
+  const falta = $derived([!name.trim() && 'el nombre del grupo', !stage && 'la etapa', valid.length === 0 && 'al menos un alumno o alumna'].filter(Boolean) as string[]);
 
   async function save() {
     const students: Student[] = valid.map(r => ({ num: r.num!, nombre: r.nombre, modality: 'full' }));
@@ -54,7 +54,7 @@
         {#each pack.stages as s (s.code)}<option value={s.code}>{ETAPA[s.code] ?? s.name}</option>{/each}
       </select></label>
   </div>
-  {#if noTest}<p class="muted" style="margin:0">En Infantil no hay prueba del alumno: solo respondes tú.</p>{/if}
+  {#if noTest}<p class="muted" style="margin:0">En Infantil no hay prueba del alumnado: solo respondes tú.</p>{/if}
 </section>
 
 <section class="panel">
@@ -65,7 +65,7 @@
     </label>
     <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
       <div class="botonera" style="font-size:14px">
-        <strong>{valid.length} alumnos detectados{pending ? ` · ${pending} para revisar` : ''}</strong>
+        <strong>{valid.length} estudiantes detectados{pending ? ` · ${pending} para revisar` : ''}</strong>
         <span class="numerar">Numerar por
           <button type="button" class="mini" class:activo={!alfa} onclick={() => (alfa = false)}>Orden pegado</button>
           <button type="button" class="mini" class:activo={alfa} onclick={() => (alfa = true)}>Alfabético</button></span>

@@ -31,7 +31,7 @@
 
   async function guardar() {
     if (!group || guardando) return;
-    if (bajas.length && !confirm(`Se quitará${bajas.length === 1 ? '' : 'n'} ${bajas.length} alumno${bajas.length === 1 ? '' : 's'} del grupo y se borrará todo lo suyo (prueba, observación y perfil). ¿Continuar?`)) return;
+    if (bajas.length && !confirm(`Se quitará${bajas.length === 1 ? '' : 'n'} ${bajas.length} estudiante${bajas.length === 1 ? '' : 's'} del grupo y se borrará todo lo suyo (prueba, observación y perfil). ¿Continuar?`)) return;
     guardando = true;
     if (live.session?.groupId === id) await closeSession();
     for (const n of bajas) await db.borrarDatosAlumno(id, n);
@@ -60,7 +60,7 @@
 
   <section class="panel">
     <h2>Alumnado actual</h2>
-    <p class="muted" style="margin:0">Cada alumno conserva su número de lista.</p>
+    <p class="muted" style="margin:0">Cada estudiante conserva su número de lista.</p>
     <div class="scroll-x">
       <table class="tabla">
         <thead><tr><th>Nº</th><th>Apellidos, nombre</th><th><span class="sr">Quitar</span></th></tr></thead>
@@ -81,7 +81,7 @@
   </section>
 
   <section class="panel">
-    <h2>Añadir alumnos</h2>
+    <h2>Añadir alumnado</h2>
     <label class="campo">Uno por línea, con el formato <span class="mono">Apellidos, Nombre</span>
       <textarea rows="4" class="mono" bind:value={nuevos} placeholder="Apellidos, Nombre"></textarea></label>
     {#if altas.length}
@@ -98,7 +98,7 @@
   <div class="botonera">
     <button type="button" class="btn fuerte" disabled={guardando || quedan === 0} onclick={guardar}>Guardar cambios</button>
     <a class="btn secundario" href="#/">Cancelar</a>
-    <span class="muted">{quedan} alumnos{bajas.length ? ` · ${bajas.length} se quitan` : ''}{altas.length ? ` · ${altas.length} nuevos` : ''}</span>
+    <span class="muted">{quedan} estudiantes{bajas.length ? ` · ${bajas.length} se quitan` : ''}{altas.length ? ` · ${altas.length} altas` : ''}</span>
   </div>
 {/if}
 

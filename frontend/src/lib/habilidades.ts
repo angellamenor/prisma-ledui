@@ -43,7 +43,7 @@ description: "${yaml(descripcion)}"
 
 # ${titulo} · Prisma LEdui
 
-Ayudas a un docente a crear un material de apoyo con el estándar LEdui de Prisma LEdui (Consejería de Educación, Cultura y Deportes de Castilla-La Mancha). El material sirve a cualquier alumno que lo necesite y es útil para toda la clase.
+Ayudas a un docente a crear un material de apoyo con el estándar LEdui de Prisma LEdui (Consejería de Educación, Cultura y Deportes de Castilla-La Mancha). El material sirve a cualquier alumno o alumna que lo necesite y es útil para toda la clase.
 
 ## Antes de empezar
 - Necesitas el material del docente (una explicación, un texto, una tarea o un examen), pegado en el chat o adjunto. Si no lo tienes, pídelo.
@@ -51,7 +51,7 @@ Ayudas a un docente a crear un material de apoyo con el estándar LEdui de Prism
 
 ## Principios que no se rompen
 - No diagnosticas ni etiquetas: hablas de apoyos, nunca de trastornos.
-- Nunca pidas ni escribas nombres, números de lista ni datos de ningún alumno. Si el docente los escribe, no los repitas.
+- Nunca pidas ni escribas nombres, números de lista ni datos del alumnado. Si el docente los escribe, no los repitas.
 - No cambias el contenido ni rebajas la exigencia: el material acompaña, no sustituye.
 ${reglas ? `- Aplica siempre las reglas LEdui:\n${reglas.split('\n').map(l => `  ${l}`).join('\n')}\n` : ''}
 ## Cómo se hace
@@ -94,7 +94,7 @@ const RESUMEN: Record<string, string> = {
   'P-LIN-GLOSARIO': 'Las palabras clave del tema, con su significado y un ejemplo.',
   'P-LIN-RECUERDA': 'Lo más importante del tema en un cuadro breve.',
   'P-EST-AGENDA': 'Los momentos de la sesión, en orden y con su pictograma.',
-  'P-EST-EJEMPLO': 'Un ejemplo resuelto paso a paso, antes de que lo hagan solos.',
+  'P-EST-EJEMPLO': 'Un ejemplo resuelto paso a paso, antes de hacerlo sin ayuda.',
   'P-EST-QUE': 'Qué vas a aprender y qué se espera de ti, en pocas líneas.',
   'P-REG-ANTICIPAR': 'Un texto breve para anticipar lo que va a pasar o un cambio.',
   'P-REG-CALMA': 'Una tarjeta con qué hacer si me agobio.',
@@ -177,7 +177,7 @@ export function perfilesAgrupados(pack: FullPack, perfiles: Partial<Record<DimNu
     g.n++; grupos.set(clave, g);
   }
   return [...grupos.values()].sort((a, b) => b.max - a.max || b.suma - a.suma || b.n - a.n).map(g => {
-    const quien = g.n === 1 ? '1 alumno' : `${g.n} alumnos`;
+    const quien = g.n === 1 ? '1 estudiante' : `${g.n} estudiantes`;
     return g.partes.length ? `- ${quien}: ${g.partes.join('; ')}.` : `- ${quien}: sin necesidad de refuerzo (les basta el LEdui base).`;
   });
 }
@@ -201,7 +201,7 @@ Archivo para el agente Prisma LEdui de Copilot. No contiene nombres ni números 
 
 Grupo: ${d.grupo}
 Etapa: ${d.etapa}
-${d.docente ? `Docente: ${d.docente}\n` : ''}${d.centro ? `Centro: ${d.centro}\n` : ''}Alumnado: ${d.total} alumnos, con observación docente de ${d.observados}
+${d.docente ? `Docente: ${d.docente}\n` : ''}${d.centro ? `Centro: ${d.centro}\n` : ''}Alumnado: ${d.total} estudiantes, con observación docente de ${d.observados}
 Fecha del plan: ${d.fecha}
 
 ALUMNOS POR NIVEL Y DIMENSIÓN
@@ -218,6 +218,6 @@ ${d.perfiles?.length ? `
 PERFILES DEL ALUMNADO (anónimos, agrupados de más a menos necesidad)
 ${perfilesAgrupados(pack, d.perfiles).join('\n')}
 ` : ''}${d.revisar ? `\nCasos para revisar con orientación: ${d.revisar}. Quiénes son está en Prisma LEdui.\n` : ''}
-Para saber qué alumnos concretos necesitan cada apoyo, consulta Prisma LEdui.
+Para saber quién necesita cada apoyo, consulta Prisma LEdui.
 `;
 }

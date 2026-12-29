@@ -128,7 +128,7 @@ export function adjustLevel(
   opts: { withOrientation?: boolean } = {},
 ): Profile {
   if (level === 4) {
-    if (!opts.withOrientation) throw new Error('El nivel 4 solo lo activan tutor y orientador conjuntamente');
+    if (!opts.withOrientation) throw new Error('El nivel 4 solo lo activan tutoría y orientación conjuntamente');
     if (pack.dimensions.find(d => d.num === dim)?.kind === 'enhancer') throw new Error('La dimensión potenciadora no tiene nivel 4');
   }
   const adjusted = { ...profile.adjusted, [dim]: level };

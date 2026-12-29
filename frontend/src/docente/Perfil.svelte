@@ -69,14 +69,14 @@
 
   async function setLevel(d: DimNum, l: Level) {
     if (!profile || !pack) return;
-    if (l === 4 && !confirm('El nivel 4 solo se activa junto con orientación. ¿Lo habéis acordado tutor y orientador?')) return;
+    if (l === 4 && !confirm('El nivel 4 solo se activa junto con orientación. ¿Lo habéis acordado?')) return;
     const before = profile.adjusted[d];
     adj.adjusted[d] = l;
     await persist();
     void track(l > before ? 'level_adjusted_up' : 'level_adjusted_down', { stage: group?.stage, version: pack.version, ref: `dim:${d}` });
   }
   async function reviewed(d: DimNum) { if (!adj.reviewed.includes(d)) adj.reviewed.push(d); await persist(); }
-  const reasonText = { level3: 'Nivel 3', discrepancy: 'el alumno informa de necesidades no observadas', possible_l4: 'posible nivel 4' } as const;
+  const reasonText = { level3: 'Nivel 3', discrepancy: 'el test recoge necesidades no observadas', possible_l4: 'posible nivel 4' } as const;
   const fmt = (ms: number) => (ms < 60000 ? `${Math.round(ms / 1000)} s` : `${Math.round(ms / 60000)} min`);
   const totalMs = $derived(result ? Object.values(result.telemetry ?? {}).reduce((a, t) => a + t.ms, 0) : 0);
   const listens = $derived(result ? Object.values(result.telemetry ?? {}).filter(t => t.listens > 0).length : 0);
@@ -103,7 +103,7 @@
     </div>
     <div class="botonera"><h1><span class="no-print">{nombreCorto(student.nombre)}</span><span class="solo-print">Perfil de {nombreCorto(student.nombre)}</span></h1>
     </div>
-    <span class="muted">{result ? 'prueba recibida' : 'sin prueba del alumno: cuenta solo tu observación'} · {obs ? 'observación hecha' : 'observación pendiente'} · contenido {pack.version}</span>
+    <span class="muted">{result ? 'prueba recibida' : 'sin test: cuenta solo tu observación'} · {obs ? 'observación hecha' : 'observación pendiente'} · contenido {pack.version}</span>
   </div>
 
   {#if orientacion?.activa}
@@ -113,8 +113,8 @@
     </div>
   {/if}
 
-  <CabeceraImpresion titulo="Perfil del alumno" {archivo} filas={[
-    ['Alumno', `${nombreCorto(student.nombre)} · n.º ${student.num}`],
+  <CabeceraImpresion titulo="Perfil individual" {archivo} filas={[
+    ['Alumno/a', `${nombreCorto(student.nombre)} · n.º ${student.num}`],
     ['Grupo', `${group.name} · ${pack.stages.find(s => s.code === group!.stage)?.name ?? group.stage}`],
     ['Fecha de la prueba', fechas],
   ]} />
@@ -137,7 +137,7 @@
             <tr>
               <td><span class="punto" style:background={colorDim(d.dim)}></span>{pack.dimensions.find(x => x.num === d.dim)?.short_name ?? dimName(pack, d.dim)}</td>
               <td style="white-space:nowrap">
-                <span class="nivel n{lvl}" title={`Alumno ${d.student ? d.student.level : '—'} · docente ${d.teacher ? d.teacher.level : '—'}${prov ? ' · provisional' : ''}`}>{lvl}</span>
+                <span class="nivel n{lvl}" title={`Test ${d.student ? d.student.level : '—'} · docente ${d.teacher ? d.teacher.level : '—'}${prov ? ' · provisional' : ''}`}>{lvl}</span>
                 {#if rv}<span class="alerta" title={`Revisar: ${reasonText[rv.reason]}`} aria-label={`Revisar: ${reasonText[rv.reason]}`}>!</span>{/if}
                 {#if lvl !== d.measured}<span class="muted" style="font-size:12px"> (medido {d.measured})</span>{/if}
               </td>
@@ -191,7 +191,7 @@
             </div>
             <div class="bloque">
               <strong>Con apoyo IA</strong>
-              <p class="refuerzo">Además de lo incluido en el <a href={`#/plan/${id}`}>plan para toda la clase</a>, a este alumno le vendrán especialmente bien estos materiales de apoyo, que puedes crear con el agente Prisma LEdui:</p>
+              <p class="refuerzo">Además de lo incluido en el <a href={`#/plan/${id}`}>plan para toda la clase</a>, le vendrán especialmente bien estos materiales de apoyo, que puedes crear con el agente Prisma LEdui:</p>
               <ul class="mats">{#each habilidadesPara(pack, s.sheet.prompts, s.dim) as h (h.nombre)}
                 <li><IconoApoyo clave={h.clave} dim={h.dim} size={44} /><span><b>{h.titulo}</b><small>{h.resumen}</small></span></li>
               {/each}</ul>
@@ -215,15 +215,15 @@
         {@const oitems = pack.observation_items.filter(i => i.dimension_num === d && i.stages.includes(group!.stage))}
         <h3>{dimName(pack, d)}</h3>
         <div class="fichas">
-          <div class="bloque"><strong>Lectura del alumno</strong>
-            {#if result}<ul>{#each items as it (it.key)}<li>{it.prompt.split('.')[0]}: <em>{optionText(it.key, result.answers[it.key])}</em></li>{/each}</ul>{:else}<span class="muted">Sin test del alumno.</span>{/if}
+          <div class="bloque"><strong>Lectura del test</strong>
+            {#if result}<ul>{#each items as it (it.key)}<li>{it.prompt.split('.')[0]}: <em>{optionText(it.key, result.answers[it.key])}</em></li>{/each}</ul>{:else}<span class="muted">Sin test.</span>{/if}
           </div>
-          <div class="bloque"><strong>Lectura del tutor</strong>
+          <div class="bloque"><strong>Lectura docente</strong>
             <ul>{#each oitems as it (it.key)}<li>{it.text} <em>{freqText(obs?.answers[it.key])}</em></li>{/each}</ul>
           </div>
         </div>
       {/each}
-      <label class="campo">Observaciones del tutor (opcional) · No incluyas diagnósticos ni datos clínicos
+      <label class="campo">Observaciones docentes (opcional) · No incluyas diagnósticos ni datos clínicos
         <textarea rows="4" bind:value={adj.notes} onchange={persist}></textarea></label>
       <span class="muted" style="font-size:13px">Resumen funcional de necesidades en el aula. No es un diagnóstico ni una evaluación psicopedagógica.</span>
     </section>
