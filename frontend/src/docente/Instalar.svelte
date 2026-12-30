@@ -46,7 +46,7 @@
 
   const FASES = [
     { n: 1, t: 'Crea el grupo', d: 'Los datos se almacenan exclusivamente en el equipo personal del docente y se mantienen cifrados. El grupo se crea de forma ágil copiando y pegando el listado de alumnos y alumnas de la clase.', c: 'var(--magenta)' },
-    { n: 2, t: 'Observación profesional', d: 'A partir de la información facilitada por orientación y de su propia observación, el docente registra las conductas del alumnado mediante un formulario ágil que recoge las seis dimensiones. Unos 10 minutos por estudiante.', c: 'var(--azul-jccm)' },
+    { n: 2, t: 'Observación profesional', d: 'A partir de la información facilitada por orientación y por la familia, y de su propia observación, el docente registra las conductas del alumnado mediante un formulario ágil que recoge las seis dimensiones. Unos 10 minutos por estudiante.', c: 'var(--azul-jccm)' },
     { n: 3, t: 'Voz del alumnado', d: 'El docente puede activar un breve cuestionario para que cada alumno o alumna exprese en primera persona qué situaciones de su experiencia educativa le resultan más complicadas. Puede responder desde una tablet, el móvil o en papel, aportando una perspectiva complementaria a la observación docente.', c: 'var(--naranja)' },
     { n: 4, t: 'Perfiles y orientaciones, con y sin IA', d: 'La herramienta genera un perfil de necesidades para cada estudiante y ofrece orientaciones prácticas adaptadas a su situación, tanto individuales como generales para el conjunto de la clase. Incluye pautas para la intervención en el aula y propuestas para adaptar materiales con IA.', c: 'var(--cian)' },
   ];
@@ -76,14 +76,14 @@
   ];
 
   const FAQ = [
-    { i: '?', c: 'var(--magenta)', p: '¿Qué es Prisma LEdui?', r: 'Una herramienta de la Consejería de Educación, Cultura y Deportes que ayuda al profesorado a conocer mejor cómo aprende cada alumno o alumna y qué apoyos le ayudan en clase.' },
-    { i: '♥', c: 'var(--naranja)', p: '¿Por qué es útil para mi hijo o hija?', r: 'Porque ayuda a que el profesorado ajuste sus explicaciones, tareas y materiales a su forma de aprender: instrucciones más claras, apoyos visuales, anticipar los cambios o trabajar en pareja antes que en grupo. Son ajustes que suelen beneficiar a toda la clase.' },
-    { i: '✚', c: 'var(--azul-jccm)', p: '¿Es un diagnóstico?', r: 'No. No diagnostica ni pone etiquetas. Tampoco sustituye la evaluación psicopedagógica, que corresponde a orientación (Decreto 85/2018, art. 9.3).' },
+    { i: '?', c: 'var(--magenta)', p: '¿Qué es Prisma LEdui?', r: 'Una herramienta de la Consejería de Educación, Cultura y Deportes que facilita el diálogo entre el profesorado, orientación, el alumnado y las familias para comprender mejor cómo aprende cada estudiante y qué apoyos le ayudan en clase.' },
+    { i: '♥', c: 'var(--naranja)', p: '¿Por qué es útil para mi hijo o hija?', r: 'Porque ofrece al profesorado orientaciones para el aula, algunas con apoyo de la IA para adaptar materiales: instrucciones más claras, apoyos visuales, anticipar los cambios o trabajar en pareja antes que en grupo. Hay orientaciones individuales y para todo el grupo, así que los ajustes suelen beneficiar a toda la clase.' },
+    { i: '✚', c: 'var(--azul-jccm)', p: '¿Es un diagnóstico?', r: 'No. No diagnostica ni pone etiquetas, y no sustituye la valoración profesional. Ofrece pistas sobre posibles barreras para orientar la respuesta educativa. La evaluación psicopedagógica corresponde a orientación (Decreto 85/2018, art. 9.3).' },
     { i: '★', c: 'var(--lima)', p: '¿Para quién es?', r: 'Para todo el alumnado de la clase, tenga o no un diagnóstico o un informe. Está pensada especialmente para el alumnado con TEA, y lo que se aprende con ella sirve a todo el grupo.' },
-    { i: '⌂', c: 'var(--cian)', p: '¿Quién decide usarla?', r: 'El centro. Es una medida de inclusión acordada entre el equipo directivo, el profesorado y orientación, que informan a las familias.' },
-    { i: '✎', c: '#E08A2E', p: '¿Qué tiene que hacer mi hijo o hija?', r: 'Nada especial. El profesorado observa en el aula. Si el centro lo decide, el alumnado responde además un cuestionario breve sobre situaciones de clase, en tableta o en papel y toda la clase a la vez.' },
+    { i: '⌂', c: 'var(--cian)', p: '¿Quién decide usarla?', r: 'El centro. Es una medida de inclusión acordada con orientación, que se comunica a las familias.' },
+    { i: '✎', c: '#E08A2E', p: '¿Qué tiene que hacer mi hijo o hija?', r: 'Nada especial. El profesorado parte de lo que observa en el aula. Si el centro lo decide, el alumnado puede responder además un cuestionario breve sobre situaciones de clase, en tableta, móvil o papel.' },
+    { i: '👪', c: 'var(--jccm)', p: '¿Cómo puede participar la familia?', r: 'Compartiendo con el tutor o la tutora lo que observáis en casa: el profesorado puede tenerlo en cuenta en su observación. Para cualquier duda, habla con el tutor o la tutora o con el departamento de orientación del centro.' },
     { i: '🔒', c: '#8E6CC1', p: '¿Qué pasa con sus datos?', r: 'Se guardan solo en el equipo del docente, cifrados. No se recogen diagnósticos ni datos clínicos. Las respuestas del cuestionario viajan cifradas y solo llevan el número de lista, nunca el nombre.' },
-    { i: '💬', c: 'var(--jccm)', p: '¿Y si tengo dudas?', r: 'Habla con el tutor o la tutora de tu hijo o hija, o con el departamento de orientación del centro.' },
   ];
 </script>
 
@@ -107,9 +107,8 @@
     <div class="cont dos">
       <div class="lema">
         <span class="ante-banda">Respuesta educativa inclusiva para el alumnado TEA</span>
-        <h1>Abriendo la mirada para acompañar todas las formas de aprender</h1>
-        <p>Prisma LEdui fomenta el diálogo y la colaboración entre docentes, orientación y alumnado para construir una mirada compartida. Una herramienta para comprender y trabajar mejor las necesidades individuales del alumnado.</p>
-        <p>Ofrece orientaciones claras, partiendo del DUA y con el apoyo de la Inteligencia Artificial, que empoderan al docente para decidir qué apoyos ofrecer y cómo adaptar la enseñanza, creando oportunidades para que TODO el alumnado pueda aprender y participar.</p>
+        <h1>Abrir la mirada acompañando todas las formas de aprender</h1>
+        <p>Prisma LEdui fomenta el diálogo y la colaboración entre el profesorado, los equipos de orientación, el alumnado y las familias, facilitando una mejor comprensión y atención a las necesidades individuales de cada estudiante. Una oportunidad para construir una educación en la que TODO el alumnado pueda aprender participando y sintiéndose parte.</p>
         {#if install.installed}
           <div class="ok-banda" role="status"><span class="tick" aria-hidden="true">✓</span><span><b>Ya está instalada.</b> Ábrela desde el escritorio o el menú de aplicaciones.</span></div>
         {:else}
@@ -172,8 +171,8 @@
       </div>
       <p class="destacado">Porque un mismo diagnóstico no implica las mismas necesidades, y no tener un diagnóstico no significa no necesitar apoyo.</p>
       <div class="dos textos">
-          <p>Cada estudiante vive el aprendizaje de una manera diferente. Mientras unas personas encuentran barreras en la comprensión del lenguaje, otras pueden necesitar apoyo para gestionar los cambios, regular sus emociones o estructurar las tareas.</p>
-          <p>Prisma LEdui parte de lo que el docente observa en el aula y de la información disponible desde orientación, incorporando también la voz del propio alumnado como complemento. A partir de toda esta información, la herramienta ayuda a identificar posibles barreras de aprendizaje y ofrece orientaciones para abordar cada situación y ajustar la respuesta educativa a las necesidades detectadas.</p>
+          <p>Cada estudiante vive el aprendizaje de una manera diferente. Mientras unas personas encuentran barreras en la comprensión del lenguaje, otras necesitan apoyo para estructurar las tareas y anticipar los cambios, para regular sus emociones ante el error o ante estímulos como el ruido, para comprender mejor con apoyos visuales, para relacionarse y trabajar con otras personas o para encontrar sentido y el reto adecuado en lo que aprenden. Reconocer estas diferencias es el primer paso para ofrecer a cada cual el apoyo que necesita.</p>
+          <p>Prisma LEdui parte de lo que el docente observa en el aula y de la información disponible desde orientación, complementándose con la voz de las familias y del propio alumnado. A partir de toda esta información, la herramienta ayuda a identificar posibles barreras de aprendizaje y ofrece orientaciones para abordar cada situación y ajustar la respuesta educativa a las necesidades detectadas.</p>
       </div>
       <p class="clave"><strong>Herramienta de apoyo que no diagnostica ni sustituye la valoración profesional. Ofrece pistas para identificar posibles barreras de aprendizaje y orientar la respuesta educativa. Pensada especialmente para el alumnado con TEA, pero útil para toda la clase. Su uso es complementario y debe plantearse siempre como una medida de centro, consensuada con orientación.</strong></p>
       <p class="actualizado">Última actualización: {ACTUALIZADO}</p>
@@ -183,7 +182,7 @@
   <main class="cont cuerpo">
     <section>
       <h2>Cómo funciona</h2>
-      <p class="intro-txt">Docentes y orientación trabajan de forma coordinada. Prisma LEdui les ayuda a transformar la información del aula en perfiles de necesidades y orientaciones prácticas para mejorar la respuesta educativa.</p>
+      <p class="intro-txt">Docentes y orientación trabajan de forma coordinada. Prisma LEdui les ayuda a transformar la información del aula en perfiles de necesidades y orientaciones prácticas para mejorar la respuesta educativa a través de 4 pasos:</p>
       <ol class="fases">
         {#each FASES as f (f.n)}
           <li style:--c={f.c}><span class="n">{f.n}</span><div><b>{f.t}</b><span>{f.d}</span></div></li>
@@ -193,7 +192,7 @@
     <section>
       <span class="ante azul">LEdui aterriza el DUA: lo vuelve operativo y aplicable en el aula</span>
       <h2>Del <b>DUA</b> a las orientaciones</h2>
-      <p class="intro-txt">Los tres principios del DUA se concretan en las diez reglas de LEdui, que forman las seis dimensiones. De cada dimensión salen orientaciones en el aula y con IA, tanto individuales como para toda la clase.</p>
+      <p class="intro-txt">Los tres principios del DUA se concretan en las diez reglas de LEdui, que forman las seis dimensiones. De cada dimensión se ofrecen orientaciones para el aula (algunas con apoyo IA), tanto individuales como para todo el grupo.</p>
       <DuaMapa />
     </section>
 
@@ -216,7 +215,7 @@
     <section>
       <span class="ante azul">La base: el estándar LEdui</span>
       <h2>LEdui, un estándar con cuatro referentes</h2>
-      <p class="intro-txt">LEdui (Lectura Educativa Inclusiva) es un estándar de diez reglas que concreta el DUA en decisiones aplicables en el aula. Integra cuatro referentes de inclusión y accesibilidad:</p>
+      <p class="intro-txt">LEdui (Lectura Educativa Inclusiva) es un estándar de diez reglas que concreta el DUA en decisiones aplicables en el aula. Se construye analíticamente a partir de cuatro referentes de inclusión y accesibilidad:</p>
       <ul class="referentes">
         {#each REFERENTES as r (r.t)}
           <li><b>{r.t}</b><span class="sub">{r.s}</span><span>{r.d}</span></li>
@@ -233,7 +232,7 @@
     <section>
       <span class="ante azul">El marco</span>
       <h2>Alineada con la normativa de inclusión</h2>
-      <p class="intro-txt">Para diseñar Prisma LEdui, el estándar se complementa con la ley y con los tres marcos que la concretan:</p>
+      <p class="intro-txt">Para implementar la herramienta Prisma LEdui, el estándar LEdui se complementa con la ley y con los tres marcos que la concretan:</p>
       <ul class="marco">
         {#each MARCO as m (m.t)}
           <li><span class="ambito">{m.a}</span><b>{m.t}</b><span>{m.d}</span></li>

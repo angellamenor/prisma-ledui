@@ -3,12 +3,12 @@
   import { colorDim } from './colores';
 
   const DIMS = [
-    { t: 'Lingüística', r: 'Reglas 1 y 3', q: '¿Entiende el lenguaje? ¿Lo interpreta al pie de la letra?', tea: 'Interpretación literal: ironías, metáforas y dobles sentidos.' },
-    { t: 'Estructura y autonomía', r: 'Reglas 2, 5 y 6', q: '¿Sabe por dónde empezar y qué se espera?', tea: 'Necesidad de anticipación y rutinas; dificultad para iniciar y organizar la tarea.' },
-    { t: 'Regulación emocional y sensorial', r: 'Regla 4', q: '¿Se bloquea ante el error? ¿Le afectan el ruido o la luz intensa?', tea: 'Ansiedad ante lo nuevo o el error; sensibilidad al ruido, la luz intensa o los estímulos.' },
-    { t: 'Multimodal y visual', r: 'Regla 10', q: '¿Comprende y se expresa mejor con apoyos visuales?', tea: 'Pensamiento visual: agendas, pictogramas y esquemas.' },
-    { t: 'Social y comunicativa', r: 'Regla 7', q: '¿Necesita apoyo para interactuar y trabajar con otros?', tea: 'Interacción social, trabajo en grupo y lectura de situaciones sociales.' },
-    { t: 'Implicación', r: 'Reglas 8 y 9', q: '¿Encuentra sentido a la tarea? ¿El reto se ajusta a lo que necesita?', tea: 'Intereses intensos como motor de motivación; reto ajustado a cada estudiante.' },
+    { t: 'Lingüística', r: 'Reglas 1 y 3', q: '¿Entiende el lenguaje? ¿Lo interpreta al pie de la letra?', tea: ['Interpretación literal', 'Ironías y metáforas', 'Dobles sentidos'] },
+    { t: 'Estructura y autonomía', r: 'Reglas 2, 5 y 6', q: '¿Sabe por dónde empezar y qué se espera?', tea: ['Anticipación y rutinas', 'Iniciar la tarea', 'Organizar los pasos'] },
+    { t: 'Regulación emocional y sensorial', r: 'Regla 4', q: '¿Se bloquea ante el error? ¿Le afectan el ruido o la luz intensa?', tea: ['Ansiedad ante lo nuevo', 'Gestión del error', 'Ruido, luz intensa y otros estímulos'] },
+    { t: 'Multimodal y visual', r: 'Regla 10', q: '¿Comprende y se expresa mejor con apoyos visuales?', tea: ['Pensamiento visual', 'Agendas y pictogramas', 'Esquemas'] },
+    { t: 'Social y comunicativa', r: 'Regla 7', q: '¿Necesita apoyo para interactuar y trabajar con otros?', tea: ['Interacción social', 'Trabajo en grupo', 'Lectura de situaciones sociales'] },
+    { t: 'Implicación', r: 'Reglas 8 y 9', q: '¿Encuentra sentido a la tarea? ¿El reto se ajusta a lo que necesita?', tea: ['Intereses intensos como motor', 'Reto ajustado a cada estudiante'] },
   ];
   let activa = $state(0);
 
@@ -28,7 +28,6 @@
         <text x={centro(i)[0]} y={centro(i)[1] + 9} text-anchor="middle" class="num" class:on={activa === i}>{i + 1}</text>
       {/each}
     </svg>
-    <figcaption>Cada sector es una dimensión: cuanto más relleno, más apoyo se necesita ahí.</figcaption>
   </figure>
 
   <ol class="lista">
@@ -39,7 +38,7 @@
           <span class="tx">
             <b>{d.t}</b>
             <span class="q">{d.q}</span>
-            {#if activa === i}<span class="tea"><strong>En el TEA:</strong> {d.tea}</span>{/if}
+            {#if activa === i}<span class="tea"><strong>En el TEA</strong>{#each d.tea as t (t)}<span class="chip">{t}</span>{/each}</span>{/if}
           </span>
         </button>
       </li>
@@ -54,7 +53,6 @@
   .sector { cursor: pointer; transition: fill-opacity .25s; }
   .num { font-size: 26px; font-weight: 700; fill: #FFF; pointer-events: none; opacity: .75; }
   .num.on { opacity: 1; }
-  figcaption { font-size: 14px; color: var(--gris); text-align: center; }
   .lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   .lista button { width: 100%; display: flex; gap: 14px; align-items: flex-start; text-align: left; background: #F2F3F5; border: 0; border-left: 5px solid var(--c); padding: 12px 16px; font: inherit; color: var(--tinta); cursor: pointer; }
   .activa button { background: color-mix(in srgb, var(--c) 10%, #FFF); box-shadow: 0 4px 14px rgba(28,42,80,.08); }
@@ -62,6 +60,8 @@
   .tx { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
   .tx b { font-size: 16px; font-weight: 500; color: var(--marino); }
   .q { flex-basis: 100%; font-size: 14.5px; color: var(--gris); }
-  .tea { flex-basis: 100%; font-size: 14.5px; color: var(--tinta); margin-top: 4px; }
+  .tea { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; color: var(--tinta); margin-top: 6px; }
+  .tea strong { font-weight: 600; margin-right: 2px; }
+  .chip { padding: 3px 10px; border-radius: 999px; background: #FFF; border: 1px solid color-mix(in srgb, var(--c) 45%, #FFF); }
   @media (max-width: 860px) { .dimhex { grid-template-columns: 1fr; } figure { position: static; max-width: 300px; margin: 0 auto; } }
 </style>
